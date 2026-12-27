@@ -195,7 +195,7 @@ namespace PsuServer.Servers
             W.U32(r, 0x14, NoOne);
             W.U32(r, 0x18, who);
             W.U32(r, 0x34, status);
-            W.U32(r, 0x38, f.Ail.Word);
+            W.U32(r, 0x38, f.Ail?.Word ?? 0);
             W.U32(r, 0x3C, (uint)f.Hp);
             W.U32(r, HitFlagsAt, attack);
             W.U32(r, HitFlagsAt + 4, ailments);

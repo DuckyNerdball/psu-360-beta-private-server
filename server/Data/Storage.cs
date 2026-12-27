@@ -893,7 +893,8 @@ namespace PsuServer.Data
                 string name = Str(d, "name").Trim();
                 uint code = Code(Str(d, "item"));
                 var named = name == "" ? null : Shops.Catalog.Where(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
-                var item = named != null && named.Count > 0 ? named.FirstOrDefault(x => x.Code == code) ?? named[0] : Shops.Catalog.FirstOrDefault(x => code != 0 && x.Code == code);
+                string imported = code == 0 ? null : BagFile.ImportedName(code);      // an item only dev/Imported Items.json knows (AOTI's weapons, clothes, mags ...): left out here until 2026-12-26, and gone for good with the next change of the storage
+                var item = named?.FirstOrDefault(x => x.Code == code) ?? (imported != null && (name == "" || string.Equals(imported, name, StringComparison.OrdinalIgnoreCase)) ? new Shops.CatalogItem { Code = code, Name = imported } : named != null && named.Count > 0 ? named[0] : Shops.Catalog.FirstOrDefault(x => code != 0 && x.Code == code));
                 if (item == null) { Log.Warn("mag storage: " + c.Name + " has an item the game doesn't have, left out: " + (name != "" ? name : Str(d, "item"))); continue; }
                 list.Add(new BagItem { Code = item.Code, Name = item.Name, Type = (int)(item.Code >> 24), Count = Math.Max(1, (int)Number(d, "count")),
                     Disc = (int)Number(d, "disc"), Grind = (int)Number(d, "grind"), GrindLimit = (int)Number(d, "grindLimit"), CritAtp = (int)Number(d, "critAtp"), CritElement = (int)Number(d, "critElement"), Element = (int)Number(d, "element"), ElementPercent = (int)Number(d, "elementPercent"), PpUsed = (int)Number(d, "ppUsed") });
@@ -1776,6 +1777,8 @@ namespace PsuServer.Data
             }
             BagFile.Sells(rows);
             rows.RemoveAll(i => UnusedWeapons.OffSale(i.Code));      // added 2026-12-26: sheets/unused_weapons.json on 0
+            rows.RemoveAll(i => UnitSources.OffSale(i.Code));      // added 2026-12-26: sheets/unit_sources.json on 0
+            rows.RemoveAll(i => AotiWeapons.OffSale(i.Code));      // added 2026-12-26: sheets/aoti_weapons.json on 0
             foreach (var i in rows) if (itemEdits.TryGetValue(i.Code, out var ed) && ed.Price != null) i.Price = ed.Price.Value;      // the Item Manager's price
             return rows.OrderBy(i => i.Order).ToList();
         }

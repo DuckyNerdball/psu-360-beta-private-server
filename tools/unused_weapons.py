@@ -1,8 +1,8 @@
 """Weapons Sega left unused in the beta, as real items (added 2026-12-26: 'Is there any unused weapons that never made it?', 'Yes, bring them in'). Dev tool, never shipped.
 Which ones, their numbers and where they come from: sheets/unused_weapons.json. A later batch is `add` with more names.
 
-usage: python -X utf8 tools/unused_weapons.py add <name> ...               rows for these weapons in the sheet, everything filled in (then change what you like by hand)
-       python -X utf8 tools/unused_weapons.py make    <folder>             <folder>/weapons.json and models/: what go writes, from the sheet and Sega's untouched files
+usage: python -X utf8 tools/unused_weapons.py add <name> ... [--batch N]   rows for these weapons in the sheet, everything filled in (then change what you like by hand)
+       python -X utf8 tools/unused_weapons.py make    <folder> [--batch N] <folder>/weapons.json and models/: what go writes, from the sheet and Sega's untouched files
        python -X utf8 tools/unused_weapons.py release <folder> <version>   copied once to E:/PSU backups/unusedweapons-release/<version>; the game is only ever filled from there
        python -X utf8 tools/unused_weapons.py check   <folder> [--data <DATA>] [--game <game folder>] [--all]     what is in, what go would do; changes nothing
        python -X utf8 tools/unused_weapons.py go      <folder> [--data ..] [--game ..] [--locked] [--all]         adds what is missing to the game files as they are now
@@ -19,7 +19,8 @@ that model's file, and a synthesis board with name and text. What is missing, an
  - xf_ItemExplaneTex and ga_Text only where Sega's text is wrong now: a board that says other stars than the finished game gave the weapon, a board under a working title.
 Rows are added to the files as they are found; what other tools put in stays, before or after. Every file changed is kept as found in DATA/Unused weapons backup; undo gives
 those very bytes back when nobody wrote the file since, else it takes out its own rows. The sheet's on: 0 stops the sales and drops (server/Data/UnusedWeapons.cs); the files
-and the items stay, so a bag that holds one keeps it. undo takes the items out of the game: a bag that still holds one would name an item the game hasn't."""
+and the items stay, so a bag that holds one keeps it. undo takes the items out of the game: a bag that still holds one would name an item the game hasn't.
+Batches (added 2026-12-26, evening): a sheet row's batch (none: 1) says in which release it is. Each has its own backup folder, so any of them goes in or out by itself, in any order."""
 import collections, json, os, re, shutil, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -35,6 +36,7 @@ EXPL = {l: P.EXPLAIN.replace('_AE.', '_%s.' % l) for l in LANGS}
 FILES = [P.PARAM, P.BOARD, P.SHOP, AFS] + list(TEXTS.values()) + list(EXPL.values())
 RELEASES = 'E:/PSU backups/unusedweapons-release'
 SHEET = os.path.join(P.SHEETS, 'unused_weapons.json')
+OURS = ('UW_', 'AW_')                            # our models at the end of Sega's archive: this tool's, tools/aoti_weapons.py's
 MODELS, MODEL_ROOM = 583, 0x300                  # the entries Sega's archive has; how many the game patch lets the game load
 PATCH = {0x821CB6F4: 0x2F0A0000 | MODEL_ROOM, 0x821CC258: 0x2F0B0000 | MODEL_ROOM, 0x821CC4D0: 0x38C00000 | MODEL_ROOM, 0x82718620: MODEL_ROOM}      # rows weapon-models-*
 TYPES = {1: 'Swords', 2: 'Knuckles', 3: 'Spears', 4: 'Double Sabers', 5: 'Axes', 6: 'Twin Sabers', 7: 'Twin Daggers', 8: 'Twin Claws', 9: 'Sabers', 10: 'Daggers', 11: 'Claws', 12: 'Whips', 13: 'Slicers',
@@ -50,16 +52,20 @@ PROGRAM = '~/psu-work/xex/psu_demo.pe'           # its table 827175FC names each
 # MACHINEGUN 21-23, then SWORD_SP2-4 24-26, KNUCKLE_SP2 27, SPEAR_SP2 28, WSAVER_SP2 29, AX_SP2 30, SAVER2_SP1-4 31-34, CLAW2_SP1-2 35-36, SAVER_SP1-4 37-40, CLAW_SP2 41, BOW_SP2 42,
 # GND_SP2-3 43-44, LASER_SP2 45, TWINGUN_SP 46, HANDGUN_SP2 47, LASER_SP3 48. The beta's own rows follow it (De Ragan Slayer 1, Deva-zashi 7, Svaltus Sword 26, the paper fan 37 ...).
 SOUND = {'Agito Repca': 24, 'Ice Sword Lum': 25, 'Ice Sword Pi': 25, 'Ice Sword Mil': 25, 'Gudda Igga': 2, 'Drill Knuckles': 27, 'Mugunburga': 3, 'Hand Spear': 28, 'Ank Bico': 30, 'Frying Pan Set': 32,
-         'Twin Bouquets': 34, 'Twin Bearclaw': 35, 'Twin Kitty Claw': 35, 'Twin Snowy Claw': 35, 'Apocalypse': 6, 'Frying Pan': 38, 'Bouquet': 40, 'Shigga Pakuda': 12, 'Kohibumiteri': 42, 'Song for Death': 44}
+         'Twin Bouquets': 34, 'Twin Bearclaw': 35, 'Twin Kitty Claw': 35, 'Twin Snowy Claw': 35, 'Apocalypse': 6, 'Frying Pan': 38, 'Bouquet': 40, 'Shigga Pakuda': 12, 'Kohibumiteri': 42, 'Song for Death': 44,
+         'Hand Spear S': 28, 'Twin Real H.gun G': 47, 'Real Hand Gun G': 47}      # as the beta's own Hand Spear, Twin Real Handgun and Real Hand Gun
 # From the notes in the finished game's table (WeaponData.xml); Ice Sword: by its name and look
-ELEMENT = {'Gudda Igga': 'lightning', 'Ice Sword Lum': 'ice', 'Ice Sword Pi': 'ice', 'Ice Sword Mil': 'ice'}
+ELEMENT = {'Hand Spear S': 'light', 'Gudda Igga': 'lightning', 'Ice Sword Lum': 'ice', 'Ice Sword Pi': 'ice', 'Ice Sword Mil': 'ice'}
+PERCENTS = {'Hand Spear S': 33}                  # Sega's own number, from the same notes (they also say Confusion, its level unknown: left out)
 PERCENT = 29                                     # what the beta's S weapons with an element have (Crimson, Blackheart, Two-headed Ragnus)
 AILMENT = {'Frying Pan': ('burn', 2), 'Hand Spear': ('silence', 1), 'Jogiri': ('poison', 2)}
 STARS = {'Ice Sword Lum': 10, 'Ice Sword Pi': 10, 'Ice Sword Mil': 10}      # not in the online table: what their board says
-BOARDS = {'Ice Sword Lum': '0d070100', 'Tyrant Spada': '0d01bb00'}          # the board is named otherwise ('[B] Ice Sword', '[B] Night From Hell': twin blades, 12 stars, GRM)
-RENAME = {'0d01bb00': {'AE': '[B] Tyrant Spada', 'F': 'Tyrant Spada [B]', 'G': '[B] Tyrant Spada'}}
+BOARDS = {'Ice Sword Lum': '0d070100', 'Tyrant Spada': '0d01bb00', 'Ryo-Creasabra': '0d01de00', 'Twin Crea Dagger': '0d01e000', 'Creasabra': '0d01e400', 'Crea-zashi': '0d01e700', 'Twin Real H.gun G': '0d02ae00'}          # the board is named otherwise ('[B] Ice Sword', '[B] Night From Hell': twin blades, 12 stars, GRM)
+# under working titles: 'Ryo-Crenata', 'TwinCrea Dagger', 'Crenata', 'Crenazashi', of the same kind, stars and maker, each between the other Crea boards
+RENAME = {b: {'AE': '[B] ' + n, 'F': n + ' [B]', 'G': '[B] ' + n} for b, n in (('0d01bb00', 'Tyrant Spada'), ('0d01de00', 'Ryo-Creasabra'), ('0d01e000', 'Twin Crea Dagger'), ('0d01e400', 'Creasabra'), ('0d01e700', 'Crea-zashi'))}
 PART = {'Pumpkinhead': '07071b00', 'Ice Sword Lum': '07071d00', 'Drill Knuckles': '07071e00', 'Frying Pan': '07072000', 'Bouquet': '07072100', 'Twin Bouquets': '07072100', 'Twin Kitty Claw': '07072300',
-        'Song for Death': '07072600', 'Gaozoran Rod': '07071800', 'Hand Spear': '07070100', 'Magical Wand': '07072d00'}      # Kubara boards take one special part, as the beta's do
+        'Song for Death': '07072600', 'Gaozoran Rod': '07071800', 'Hand Spear': '07070100', 'Magical Wand': '07072d00',
+        'Agito Repca': '07071c00', 'Frying Pan Set': '07072000', 'Kohibumiteri': '07072700', 'Hand Spear S': '07070100', 'Real Hand Gun G': '07070100', 'Twin Real H.gun G': '07070100'}      # Kubara boards take one special part, as the beta's do
 PRICES = {1: 250, 2: 2800, 3: 3600, 4: 10000, 5: 26000, 6: 36000, 7: 70000, 8: 100000, 9: 270000, 10: 520000, 11: 750000, 12: 1100000}      # what the game asks for a weapon of these stars
 BOARD_PRICES = {1: 100, 2: 500, 3: 1500, 4: 4000, 5: 8000, 6: 11000, 7: 45000, 8: 45000, 9: 45000, 10: 80000, 11: 100000, 12: 120000}
 KUBARA_PRICES, KUBARA_BOARDS = {3: 10000}, {3: 3000}                    # the paper fan's
@@ -72,6 +78,8 @@ BOARD_LIKE = {0: '0d010d00', 1: '0d011100', 2: '0d011200', 3: '0d011400'}      #
 
 def sheet(): return json.load(open(SHEET, encoding='utf-8'))
 def load(n): return json.load(open(os.path.join(P.SHEETS, n), encoding='utf-8'))['rows']
+def batch_of(row): return row.get('batch', 1)
+def kept_of(batch): return KEPT if batch == 1 else '%s %d' % (KEPT, batch)
 def kind_of(code): return int(code[2:4], 16)
 def maker_of(code): return int(code[6:], 16) & 0x3F
 def number_of(code): return int(code[4:6], 16)
@@ -177,7 +185,7 @@ def recipe_of(name, code, stars, board, element, part):
     return dict(photon=photon, photons=stars, materials=rest, any_element=t < 14 and not element, rate=99 if r == 1 else 90 if t < 14 else 80)
 
 
-def add(names):
+def add(names, batch=1):
     """The sheet's rows for these names."""
     import unused_numbers as N
     path = os.path.join(P.DATA, P.BACKUP); param = P.read_nbl(os.path.join(path, P.PARAM)); lst = P.by_name(param, 'itemWeaponList')
@@ -205,9 +213,10 @@ def add(names):
         files = [f['name'] for f in nbl.part(afs[slot])['files']]; board = BOARDS.get(name) or boards.get(name); el = ELEMENT.get(name); part = PART.get(name)
         row = collections.OrderedDict(code=code, name=name, type=TYPES[t], maker=MAKERS[m], rank=RANKS[r], stars=stars, install=True,
             online={'stars': net['stars'], 'pp': net['pp'], 'atp': net['atp'], 'ata': net['ata'], 'need': net['need']} if net else None, numbers=numbers, own=own, stronger=num.stronger(t, r, numbers),
-            element=el or '', element_percent=PERCENT if el else 0, status=AILMENT.get(name, ('', 0))[0], status_level=AILMENT.get(name, ('', 0))[1], glow=glow(files, t), sound=SOUND.get(name, 0), price=(KUBARA_PRICES if m == 3 else {}).get(stars, PRICES[stars]),
+            element=el or '', element_percent=PERCENTS.get(name, PERCENT) if el else 0, status=AILMENT.get(name, ('', 0))[0], status_level=AILMENT.get(name, ('', 0))[1], glow=glow(files, t), sound=SOUND.get(name, 0), price=(KUBARA_PRICES if m == 3 else {}).get(stars, PRICES[stars]),
             shops=stock[SOLD_LIKE[m, r]] if r < 3 and m < 3 else [])
         if board: row['board'] = dict(code=board, price=(KUBARA_BOARDS if m == 3 else {}).get(stars, BOARD_PRICES[stars]), shops=stock[BOARD_LIKE[m]] if r < 4 else [], **recipe_of(name, code, stars, board, el, part))
+        if batch > 1: row['batch'] = batch
         s['rows'].append(row); print(code, name, RANKS[r], stars, 'stars', numbers, 'board', board)
     s['rows'].sort(key=lambda r: r['code']); write_sheet(s)
 
@@ -270,11 +279,11 @@ def board_bytes(r):
     return bytes(out), mats
 
 
-def make(folder):
+def make(folder, batch=1):
     """What go writes: every weapon's bytes worked out once, so a later change of the sheet doesn't change a release."""
     import unused_numbers as N
-    rows = [r for r in sheet()['rows'] if r['install']]; data = P.DATA; first = os.path.join(data, P.BACKUP); g = Game(data)
-    num = N.Numbers(data, {r['code'] for r in sheet()['rows']}); rank = {v: k for k, v in RANKS.items()}
+    rows = [r for r in sheet()['rows'] if r['install'] and batch_of(r) == batch]; data = P.DATA; first = os.path.join(data, P.BACKUP); g = Game(data)
+    num = N.Numbers(data, {r['code'] for r in sheet()['rows']}); rank = {v: k for k, v in RANKS.items()}; say = board_words(g) if batch > 1 else None
     lst = P.by_name(P.read_nbl(os.path.join(first, P.PARAM)), 'itemWeaponList'); datas, names = C.afs_read(open(os.path.join(first, AFS), 'rb').read()); now, _ = C.afs_read(g.raw[AFS])
     os.makedirs(os.path.join(folder, 'models'), exist_ok=True); [os.remove(os.path.join(folder, 'models', f)) for f in os.listdir(os.path.join(folder, 'models'))]
     out = []
@@ -290,12 +299,24 @@ def make(folder):
             texts = {}
             for l in LANGS:
                 e = g.explain(l, b['code']); new = re.sub(r'(☆)(\d+)|(\d+)(☆)', lambda m: '☆%d' % r['stars'] if m[1] else '%d☆' % r['stars'], e or '', count=1)
+                if say: new = say(l, r)      # what its recipe asks for, in AOTI's words, as every board since 0.6.440
                 if e and new != e: texts[l] = [e, new]
             if texts: o['board']['explain'] = texts
             if b['code'] in RENAME: o['board']['names'] = {l: [g.text(l, b['code']), n] for l, n in RENAME[b['code']].items() if g.text(l, b['code']) != n}
         out.append(o)
     json.dump(out, open(os.path.join(folder, 'weapons.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(len(out), 'weapons,', sum('board' in o for o in out), 'boards,', sum('model' in o for o in out), "of Sega's models to bring back, in", folder)
+
+
+def board_words(g):
+    """(language, sheet row) -> its board's text in the shape tools/used_items.py gives them all."""
+    import used_items as S
+    aoti = S.Aoti(); syn = [r for r in load('synthesis.json') if int(r['board'][2:4], 16) in (1, 2, 3, 4, 7, *S.NEW_KINDS)]; words = S.kinds_words(aoti, syn); own = collections.defaultdict(collections.Counter)
+    for r in syn:
+        m = S.HEAD['AE'].match(aoti.text('AE', r['board']).split('\n')[0])
+        if m and m[1] in words and r['product'][:2] == '01': own[kind_of(r['product'])][m[1]] += 1
+    def say(l, r): return '\n'.join([('%s %d☆' if l == 'F' else '%s ☆%d') % (words[own[kind_of(r['code'])].most_common(1)[0][0]][l], r['stars'])] + S.lines(g, l, recipe_row(r, '', {})))
+    return say
 
 
 def wanted(folder):
@@ -311,7 +332,7 @@ def release(folder, version):
     to = os.path.join(RELEASES, version)
     if os.path.exists(to): raise SystemExit(to + ' is there already: a release is never changed, take a new version')
     want = wanted(folder)
-    if [o['sheet'] for o in want] != [r for r in sheet()['rows'] if r['install']]: raise SystemExit('the folder is not what sheets/unused_weapons.json says now: run make again')
+    if [o['sheet'] for o in want] != [r for r in sheet()['rows'] if r['install'] and batch_of(r) == batch_of(want[0]['sheet'])]: raise SystemExit('the folder is not what sheets/unused_weapons.json says now: run make again')
     shutil.copytree(folder, to)
     with open(os.path.join(to, 'release.json'), 'w') as f: json.dump({'version': version, 'server': version.split('-')[0], 'patch': {'%08X' % a: '%08X' % v for a, v in PATCH.items()}, 'weapons': len(want)}, f, indent=1)
     wanted(to); print(len(want), 'weapons in', to)
@@ -334,7 +355,7 @@ def lacks(folder, want, game):
 
 # ---------------------------------------------------------------- into the game's files
 
-def state(data): return P.read_json(os.path.join(data, KEPT, 'made.json'), {})
+def state(data, kept=KEPT): return P.read_json(os.path.join(data, kept, 'made.json'), {})
 
 
 LATER = os.path.join('Used items backup', 'made.json')      # tools/used_items.py gives boards a text by their recipe; it keeps the text it found, [that, its own] (added 2026-12-26)
@@ -350,7 +371,7 @@ def later_was(g, l, c, text):
 def put(g, want, st):
     """What is missing, into g; the report. Stops before anything is written when something else stands in the way. st: what this tool wrote, for undo."""
     rep, own = [], st.setdefault('own', {})
-    sega = P.read_nbl(P.original(P.PARAM)); sb = P.by_name(sega, 'itemBoardParam'); wanted_boards = {r['board']['code'] for r in sheet_boards(want)}
+    sega = P.read_nbl(P.original(P.PARAM)); sb = P.by_name(sega, 'itemBoardParam'); wanted_boards = {r['board']['code'] for r in sheet_boards(want)} | {r['board']['code'] for r in sheet()['rows'] if 'board' in r}
     # models: Sega's own back at the end of the archive
     datas, names = C.afs_read(g.raw[AFS]); slots = {C.afs_name(r): i for i, r in enumerate(names)}; grown = False
     if len(datas) < MODELS: raise SystemExit('%s has %d entries, not the %d this builds on; nothing changed' % (AFS, len(datas), MODELS))
@@ -408,7 +429,7 @@ def put_board(g, o, own, rep, sega, wanted_boards):
     b = o['board']; c, i, k = b['code'], number_of(b['code']), int(b['code'][2:4], 16); t = board_table(c)
     # its row {rank, 5}: Sega's place holder goes, rows another board uses stay; rows up to it are Sega's kind of filler
     f = P.by_name(g.param, 'itemBoardParam'); n, _ = P.groups_rows(f, k); new = bytes.fromhex(b['row'])
-    if i >= n: P.groups_add(f, k, {j: new if j == i else bytes([0x14, 5]) for j in range(n, i + 1)}, 2); own.setdefault('itemBoardParam %d' % k, n); rep.append('%s: itemBoardParam group %d to %d rows' % (c, k, i + 1))
+    if i >= n: P.groups_add(f, k, {j: new if j == i else bytes([0x14, 5]) for j in range(n, i + 1)}, 2); own.setdefault('itemBoardParam %d' % k, n); own['board row ' + c] = ['1405', b['row']]; rep.append('%s: itemBoardParam group %d to %d rows' % (c, k, i + 1))
     elif g.board_row(c) != new:
         old, (sn, sat) = g.board_row(c), P.groups_rows(sega, k)
         if old.hex() not in ('1405', (bytes(sega.d[sat + i * 2:sat + i * 2 + 2]).hex() if i < sn else ''), own.get('board row ' + c, ['', ''])[1]): raise SystemExit('itemBoardParam has %s for %s; nothing changed' % (old.hex(), c))
@@ -422,7 +443,8 @@ def put_board(g, o, own, rep, sega, wanted_boards):
             j = next((x for d, x in sorted(rows.items(), reverse=True) if P.board_empty(g.boards, t, x) and d not in wanted_boards and g.common.get(d) in (None, 0xC0)), None)
             if j is None: raise SystemExit('%s: the %s recipes are full; nothing changed' % (c, t))
     if recipe_read(g.boards, t, j) != (out, mats) or rows.get(c) is None:
-        if rows.get(c) is not None and not P.board_empty(g.boards, t, j) and 'recipe ' + c not in own: raise SystemExit('%s has another recipe already; nothing changed' % c)
+        dummy = g.common.get(c) in (None, 0xC0) and t in P.KINDS and recipe_read(g.boards, t, j) == recipe_read(P.read_nbl(P.original(P.BOARD)), t, j)      # Sega's trial recipe on a board that is no item (Agito Repca's makes a Gigush of five Swords)
+        if rows.get(c) is not None and not P.board_empty(g.boards, t, j) and 'recipe ' + c not in own and not dummy: raise SystemExit('%s has another recipe already; nothing changed' % c)
         if 'recipe ' + c not in own:
             f2 = P.by_name(g.boards, t + 'Param'); fresh = j >= f2.u16(0x10); o2, m2 = recipe_read(g.boards, t, j)
             own['recipe ' + c] = [t, j, None if fresh else bytes(f2.d[0x14 + j * 5:0x19 + j * 5]).hex(), o2.hex(), [m.hex() for m in m2]]
@@ -466,7 +488,7 @@ def problems(g, want):
 def others(g, want):
     """Everything the files say about all the rest: must be the same before and after."""
     mine = {o['code'] for o in want} | {o['board']['code'] for o in want if 'board' in o}; keys = {int(c, 16) for c in mine}; out = {}
-    datas, names = C.afs_read(g.raw[AFS]); out['models'] = {C.afs_name(r): C.sha(d) for r, d in zip(names, datas) if not C.afs_name(r).startswith('UW_')}
+    datas, names = C.afs_read(g.raw[AFS]); out['models'] = {C.afs_name(r): C.sha(d) for r, d in zip(names, datas) if not C.afs_name(r).startswith(OURS)}
     f = P.by_name(g.param, 'itemWeaponList'); r = f.root(); out['list'] = [bytes(f.d[r + k * 4:r + k * 4 + 4]).hex() if '01%02x%02x%02x' % (k // 60 + 1, k % 15, k // 15 % 4) not in mine else '' for k in range((len(f.d) - r) // 4)]
     for t in range(1, 26):
         out['type %d' % t] = {c: b.hex() for m in range(4) for n in range(14) for c in ['01%02x%02x%02x' % (t, n, m)] if c not in mine for b in [g.row(c)] if b}
@@ -538,11 +560,20 @@ def take_out(g, st, want):
         elif w[0] == 'name' and g.text(w[1], w[2]) == v[1]: g.set_text(w[1], w[2], v[0])
         elif w[0] == 'explain' and later(g.data).get('text %s %s' % (w[1], w[2]), [None])[0] == v[1]: later_was(g, w[1], w[2], v[0])
         elif w[0] == 'explain' and g.explain(w[1], w[2]) == v[1]: g.entries[w[1]][g.entry(w[2])] = X.entry_bytes(v[0])
-    datas, names_ = C.afs_read(g.raw[AFS]); n = len(datas)
-    while n > MODELS and C.afs_name(names_[n - 1]).startswith('UW_') and C.afs_name(names_[n - 1])[3:11] in {o['code'] for o in want}: n -= 1
-    if n < len(datas): g.new[AFS] = C.afs_write(g.raw[AFS], datas[:n], names_[:n]); rep.append('%d models out' % (len(datas) - n))
-    g.finish()
+    models_out(g, rep); g.finish()
     return rep
+
+
+def models_out(g, rep):
+    """Our models at the archive's end that no weapon names any more. One with another batch's behind it stays until that one goes: the game never asks for it."""
+    datas, names = C.afs_read(g.raw[AFS]); n = len(datas); f = P.by_name(g.param, 'itemWeaponList'); r = f.root(); asked = {f.u16(r + k * 4) for k in range((len(f.d) - r) // 4)}
+    while n > MODELS and C.afs_name(names[n - 1]).startswith(OURS) and n - 1 not in asked: n -= 1
+    if n < len(datas): g.new[AFS] = C.afs_write(g.raw[AFS], datas[:n], names[:n]); rep.append('%d models out' % (len(datas) - n))
+
+
+def shorter(g, n, kept):
+    """The model archive without models nobody names any more is right, not the copy from before that still has them (another batch went out in between)."""
+    return n == AFS and n in g.new and len(C.afs_read(g.new[n])[0]) < len(C.afs_read(kept)[0])
 
 
 class Locks(C.Locks):
@@ -553,22 +584,23 @@ class Locks(C.Locks):
 
 def main():
     a = sys.argv[1:]; what = a[0] if a else ''; opt = lambda k, d: os.path.abspath(a[a.index(k) + 1]).replace('\\', '/') if k in a else d
-    if what == 'add' and len(a) > 1: return add(a[1:])
+    batch = int(a[a.index('--batch') + 1]) if '--batch' in a else 1
+    if what == 'add' and len(a) > 1: return add([x for i, x in enumerate(a) if i and x != '--batch' and a[i - 1] != '--batch'], batch)
     if what == 'sheets': return sheets()
     if what == 'release' and len(a) == 3: return release(os.path.abspath(a[1]), a[2])
     if what not in ('make', 'check', 'go', 'undo') or len(a) < 2: raise SystemExit(__doc__)
     folder, data = os.path.abspath(a[1]), opt('--data', P.DATA); P.DATA = data
-    if what == 'make': return make(folder)
-    want = wanted(folder); game = opt('--game', P.GAME if C.is_game(data) else ''); short = lacks(folder, want, game) if game else []; brief = lambda L: C.brief(L, '--all' in a)
+    if what == 'make': return make(folder, batch)
+    want = wanted(folder); keep = kept_of(batch_of(want[0]['sheet'])); game = opt('--game', P.GAME if C.is_game(data) else ''); short = lacks(folder, want, game) if game else []; brief = lambda L: C.brief(L, '--all' in a)
     for x in short: print('NOT READY:', x)
     if what == 'check':
         if game and not short: print('ready: the patch and the server installed are ones these files fit')
         bad = problems(Game(data), want)
         if not bad: print('all %d weapons are in, as they should be' % len(want)); return
-        print('%d thing(s) not in:' % len(bad)); print('\n'.join('  ' + b for b in brief(bad))); print('go would:'); print('\n'.join('  ' + r for r in brief(put(Game(data), want, state(data))))); return
+        print('%d thing(s) not in:' % len(bad)); print('\n'.join('  ' + b for b in brief(bad))); print('go would:'); print('\n'.join('  ' + r for r in brief(put(Game(data), want, state(data, keep))))); return
     if P.game_running() and C.is_game(data): raise SystemExit('close the game first (it reads these files when it starts)')
     with Locks(data, '--locked' not in a):
-        g, st, kept = Game(data), state(data), os.path.join(data, KEPT)
+        g, st, kept = Game(data), state(data, keep), os.path.join(data, keep)
         if what == 'go':
             if short: raise SystemExit('nothing changed')
             g.writes = True; before = others(g, want); rep = put(g, want, st)
@@ -595,7 +627,7 @@ def main():
                 p = os.path.join(kept, n)
                 if s['after'] and s['after'] == C.sha(g.raw[n]) and os.path.exists(p):
                     b = open(p, 'rb').read()
-                    if C.sha(b) == s['before']: g.new[n] = b; rep.append(n + ': the very bytes from before')
+                    if C.sha(b) == s['before'] and not shorter(g, n, b): g.new[n] = b; rep.append(n + ': the very bytes from before')
             g.new = {n: b for n, b in g.new.items() if b != g.raw[n]}; C.write(data, g.new, g.raw); shutil.rmtree(kept, ignore_errors=True)
             print('\n'.join(brief(rep))); print('written:', ', '.join(g.new) or 'nothing')
 
@@ -606,11 +638,11 @@ def sheets():
     """The weapons' and boards' rows in the other sheets, made anew from sheets/unused_weapons.json and the game's own tables: what an item is (item_details, item_values, item_catalog), who sells it
     (shop_items), what a board makes (synthesis), the statuses they give (player_ailments). Nobody else's row is touched."""
     import unused_numbers as N
-    s = sheet(); rows = [r for r in s['rows'] if r['install']]; g = Game(P.DATA); num = N.Numbers(P.DATA, {r['code'] for r in s['rows']}); rank = {v: k for k, v in RANKS.items()}
+    s = sheet(); rows = sorted((r for r in s['rows'] if r['install']), key=batch_of); g = Game(P.DATA); num = N.Numbers(P.DATA, {r['code'] for r in s['rows']}); rank = {v: k for k, v in RANKS.items()}
     empty = {'detail': '0' * 48, 'tail': '63' + '0' * 38, 'equip': '0' * 32, 'pp_seconds': 0, 'grind_pp': '0' * 20, 'grind_atp': '0' * 20}
     det, val, cat, shop, syn, ail = [], [], [], [], [], []
     names = {r['item']: r['name'] for r in load('item_catalog.json')}; names.update({r['item'].lower(): r['name'] for r in P.read_json(os.path.join(P.DEV, 'Imported Items.json'), [])})
-    order = collections.Counter(); [order.update({r['counter']: max(0, r['order'] + 1 - order[r['counter']])}) for r in load('shop_items.json') if TAG not in r.get('source', '') and r['order'] < 1000]
+    order = collections.Counter(); [order.update({r['counter']: max(0, r['order'] + 1 - order[r['counter']])}) for r in load('shop_items.json') if TAG not in r.get('source', '') and 'tools/aoti_weapons.py' not in r.get('source', '') and r['order'] < 1000]
     rate = lambda c: P.value_get(g.values, c)[1]
     def item(c, name, folder, price, d):
         sell = P.sell_of(rate(c), price); src = 'unused_weapons.json; ' + TAG

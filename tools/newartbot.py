@@ -122,6 +122,7 @@ g.sendall(packet(8, 0x14, 44))
 until(g, '1202')
 items = bag_items(bag)
 enemies = list(ENEMIES)
+SPENT = {}
 for place, a in enumerate(ARTS):
     code = WEAPONS[a['family']]
     slot = next(i for i, x in enumerate(items) if x[2] == code)
@@ -133,7 +134,8 @@ for place, a in enumerate(ARTS):
     attack(2, 0x11)
     attack(3, 0x21)
     left = pp_after(wid)
-    cost = full_pp(code) - left
+    cost = SPENT.get(wid, full_pp(code)) - left      # two arts on one weapon: from where the first left it (added 2026-12-26)
+    SPENT[wid] = left
     print('%s on %s: the swing took %d PP (sheet %d)' % (a['name'], CATALOG.get(code, code), cost, a['pp_cost']))
     if cost != a['pp_cost']:
         raise SystemExit('%s should take %d PP' % (a['name'], a['pp_cost']))

@@ -96,8 +96,6 @@
   {"kind": "trap", "code": "0c010200", "name": "Freeze Trap", "status": "freeze", "bit": "20", "levels": [3], "beta_levels": [2], "always": 1},
   {"kind": "trap", "code": "0c020100", "name": "Burn Trap G", "status": "burn", "bit": "1", "levels": [3], "beta_levels": [3], "always": 1},
   {"kind": "trap", "code": "0c020200", "name": "Freeze Trap G", "status": "freeze", "bit": "20", "levels": [2], "beta_levels": [3], "always": 1},
-  {"kind": "weapon", "code": "01030003", "name": "Hand Spear", "status": "silence", "bit": "10", "levels": [1], "beta_levels": [1], "always": 0},
-  {"kind": "weapon", "code": "01090103", "name": "Frying Pan", "status": "burn", "bit": "1", "levels": [2], "beta_levels": [2], "always": 0},
   {"kind": "trap", "code": "0c010300", "name": "Poison Trap", "status": "poison", "bit": "2", "levels": [2], "beta_levels": [2], "always": 1},
   {"kind": "trap", "code": "0c010400", "name": "Confusion Trap", "status": "confusion", "bit": "100", "levels": [3], "beta_levels": [2], "always": 1},
   {"kind": "trap", "code": "0c010500", "name": "Sleep Trap", "status": "sleep", "bit": "40", "levels": [3], "beta_levels": [2], "always": 1},
@@ -203,6 +201,9 @@
   {"kind": "bullet", "code": "05160300", "name": "Raisei-shiki", "status": "shock", "bit": "8", "levels": [1, 2, 3], "beta_levels": [1, 2, 3], "always": 0},
   {"kind": "bullet", "code": "05160400", "name": "Jusei-shiki", "status": "silence", "bit": "10", "levels": [1, 2, 3], "beta_levels": [1, 2, 3], "always": 0},
   {"kind": "bullet", "code": "05160500", "name": "Yousei-shiki", "status": "confusion", "bit": "100", "levels": [1, 1, 2], "beta_levels": [1, 1, 2], "always": 0},
-  {"kind": "bullet", "code": "05160600", "name": "Insei-shiki", "status": "infection", "bit": "4", "levels": [1, 2, 3], "beta_levels": [1, 2, 3], "always": 0}
+  {"kind": "bullet", "code": "05160600", "name": "Insei-shiki", "status": "infection", "bit": "4", "levels": [1, 2, 3], "beta_levels": [1, 2, 3], "always": 0},
+  {"kind": "weapon", "code": "01030003", "name": "Hand Spear", "status": "silence", "bit": "10", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "01090103", "name": "Frying Pan", "status": "burn", "bit": "1", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01010700", "name": "Jogiri", "status": "poison", "bit": "2", "levels": [2], "beta_levels": [2], "always": 0}
  ]
 }

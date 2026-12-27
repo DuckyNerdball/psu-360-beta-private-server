@@ -11182,13 +11182,6 @@
    "source": "the PC patch's price, written into item00ValueData; tools/pc_items.py"
   },
   {
-   "id": "value-01180203",
-   "item": "01180203",
-   "price": 0,
-   "sell": 1,
-   "source": "the PC patch's price, written into item00ValueData; tools/pc_items.py"
-  },
-  {
    "id": "value-010c0602",
    "item": "010c0602",
    "price": 40000,
@@ -12652,6 +12645,230 @@
    "source": "Portable 2 Infinity's own price, the beta's sell rate for clothes (7000/10000); tools/pspi_cast.py"
   },
   {
+   "id": "value-03030100",
+   "item": "03030100",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030300",
+   "item": "03030300",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030400",
+   "item": "03030400",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030500",
+   "item": "03030500",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030600",
+   "item": "03030600",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030700",
+   "item": "03030700",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030800",
+   "item": "03030800",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030900",
+   "item": "03030900",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030a00",
+   "item": "03030a00",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03030e00",
+   "item": "03030e00",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031100",
+   "item": "03031100",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031200",
+   "item": "03031200",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031300",
+   "item": "03031300",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031400",
+   "item": "03031400",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031500",
+   "item": "03031500",
+   "price": 200,
+   "sell": 99,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031800",
+   "item": "03031800",
+   "price": 500,
+   "sell": 249,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031e00",
+   "item": "03031e00",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03031f00",
+   "item": "03031f00",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032000",
+   "item": "03032000",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032100",
+   "item": "03032100",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032200",
+   "item": "03032200",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032300",
+   "item": "03032300",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032400",
+   "item": "03032400",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032500",
+   "item": "03032500",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032600",
+   "item": "03032600",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032700",
+   "item": "03032700",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032800",
+   "item": "03032800",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032900",
+   "item": "03032900",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032a00",
+   "item": "03032a00",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032b00",
+   "item": "03032b00",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032c00",
+   "item": "03032c00",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
+   "id": "value-03032d00",
+   "item": "03032d00",
+   "price": 100,
+   "sell": 49,
+   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+  },
+  {
    "id": "value-01010103",
    "item": "01010103",
    "price": 520000,
@@ -13212,228 +13429,1082 @@
    "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030100",
-   "item": "03030100",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01010003",
+   "item": "01010003",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030300",
-   "item": "03030300",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d070000",
+   "item": "0d070000",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030400",
-   "item": "03030400",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01010601",
+   "item": "01010601",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030500",
-   "item": "03030500",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01db00",
+   "item": "0d01db00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030600",
-   "item": "03030600",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01010602",
+   "item": "01010602",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030700",
-   "item": "03030700",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01dc00",
+   "item": "0d01dc00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030800",
-   "item": "03030800",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01010700",
+   "item": "01010700",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030900",
-   "item": "03030900",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d019900",
+   "item": "0d019900",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030a00",
-   "item": "03030a00",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01010c00",
+   "item": "01010c00",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03030e00",
-   "item": "03030e00",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01da00",
+   "item": "0d01da00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031100",
-   "item": "03031100",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01020702",
+   "item": "01020702",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031200",
-   "item": "03031200",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d019f00",
+   "item": "0d019f00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031300",
-   "item": "03031300",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01020802",
+   "item": "01020802",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031400",
-   "item": "03031400",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01a000",
+   "item": "0d01a000",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031500",
-   "item": "03031500",
-   "price": 200,
-   "sell": 99,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01020a02",
+   "item": "01020a02",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031800",
-   "item": "03031800",
-   "price": 500,
-   "sell": 249,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01a200",
+   "item": "0d01a200",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031e00",
-   "item": "03031e00",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01030103",
+   "item": "01030103",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03031f00",
-   "item": "03031f00",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d071300",
+   "item": "0d071300",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032000",
-   "item": "03032000",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01030702",
+   "item": "01030702",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032100",
-   "item": "03032100",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01a500",
+   "item": "0d01a500",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032200",
-   "item": "03032200",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01030902",
+   "item": "01030902",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032300",
-   "item": "03032300",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01a700",
+   "item": "0d01a700",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032400",
-   "item": "03032400",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01030a02",
+   "item": "01030a02",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032500",
-   "item": "03032500",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01a800",
+   "item": "0d01a800",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032600",
-   "item": "03032600",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01050003",
+   "item": "01050003",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032700",
-   "item": "03032700",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d071b00",
+   "item": "0d071b00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032800",
-   "item": "03032800",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01050902",
+   "item": "01050902",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032900",
-   "item": "03032900",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01ad00",
+   "item": "0d01ad00",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032a00",
-   "item": "03032a00",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01060103",
+   "item": "01060103",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032b00",
-   "item": "03032b00",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d072800",
+   "item": "0d072800",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032c00",
-   "item": "03032c00",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-01060601",
+   "item": "01060601",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "value-03032d00",
-   "item": "03032d00",
-   "price": 100,
-   "sell": 49,
-   "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
+   "id": "value-0d01de00",
+   "item": "0d01de00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060602",
+   "item": "01060602",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01df00",
+   "item": "0d01df00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060700",
+   "item": "01060700",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01b700",
+   "item": "0d01b700",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060c00",
+   "item": "01060c00",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01dd00",
+   "item": "0d01dd00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070600",
+   "item": "01070600",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e000",
+   "item": "0d01e000",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070602",
+   "item": "01070602",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e200",
+   "item": "0d01e200",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070701",
+   "item": "01070701",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01bd00",
+   "item": "0d01bd00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070801",
+   "item": "01070801",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01be00",
+   "item": "0d01be00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070a01",
+   "item": "01070a01",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01c000",
+   "item": "0d01c000",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070c01",
+   "item": "01070c01",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e100",
+   "item": "0d01e100",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080003",
+   "item": "01080003",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073c00",
+   "item": "0d073c00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080203",
+   "item": "01080203",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073e00",
+   "item": "0d073e00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080901",
+   "item": "01080901",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01c500",
+   "item": "0d01c500",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080a01",
+   "item": "01080a01",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01c600",
+   "item": "0d01c600",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090601",
+   "item": "01090601",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e400",
+   "item": "0d01e400",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090602",
+   "item": "01090602",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e500",
+   "item": "0d01e500",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090c00",
+   "item": "01090c00",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e300",
+   "item": "0d01e300",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0600",
+   "item": "010a0600",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e600",
+   "item": "0d01e600",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0602",
+   "item": "010a0602",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e800",
+   "item": "0d01e800",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0701",
+   "item": "010a0701",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01cf00",
+   "item": "0d01cf00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0801",
+   "item": "010a0801",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01d000",
+   "item": "0d01d000",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0a01",
+   "item": "010a0a01",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01d200",
+   "item": "0d01d200",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0c01",
+   "item": "010a0c01",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01e700",
+   "item": "0d01e700",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010b0901",
+   "item": "010b0901",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d01d700",
+   "item": "0d01d700",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0700",
+   "item": "010e0700",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d021b00",
+   "item": "0d021b00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0800",
+   "item": "010e0800",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d021c00",
+   "item": "0d021c00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0a00",
+   "item": "010e0a00",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d021e00",
+   "item": "0d021e00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0702",
+   "item": "010f0702",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d024b00",
+   "item": "0d024b00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0802",
+   "item": "010f0802",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d024c00",
+   "item": "0d024c00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0a02",
+   "item": "010f0a02",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d024e00",
+   "item": "0d024e00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100003",
+   "item": "01100003",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d02ab00",
+   "item": "0d02ab00",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100701",
+   "item": "01100701",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d026300",
+   "item": "0d026300",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100901",
+   "item": "01100901",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d026500",
+   "item": "0d026500",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01110902",
+   "item": "01110902",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d025300",
+   "item": "0d025300",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01110a02",
+   "item": "01110a02",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d025400",
+   "item": "0d025400",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01120a00",
+   "item": "01120a00",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d025a00",
+   "item": "0d025a00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130700",
+   "item": "01130700",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d022700",
+   "item": "0d022700",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130800",
+   "item": "01130800",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d022800",
+   "item": "0d022800",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130a00",
+   "item": "01130a00",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d022a00",
+   "item": "0d022a00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140103",
+   "item": "01140103",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d02b000",
+   "item": "0d02b000",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140700",
+   "item": "01140700",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d023300",
+   "item": "0d023300",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140800",
+   "item": "01140800",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d023400",
+   "item": "0d023400",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01160901",
+   "item": "01160901",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d027100",
+   "item": "0d027100",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180701",
+   "item": "01180701",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032300",
+   "item": "0d032300",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180801",
+   "item": "01180801",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032400",
+   "item": "0d032400",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180901",
+   "item": "01180901",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032500",
+   "item": "0d032500",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180a01",
+   "item": "01180a01",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032600",
+   "item": "0d032600",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190701",
+   "item": "01190701",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d030b00",
+   "item": "0d030b00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190801",
+   "item": "01190801",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d030c00",
+   "item": "0d030c00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190a01",
+   "item": "01190a01",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d030e00",
+   "item": "0d030e00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190b01",
+   "item": "01190b01",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d030f00",
+   "item": "0d030f00",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190700",
+   "item": "01190700",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-01190603",
+   "item": "01190603",
+   "price": 240000,
+   "sell": 167999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-01170603",
+   "item": "01170603",
+   "price": 240000,
+   "sell": 167999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-0d0a0b00",
+   "item": "0d0a0b00",
+   "price": 130000,
+   "sell": 12999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-0d0a2b00",
+   "item": "0d0a2b00",
+   "price": 5000,
+   "sell": 499,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-0d0c0800",
+   "item": "0d0c0800",
+   "price": 80000,
+   "sell": 7999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-0d0c0e00",
+   "item": "0d0c0e00",
+   "price": 130000,
+   "sell": 12999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-01180203",
+   "item": "01180203",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "value-04010000",
+   "item": "04010000",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04020300",
+   "item": "04020300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04030100",
+   "item": "04030100",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04040300",
+   "item": "04040300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04050000",
+   "item": "04050000",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04060300",
+   "item": "04060300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04070200",
+   "item": "04070200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04080300",
+   "item": "04080300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04090200",
+   "item": "04090200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040a0200",
+   "item": "040a0200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040b0300",
+   "item": "040b0300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040c0100",
+   "item": "040c0100",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040d0200",
+   "item": "040d0200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040d0400",
+   "item": "040d0400",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
   }
  ]
 }

@@ -331,6 +331,16 @@ if not any(r['id'] == infinity_discs['menu'] and r['counter'] == infinity_discs[
 if len(infinity_discs['chance']) != 5 or any(not 0 <= c <= 100 for c in infinity_discs['chance']):
     problems.append('infinity_discs / chance: five percent numbers')
 # the weapons Sega left unused (added 2026-12-26)
+import unit_sources; problems += unit_sources.problems()      # added 2026-12-26: where the units come from that nobody could get
+# the PSP games' photon arts (added 2026-12-26): what is on stands in the other sheets with the same numbers, Clad 6's counter sells exactly these, and only creatures the game has drop them
+_pa = load('pspi_arts.json'); _pa_on = {r['code']: r for r in _pa['rows'] if r['on']}; _pa_src = 'tools/pspi_arts.py'; _pa_arts = {r['code']: r for r in load('photon_arts.json')['rows'] if _pa_src in r['source']}
+if {c: [[t['attack'], t['accuracy'], t['head']] for t in r['tiers']] for c, r in _pa_on.items()} != {c: [[t['attack'], t['accuracy'], t['head']] for t in r['tiers']] for c, r in _pa_arts.items()} \
+        or [r['item'] for r in load('shop_items.json')['rows'] if r['counter'] == _pa['counter']['id']] != [r['code'] for r in _pa['rows'] if r['on']] or any({r['item'] for r in load(f)['rows'] if _pa_src in str(r.get('source'))} != set(_pa_on) for f in ('item_details.json', 'item_values.json', 'item_catalog.json')):
+    problems.append('pspi_arts: the other sheets say something else: run tools/pspi_arts.py sheets')
+if not 0 < _pa['drops']['percent'] <= 100 or set(_pa['drops']['from']) - {r['id'] for r in load('enemies.json')['rows'] if (r.get('row') or 0) >= 1000}: problems.append("pspi_arts / drops: a chance in percent, from Infinity's creatures only")
+for r in _pa['rows']:
+    if any(len(t.split('\n')) > 5 or max(map(len, t.split('\n'))) > 22 for t in r['explain'].values()) or set(r['explain']) != {'AE', 'F', 'G'}: problems.append('pspi_arts / %s / explain: AE, F and G, at most 5 lines of 22 letters' % r['name'])
+
 unused_weapons = load('unused_weapons.json')
 _uw = {r['code']: r for r in unused_weapons['rows'] if r['install']}; _uw_boards = {r['board']['code']: r for r in _uw.values() if 'board' in r}
 _uw_has = {n: {r['item']: r for r in load(n + '.json')['rows']} for n in ('item_details', 'item_values', 'item_catalog')}; _uw_syn = {r['board']: r for r in load('synthesis.json')['rows']}
@@ -347,6 +357,17 @@ for c, r in _uw.items():
     if 'board' in r and (r['board']['code'] not in _uw_syn or _uw_syn[r['board']['code']]['product'] != c or [(m['item'], m['count']) for m in _uw_syn[r['board']['code']]['materials'][1:]] != [tuple(m) for m in r['board']['materials']]): problems.append(w + ': its recipe: run tools/unused_weapons.py sheets')
 for r in unused_weapons['drops']:
     if r['from'] not in _uw_foes or not 0 < r['percent'] <= 100 or not 1 <= r['level'] <= 200 or r['item'][:2] in ('01', '0d') and r['item'] not in {x['code'] for x in unused_weapons['rows']} | {x['board']['code'] for x in unused_weapons['rows'] if 'board' in x}: problems.append('unused_weapons / drops: %s from %s' % (r['name'], r['from']))
+# AOTI's weapons nobody could get (added 2026-12-26)
+_aw = load('aoti_weapons.json'); _aw_moves = {r.get('moves') for r in load('bosses.json')['rows']}
+if _aw['on'] not in (0, 1): problems.append('aoti_weapons / on: 0 or 1')
+for r in _aw['mags'] + _aw['boards'] + _aw['worth']:
+    if any(r['code'] not in v for v in _uw_has.values()) or r['code'] in _uw or r['code'] in _uw_boards: problems.append('aoti_weapons / %s: the other sheets lack it: run tools/aoti_weapons.py sheets' % r['name'])
+for r in _aw['boards']:
+    if _uw_syn.get(r['code'], {}).get('product') != r['product']: problems.append('aoti_weapons / %s: its recipe: run tools/aoti_weapons.py sheets' % r['name'])
+for r in _aw['shops']:
+    if (r['counter'], r['item']) not in _uw_sold: problems.append('aoti_weapons / %s: its shops: run tools/aoti_weapons.py sheets' % r['name'])
+for r in _aw['drops']:
+    if (r['from'][5:] not in _aw_moves if r['from'].startswith('boss:') else r['from'] not in _uw_foes) or not 0 < r['percent'] <= 100 or not 1 <= r['level'] <= 200 or r['item'] not in _uw_has['item_details']: problems.append('aoti_weapons / drops: %s from %s' % (r['name'], r['from']))
 for r in infinity_discs['rows']:
     if r['mission'] is not None and r['mission'] not in [m for c in counters['rows'] if c['counter'] == infinity_discs['at_counter'] for m in c['missions']]:
         problems.append('infinity_discs / boss %d: %s is not on its counter' % (r['boss'], r['mission']))
@@ -849,7 +870,7 @@ if len({r['item'] for r in stacks['rows']}) != len(stacks['rows']):
     problems.append('stack_limits: an item has two rows')
 rules = load('damage_rules.json')
 check_columns(rules, 'damage_rules')
-for need in ('damage_scale', 'evade_factor', 'crit_percent', 'crit_per_luck', 'crit_multiplier', 'enemy_hp_percent', 'enemy_atp_percent', 'art_exp_per_hit', 'sega_enemy_hits', 'ailments_from_enemies', 'ailments_from_players', 'reactions_from_players', 'used_items'):
+for need in ('damage_scale', 'evade_factor', 'crit_percent', 'crit_per_luck', 'crit_multiplier', 'enemy_hp_percent', 'enemy_atp_percent', 'art_exp_per_hit', 'sega_enemy_hits', 'ailments_from_enemies', 'ailments_from_players', 'reactions_from_players', 'used_items', 'units_count', 'shields_count', 'shield_element_most'):
     if need not in {r['id'] for r in rules['rows']}:
         problems.append('damage_rules: no row for ' + need)
 # the ailments (ailments.json, added 2026-12-26)

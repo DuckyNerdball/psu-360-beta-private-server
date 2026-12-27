@@ -92,6 +92,9 @@ namespace PsuServer.Servers
             this.map = map;
             this.storage = storage;
             this.music = music;
+            Units.Counting = (int)combat.Rule("units_count");
+            Shields.Counting = (int)combat.Rule("shields_count");
+            Shields.ElementMost = (int)combat.Rule("shield_element_most");
             questNbl = ZoneFiles.QuestNbl(map.Quest);
             ZoneFiles.LastNamed = null;
             zoneNbl = ZoneFiles.ZoneNbl(map, music: music);
@@ -249,6 +252,7 @@ namespace PsuServer.Servers
                 SendRemoteBag(s, o);
                 SendEquipped(s, o);
             }
+            foreach (var other in others) SendGlow(other, s);      // the auras already here (added 2026-12-26)
             foreach (var o in others) SendTechnics(s, o);      // this player's rod and wand technics, after their bag and equips (added 2026-12-22)
             storage.Save(s.Account);
             ShowMagsTo(s);       // the mags already here, once the load is done (added 2026-12-22)
@@ -468,6 +472,9 @@ namespace PsuServer.Servers
                     float x = t.Box?.X ?? R.F32(p, at + HitPlaceAt), y = t.Box?.Y ?? R.F32(p, at + HitPlaceAt + 4), z = t.Box?.Z ?? R.F32(p, at + HitPlaceAt + 8);
                     var drops = t.Box != null ? Loot.RollBox(loot.Box, t.Box.Table, t.Box.Type, dice) : Loot.Roll(loot.Enemy, t.Enemy, dice);
                     if (t.Box == null) drops.AddRange(UnusedWeapons.Roll(t.Enemy, t.Level, dice));      // the weapons Sega left unused, on top of the creature's own drops (added 2026-12-26)
+                    drops.AddRange(t.Box == null ? UnitSources.Roll(t.Enemy, t.Level, map.Quest, dice) : UnitSources.RollBox(t.Box.Table, t.Box.Type, map.Quest, dice));      // the units nobody could get (added 2026-12-26)
+                    if (t.Box == null) drops.AddRange(AotiWeapons.Roll(t.Enemy, t.Level, map.Quest, dice));      // AOTI's that nobody could get (added 2026-12-26)
+                    if (t.Box == null) drops.AddRange(PspiArts.Roll(t.Enemy, t.Level, dice));      // the PSP games' photon arts, from Infinity's creatures only (added 2026-12-26)
                     foreach (var drop in drops)
                     {
                         Log.Info("loot: " + (t.Box?.Id ?? t.Enemy) + " dropped " + drop.Name + " x" + drop.Amount);
@@ -2505,7 +2512,9 @@ namespace PsuServer.Servers
             uint id = ItemAction.ItemId(p);
             var items = s.Character.Items;
             var item = Held(s, p);
-            KnownArt learned = null;
+            KnownArt learned = null, gaveUp = null;
+            string noRoom = null;
+            byte thrownOut = 0;      // units (added 2026-12-26)
             bool keptDisk = false, learnedHere = false;     // learnedHere: the game learns it itself from the answer (grind_rates learn_refresh_after 0)
             switch (action)
             {
@@ -2513,13 +2522,17 @@ namespace PsuServer.Servers
                     if (item == null) return;
                     if (HoldsNone(s, item, slot)) return;
                     WarnIfCopies(s, slot);
+                    thrownOut = Units.ThrownOut(s.Character, item);
                     Wear(s.Character, item);
+                    UnitsWatch(s);
                     arg = (byte)(item.Code >> 24);
                     id = (uint)item.Id;
                     break;
                 case ActUnequip:
                     if (item == null) return;
                     item.Equipped = 0;
+                    Units.ComeOff(s.Character, item);      // added 2026-12-26
+                    UnitsWatch(s);
                     id = (uint)item.Id;
                     // In a room or lobby this follows a palette change (the weapon left the palette) and the game puts nothing on in its place.
                     if (item.Type == BagFile.WeaponType && map.Kind != ZoneFiles.MissionKind && !items.Any(i => i.Equipped != 0 && i.Type == BagFile.WeaponType))
@@ -2552,12 +2565,12 @@ namespace PsuServer.Servers
                     if ((uint)item.Code >> ChargeShift == PhotonCharge) Recharge(s, ItemAction.Arg2(p));
                     bool disk = BagFile.IsDisk((uint)item.Code);
                     int knewBefore = disk ? BagFile.Known(s.Character).Count : 0;
-                    if (disk) learned = BagFile.Learn(s.Character, (uint)item.Code);
+                    if (disk) learned = BagFile.Learn(s.Character, (uint)item.Code, arg, out gaveUp, out noRoom);      // arg: the place of the art to give up, when all 36 are taken (added 2026-12-26)
                     if (learned != null && !Zones.LearnReloadAfter && action == ActUse && item.Count == 1)
                     {
                         var known = BagFile.Known(s.Character);
                         int place = known.FindIndex(k => k.Code == learned.Code);
-                        if (known.Count == knewBefore + 1 && place >= 0 && place < LearnPlaces)        // a new art (not a raise): the game writes it at that place and counts it
+                        if ((known.Count == knewBefore + 1 || gaveUp != null) && place >= 0 && place < LearnPlaces)        // a new art (not a raise): the game writes it at that place and counts it
                         {
                             arg = (byte)place;
                             id = (uint)item.Id;
@@ -2582,11 +2595,12 @@ namespace PsuServer.Servers
             }
             List<Session> all;
             lock (gate) all = players.ToList();
-            var data = action == ActEquip ? BagFile.EquipData((uint)item.Code) : new byte[BagFile.EquipBytes];
-            byte arg2 = learnedHere ? learnKind : ItemAction.Arg2(p);
+            var data = action == ActEquip ? Units.Shown(s.Character, item) ?? BagFile.EquipData((uint)item.Code) : new byte[BagFile.EquipBytes];      // armour: all of it together (added 2026-12-26)
+            byte arg2 = learnedHere ? learnKind : (byte)(ItemAction.Arg2(p) | thrownOut);      // the units a new shield has no place for (added 2026-12-26)
             bool technicWeapon = (action == ActSetTechnic || action == ActEquip) && item != null && item.Type == BagFile.WeaponType && BagFile.ShotKind((uint)item.Code) == MagTechKind;      // added 2026-12-22
             if (technicWeapon && action == ActSetTechnic)
                 foreach (var o in all) if (o != s) SendTechnics(s, o, item);      // before the echo: the others' games take the new link from it (822372B0; added 2026-12-22)
+            if (action == ActEquip && item.Type == BagFile.LineType && Units.Counting != 0) { TellShield(all, s, item, slot, arg, arg2, id, data); all.Clear(); }      // LobbyUnits.cs (added 2026-12-26)
             foreach (var o in all)
             {
                 var reply = ItemActionReply.Build(o.Lid, o.Gid, s.Gid, s.Lid, slot, action, arg, arg2, id, data);
@@ -2612,8 +2626,10 @@ namespace PsuServer.Servers
             {
                 if (!BagSoon(s) && !SendBag(s)) Say(s, "The " + item.Name + " disk is still yours. " + ShowsAfterTrip);      // the game took the disk out when it heard back; this puts it back
                 Log.Info(s.Character.Name + " used the " + item.Name + " disk, which teaches nothing yet (a bullet or technic, or an art known at that level), so it was kept");
-                Say(s, "Nothing to learn from " + item.Name + " yet; the disk was kept.");
+                if (noRoom != null) foreach (var line in InLines(noRoom + " The " + item.Name + " disk was kept.")) Say(s, line);      // added 2026-12-26
+                else Say(s, "Nothing to learn from " + item.Name + " yet; the disk was kept.");
             }
+            if (gaveUp != null) Log.Info(s.Character.Name + " gave up " + gaveUp.Name + " (level " + gaveUp.Level + ") for " + learned.Name);      // the player chose it in the game's own window (added 2026-12-26)
             storage.Save(s.Account);
             Log.Info(s.Character.Name + " item action " + action + " on " + (item?.Name ?? "slot " + slot));
             if (action == ActEquip) Melty.Pass("item-equipped");
@@ -2670,6 +2686,7 @@ namespace PsuServer.Servers
             if (cast != null) { s.Cast = cast; s.CastAt = DateTime.UtcNow; }
             if (weapon != null && cost > 0)
             {
+                cost = Units.PpCost(s.Character, weapon, cost);      // a unit's share (added 2026-12-26)
                 weapon.PpUsed = Math.Min(BagFile.PpFull(weapon), weapon.PpUsed + cost);
                 SendPp(s, weapon);
                 storage.Save(s.Account);
@@ -2685,15 +2702,19 @@ namespace PsuServer.Servers
             Relay(s, p);
         }
 
+        const int PpBackSeconds = 5, UnitsOffAt = 0x37;
+
         /// <summary>Weapons in hand recover by themselves, the way 823DA4F0 does it. A downed player's don't.</summary>
         public void RecoverPp(Session s, int tickSeconds)
         {
             var me = FighterFor(s.Lid);
             if (me != null && me.Hp <= 0) return;
+            UnitsWatch(s);
+            int back = Units.Of(s.Character).PpBack * tickSeconds / PpBackSeconds;      // a unit's, on top (823DA4F0; added 2026-12-26)
             bool changed = false;
             foreach (var weapon in s.Character.Items.Where(i => i.Equipped != 0 && i.Type == BagFile.WeaponItem && i.PpUsed > 0).ToList())
             {
-                int amount = BagFile.PpRecovered((uint)weapon.Code, tickSeconds);
+                int amount = BagFile.PpRecovered((uint)weapon.Code, tickSeconds) + back;
                 if (amount <= 0) continue;
                 weapon.PpUsed = Math.Max(0, weapon.PpUsed - amount);
                 SendPp(s, weapon);
@@ -2893,7 +2914,7 @@ namespace PsuServer.Servers
         static void Wear(Character c, BagItem item)
         {
             if (BagFile.IsFixed(item)) return;      // the goggles take nothing out of the player's hands (added 2026-12-23)
-            foreach (var other in c.Items.Where(i => i.Equipped != 0 && BagFile.Replaces(item, i))) other.Equipped = 0;
+            foreach (var other in c.Items.Where(i => i.Equipped != 0 && (BagFile.Replaces(item, i) || Units.Replaces(item, i)))) other.Equipped = 0;
             item.Equipped = 1;
         }
 
@@ -2905,10 +2926,11 @@ namespace PsuServer.Servers
             if (item == null || action != ActEquip && action != ActUnequip) return;
             if (action == ActEquip && HoldsNone(s, item, ItemAction.Slot(p))) return;
             if (action == ActEquip) WarnIfCopies(s, ItemAction.Slot(p));
-            if (action == ActEquip) Wear(s.Character, item); else item.Equipped = 0;
+            byte thrownOut = action == ActEquip ? Units.ThrownOut(s.Character, item) : (byte)0;      // added 2026-12-26
+            if (action == ActEquip) Wear(s.Character, item); else { item.Equipped = 0; Units.ComeOff(s.Character, item); }
             byte arg = action == ActEquip ? (byte)(item.Code >> 24) : ItemAction.Arg(p);
-            var data = action == ActEquip ? BagFile.EquipData((uint)item.Code) : new byte[BagFile.EquipBytes];
-            s.Conn.Send(ItemActionReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, ItemAction.Slot(p), action, arg, ItemAction.Arg2(p), (uint)item.Id, data));
+            var data = action == ActEquip ? Units.Shown(s.Character, item) ?? BagFile.EquipData((uint)item.Code) : new byte[BagFile.EquipBytes];
+            s.Conn.Send(ItemActionReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, ItemAction.Slot(p), action, arg, (byte)(ItemAction.Arg2(p) | thrownOut), (uint)item.Id, data));
         }
 
         /// <summary>The bag and then its ids: the game blanks the ids it gets in the bag and takes the items as empty until the ids follow.</summary>

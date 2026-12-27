@@ -65098,6 +65098,2265 @@
    "name": "[B] Magical Wand",
    "price": 45000,
    "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01db00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 149,
+   "item": "0d01db00",
+   "name": "[B] Cresaud",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01db00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 81,
+   "item": "0d01db00",
+   "name": "[B] Cresaud",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01db00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 149,
+   "item": "0d01db00",
+   "name": "[B] Cresaud",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01db00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 81,
+   "item": "0d01db00",
+   "name": "[B] Cresaud",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01db00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 81,
+   "item": "0d01db00",
+   "name": "[B] Cresaud",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01db00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 149,
+   "item": "0d01db00",
+   "name": "[B] Cresaud",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01dc00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 150,
+   "item": "0d01dc00",
+   "name": "[B] Soda Crea",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01dc00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 150,
+   "item": "0d01dc00",
+   "name": "[B] Soda Crea",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01dc00",
+   "counter": "fan-dagora-shops-569",
+   "order": 70,
+   "item": "0d01dc00",
+   "name": "[B] Soda Crea",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01dc00",
+   "counter": "fan-dagora-shops-570",
+   "order": 70,
+   "item": "0d01dc00",
+   "name": "[B] Soda Crea",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01dc00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 150,
+   "item": "0d01dc00",
+   "name": "[B] Soda Crea",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d019900",
+   "counter": "extra-colony-synthesis-39",
+   "order": 151,
+   "item": "0d019900",
+   "name": "[B] Jogiri",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d019900",
+   "counter": "extra-parum-shop-row-9",
+   "order": 88,
+   "item": "0d019900",
+   "name": "[B] Jogiri",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d019900",
+   "counter": "fan-colony-synthesis-641",
+   "order": 151,
+   "item": "0d019900",
+   "name": "[B] Jogiri",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d019900",
+   "counter": "fan-parum-shop-row-533",
+   "order": 88,
+   "item": "0d019900",
+   "name": "[B] Jogiri",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d019900",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 151,
+   "item": "0d019900",
+   "name": "[B] Jogiri",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01da00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 152,
+   "item": "0d01da00",
+   "name": "[B] Creasword",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d01da00",
+   "counter": "extra-parum-shop-row-9",
+   "order": 89,
+   "item": "0d01da00",
+   "name": "[B] Creasword",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01da00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 152,
+   "item": "0d01da00",
+   "name": "[B] Creasword",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d01da00",
+   "counter": "fan-parum-shop-row-533",
+   "order": 89,
+   "item": "0d01da00",
+   "name": "[B] Creasword",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01da00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 152,
+   "item": "0d01da00",
+   "name": "[B] Creasword",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d019f00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 153,
+   "item": "0d019f00",
+   "name": "[B] Gudda Godda",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d019f00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 153,
+   "item": "0d019f00",
+   "name": "[B] Gudda Godda",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d019f00",
+   "counter": "fan-dagora-shops-569",
+   "order": 71,
+   "item": "0d019f00",
+   "name": "[B] Gudda Godda",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d019f00",
+   "counter": "fan-dagora-shops-570",
+   "order": 71,
+   "item": "0d019f00",
+   "name": "[B] Gudda Godda",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d019f00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 153,
+   "item": "0d019f00",
+   "name": "[B] Gudda Godda",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01a000",
+   "counter": "extra-colony-synthesis-39",
+   "order": 154,
+   "item": "0d01a000",
+   "name": "[B] Gudda Gant",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01a000",
+   "counter": "fan-colony-synthesis-641",
+   "order": 154,
+   "item": "0d01a000",
+   "name": "[B] Gudda Gant",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01a000",
+   "counter": "fan-dagora-shops-569",
+   "order": 72,
+   "item": "0d01a000",
+   "name": "[B] Gudda Gant",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01a000",
+   "counter": "fan-dagora-shops-570",
+   "order": 72,
+   "item": "0d01a000",
+   "name": "[B] Gudda Gant",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01a000",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 154,
+   "item": "0d01a000",
+   "name": "[B] Gudda Gant",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01a500",
+   "counter": "extra-colony-synthesis-39",
+   "order": 155,
+   "item": "0d01a500",
+   "name": "[B] Mukfet",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01a500",
+   "counter": "fan-colony-synthesis-641",
+   "order": 155,
+   "item": "0d01a500",
+   "name": "[B] Mukfet",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01a500",
+   "counter": "fan-dagora-shops-569",
+   "order": 73,
+   "item": "0d01a500",
+   "name": "[B] Mukfet",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01a500",
+   "counter": "fan-dagora-shops-570",
+   "order": 73,
+   "item": "0d01a500",
+   "name": "[B] Mukfet",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01a500",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 155,
+   "item": "0d01a500",
+   "name": "[B] Mukfet",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d071b00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 156,
+   "item": "0d071b00",
+   "name": "[B] Ank Bico",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d071b00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 156,
+   "item": "0d071b00",
+   "name": "[B] Ank Bico",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d071b00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 156,
+   "item": "0d071b00",
+   "name": "[B] Ank Bico",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d072800",
+   "counter": "extra-colony-synthesis-39",
+   "order": 157,
+   "item": "0d072800",
+   "name": "[B] Frying Pan Set",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d072800",
+   "counter": "fan-colony-synthesis-641",
+   "order": 157,
+   "item": "0d072800",
+   "name": "[B] Frying Pan Set",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d072800",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 157,
+   "item": "0d072800",
+   "name": "[B] Frying Pan Set",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01de00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 158,
+   "item": "0d01de00",
+   "name": "[B] Ryo-Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01de00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 82,
+   "item": "0d01de00",
+   "name": "[B] Ryo-Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01de00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 158,
+   "item": "0d01de00",
+   "name": "[B] Ryo-Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01de00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 82,
+   "item": "0d01de00",
+   "name": "[B] Ryo-Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01de00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 82,
+   "item": "0d01de00",
+   "name": "[B] Ryo-Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01de00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 158,
+   "item": "0d01de00",
+   "name": "[B] Ryo-Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01df00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 159,
+   "item": "0d01df00",
+   "name": "[B] Alseva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01df00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 159,
+   "item": "0d01df00",
+   "name": "[B] Alseva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01df00",
+   "counter": "fan-dagora-shops-569",
+   "order": 74,
+   "item": "0d01df00",
+   "name": "[B] Alseva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01df00",
+   "counter": "fan-dagora-shops-570",
+   "order": 74,
+   "item": "0d01df00",
+   "name": "[B] Alseva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01df00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 159,
+   "item": "0d01df00",
+   "name": "[B] Alseva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01b700",
+   "counter": "extra-colony-synthesis-39",
+   "order": 160,
+   "item": "0d01b700",
+   "name": "[B] Sharp Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d01b700",
+   "counter": "extra-parum-shop-row-9",
+   "order": 90,
+   "item": "0d01b700",
+   "name": "[B] Sharp Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01b700",
+   "counter": "fan-colony-synthesis-641",
+   "order": 160,
+   "item": "0d01b700",
+   "name": "[B] Sharp Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d01b700",
+   "counter": "fan-parum-shop-row-533",
+   "order": 90,
+   "item": "0d01b700",
+   "name": "[B] Sharp Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01b700",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 160,
+   "item": "0d01b700",
+   "name": "[B] Sharp Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01dd00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 161,
+   "item": "0d01dd00",
+   "name": "[B] Twin Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d01dd00",
+   "counter": "extra-parum-shop-row-9",
+   "order": 91,
+   "item": "0d01dd00",
+   "name": "[B] Twin Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01dd00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 161,
+   "item": "0d01dd00",
+   "name": "[B] Twin Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d01dd00",
+   "counter": "fan-parum-shop-row-533",
+   "order": 91,
+   "item": "0d01dd00",
+   "name": "[B] Twin Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01dd00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 161,
+   "item": "0d01dd00",
+   "name": "[B] Twin Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e000",
+   "counter": "extra-colony-synthesis-39",
+   "order": 162,
+   "item": "0d01e000",
+   "name": "[B] Twin Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d01e000",
+   "counter": "extra-parum-shop-row-9",
+   "order": 92,
+   "item": "0d01e000",
+   "name": "[B] Twin Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e000",
+   "counter": "fan-colony-synthesis-641",
+   "order": 162,
+   "item": "0d01e000",
+   "name": "[B] Twin Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d01e000",
+   "counter": "fan-parum-shop-row-533",
+   "order": 92,
+   "item": "0d01e000",
+   "name": "[B] Twin Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e000",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 162,
+   "item": "0d01e000",
+   "name": "[B] Twin Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e200",
+   "counter": "extra-colony-synthesis-39",
+   "order": 163,
+   "item": "0d01e200",
+   "name": "[B] Aldaga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e200",
+   "counter": "fan-colony-synthesis-641",
+   "order": 163,
+   "item": "0d01e200",
+   "name": "[B] Aldaga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01e200",
+   "counter": "fan-dagora-shops-569",
+   "order": 75,
+   "item": "0d01e200",
+   "name": "[B] Aldaga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01e200",
+   "counter": "fan-dagora-shops-570",
+   "order": 75,
+   "item": "0d01e200",
+   "name": "[B] Aldaga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e200",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 163,
+   "item": "0d01e200",
+   "name": "[B] Aldaga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01bd00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 164,
+   "item": "0d01bd00",
+   "name": "[B] Nokoku-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01bd00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 83,
+   "item": "0d01bd00",
+   "name": "[B] Nokoku-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01bd00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 164,
+   "item": "0d01bd00",
+   "name": "[B] Nokoku-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01bd00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 83,
+   "item": "0d01bd00",
+   "name": "[B] Nokoku-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01bd00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 83,
+   "item": "0d01bd00",
+   "name": "[B] Nokoku-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01bd00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 164,
+   "item": "0d01bd00",
+   "name": "[B] Nokoku-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01be00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 165,
+   "item": "0d01be00",
+   "name": "[B] Katsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01be00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 84,
+   "item": "0d01be00",
+   "name": "[B] Katsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01be00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 165,
+   "item": "0d01be00",
+   "name": "[B] Katsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01be00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 84,
+   "item": "0d01be00",
+   "name": "[B] Katsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01be00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 84,
+   "item": "0d01be00",
+   "name": "[B] Katsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01be00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 165,
+   "item": "0d01be00",
+   "name": "[B] Katsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e100",
+   "counter": "extra-colony-synthesis-39",
+   "order": 166,
+   "item": "0d01e100",
+   "name": "[B] Ryo-Crezashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01e100",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 85,
+   "item": "0d01e100",
+   "name": "[B] Ryo-Crezashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e100",
+   "counter": "fan-colony-synthesis-641",
+   "order": 166,
+   "item": "0d01e100",
+   "name": "[B] Ryo-Crezashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01e100",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 85,
+   "item": "0d01e100",
+   "name": "[B] Ryo-Crezashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01e100",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 85,
+   "item": "0d01e100",
+   "name": "[B] Ryo-Crezashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e100",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 166,
+   "item": "0d01e100",
+   "name": "[B] Ryo-Crezashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d073e00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 167,
+   "item": "0d073e00",
+   "name": "[B] Twin Snowy Claw",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d073e00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 167,
+   "item": "0d073e00",
+   "name": "[B] Twin Snowy Claw",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d073e00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 167,
+   "item": "0d073e00",
+   "name": "[B] Twin Snowy Claw",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e400",
+   "counter": "extra-colony-synthesis-39",
+   "order": 168,
+   "item": "0d01e400",
+   "name": "[B] Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01e400",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 86,
+   "item": "0d01e400",
+   "name": "[B] Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e400",
+   "counter": "fan-colony-synthesis-641",
+   "order": 168,
+   "item": "0d01e400",
+   "name": "[B] Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01e400",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 86,
+   "item": "0d01e400",
+   "name": "[B] Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01e400",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 86,
+   "item": "0d01e400",
+   "name": "[B] Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e400",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 168,
+   "item": "0d01e400",
+   "name": "[B] Creasabra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e500",
+   "counter": "extra-colony-synthesis-39",
+   "order": 169,
+   "item": "0d01e500",
+   "name": "[B] Seva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e500",
+   "counter": "fan-colony-synthesis-641",
+   "order": 169,
+   "item": "0d01e500",
+   "name": "[B] Seva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01e500",
+   "counter": "fan-dagora-shops-569",
+   "order": 76,
+   "item": "0d01e500",
+   "name": "[B] Seva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01e500",
+   "counter": "fan-dagora-shops-570",
+   "order": 76,
+   "item": "0d01e500",
+   "name": "[B] Seva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e500",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 169,
+   "item": "0d01e500",
+   "name": "[B] Seva Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e300",
+   "counter": "extra-colony-synthesis-39",
+   "order": 170,
+   "item": "0d01e300",
+   "name": "[B] Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d01e300",
+   "counter": "extra-parum-shop-row-9",
+   "order": 93,
+   "item": "0d01e300",
+   "name": "[B] Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e300",
+   "counter": "fan-colony-synthesis-641",
+   "order": 170,
+   "item": "0d01e300",
+   "name": "[B] Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d01e300",
+   "counter": "fan-parum-shop-row-533",
+   "order": 93,
+   "item": "0d01e300",
+   "name": "[B] Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e300",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 170,
+   "item": "0d01e300",
+   "name": "[B] Crea Saber",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e600",
+   "counter": "extra-colony-synthesis-39",
+   "order": 171,
+   "item": "0d01e600",
+   "name": "[B] Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d01e600",
+   "counter": "extra-parum-shop-row-9",
+   "order": 94,
+   "item": "0d01e600",
+   "name": "[B] Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e600",
+   "counter": "fan-colony-synthesis-641",
+   "order": 171,
+   "item": "0d01e600",
+   "name": "[B] Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d01e600",
+   "counter": "fan-parum-shop-row-533",
+   "order": 94,
+   "item": "0d01e600",
+   "name": "[B] Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e600",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 171,
+   "item": "0d01e600",
+   "name": "[B] Crea Dagger",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e800",
+   "counter": "extra-colony-synthesis-39",
+   "order": 172,
+   "item": "0d01e800",
+   "name": "[B] Daga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e800",
+   "counter": "fan-colony-synthesis-641",
+   "order": 172,
+   "item": "0d01e800",
+   "name": "[B] Daga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d01e800",
+   "counter": "fan-dagora-shops-569",
+   "order": 77,
+   "item": "0d01e800",
+   "name": "[B] Daga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d01e800",
+   "counter": "fan-dagora-shops-570",
+   "order": 77,
+   "item": "0d01e800",
+   "name": "[B] Daga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e800",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 172,
+   "item": "0d01e800",
+   "name": "[B] Daga Cresa",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01cf00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 173,
+   "item": "0d01cf00",
+   "name": "[B] Mimimi-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01cf00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 87,
+   "item": "0d01cf00",
+   "name": "[B] Mimimi-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01cf00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 173,
+   "item": "0d01cf00",
+   "name": "[B] Mimimi-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01cf00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 87,
+   "item": "0d01cf00",
+   "name": "[B] Mimimi-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01cf00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 87,
+   "item": "0d01cf00",
+   "name": "[B] Mimimi-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01cf00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 173,
+   "item": "0d01cf00",
+   "name": "[B] Mimimi-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01d000",
+   "counter": "extra-colony-synthesis-39",
+   "order": 174,
+   "item": "0d01d000",
+   "name": "[B] Shiratsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01d000",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 88,
+   "item": "0d01d000",
+   "name": "[B] Shiratsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01d000",
+   "counter": "fan-colony-synthesis-641",
+   "order": 174,
+   "item": "0d01d000",
+   "name": "[B] Shiratsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01d000",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 88,
+   "item": "0d01d000",
+   "name": "[B] Shiratsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01d000",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 88,
+   "item": "0d01d000",
+   "name": "[B] Shiratsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01d000",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 174,
+   "item": "0d01d000",
+   "name": "[B] Shiratsuno-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d01e700",
+   "counter": "extra-colony-synthesis-39",
+   "order": 175,
+   "item": "0d01e700",
+   "name": "[B] Crea-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d01e700",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 89,
+   "item": "0d01e700",
+   "name": "[B] Crea-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d01e700",
+   "counter": "fan-colony-synthesis-641",
+   "order": 175,
+   "item": "0d01e700",
+   "name": "[B] Crea-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d01e700",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 89,
+   "item": "0d01e700",
+   "name": "[B] Crea-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d01e700",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 89,
+   "item": "0d01e700",
+   "name": "[B] Crea-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d01e700",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 175,
+   "item": "0d01e700",
+   "name": "[B] Crea-zashi",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d021b00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 176,
+   "item": "0d021b00",
+   "name": "[B] Burst",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d021b00",
+   "counter": "extra-parum-shop-row-9",
+   "order": 95,
+   "item": "0d021b00",
+   "name": "[B] Burst",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d021b00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 176,
+   "item": "0d021b00",
+   "name": "[B] Burst",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d021b00",
+   "counter": "fan-parum-shop-row-533",
+   "order": 95,
+   "item": "0d021b00",
+   "name": "[B] Burst",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d021b00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 176,
+   "item": "0d021b00",
+   "name": "[B] Burst",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d021c00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 177,
+   "item": "0d021c00",
+   "name": "[B] Phantom",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d021c00",
+   "counter": "extra-parum-shop-row-9",
+   "order": 96,
+   "item": "0d021c00",
+   "name": "[B] Phantom",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d021c00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 177,
+   "item": "0d021c00",
+   "name": "[B] Phantom",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d021c00",
+   "counter": "fan-parum-shop-row-533",
+   "order": 96,
+   "item": "0d021c00",
+   "name": "[B] Phantom",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d021c00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 177,
+   "item": "0d021c00",
+   "name": "[B] Phantom",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d024b00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 178,
+   "item": "0d024b00",
+   "name": "[B] Shigga Brada",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d024b00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 178,
+   "item": "0d024b00",
+   "name": "[B] Shigga Brada",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d024b00",
+   "counter": "fan-dagora-shops-569",
+   "order": 78,
+   "item": "0d024b00",
+   "name": "[B] Shigga Brada",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d024b00",
+   "counter": "fan-dagora-shops-570",
+   "order": 78,
+   "item": "0d024b00",
+   "name": "[B] Shigga Brada",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d024b00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 178,
+   "item": "0d024b00",
+   "name": "[B] Shigga Brada",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d024c00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 179,
+   "item": "0d024c00",
+   "name": "[B] Shigga Bines",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d024c00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 179,
+   "item": "0d024c00",
+   "name": "[B] Shigga Bines",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-569-0d024c00",
+   "counter": "fan-dagora-shops-569",
+   "order": 79,
+   "item": "0d024c00",
+   "name": "[B] Shigga Bines",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dagora-shops-570-0d024c00",
+   "counter": "fan-dagora-shops-570",
+   "order": 79,
+   "item": "0d024c00",
+   "name": "[B] Shigga Bines",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d024c00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 179,
+   "item": "0d024c00",
+   "name": "[B] Shigga Bines",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d026300",
+   "counter": "extra-colony-synthesis-39",
+   "order": 180,
+   "item": "0d026300",
+   "name": "[B] Roksari",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d026300",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 90,
+   "item": "0d026300",
+   "name": "[B] Roksari",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d026300",
+   "counter": "fan-colony-synthesis-641",
+   "order": 180,
+   "item": "0d026300",
+   "name": "[B] Roksari",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d026300",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 90,
+   "item": "0d026300",
+   "name": "[B] Roksari",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d026300",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 90,
+   "item": "0d026300",
+   "name": "[B] Roksari",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d026300",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 180,
+   "item": "0d026300",
+   "name": "[B] Roksari",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d022700",
+   "counter": "extra-colony-synthesis-39",
+   "order": 181,
+   "item": "0d022700",
+   "name": "[B] Evil Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d022700",
+   "counter": "extra-parum-shop-row-9",
+   "order": 97,
+   "item": "0d022700",
+   "name": "[B] Evil Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d022700",
+   "counter": "fan-colony-synthesis-641",
+   "order": 181,
+   "item": "0d022700",
+   "name": "[B] Evil Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d022700",
+   "counter": "fan-parum-shop-row-533",
+   "order": 97,
+   "item": "0d022700",
+   "name": "[B] Evil Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d022700",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 181,
+   "item": "0d022700",
+   "name": "[B] Evil Twins",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d022800",
+   "counter": "extra-colony-synthesis-39",
+   "order": 182,
+   "item": "0d022800",
+   "name": "[B] Deathmaker",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d022800",
+   "counter": "extra-parum-shop-row-9",
+   "order": 98,
+   "item": "0d022800",
+   "name": "[B] Deathmaker",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d022800",
+   "counter": "fan-colony-synthesis-641",
+   "order": 182,
+   "item": "0d022800",
+   "name": "[B] Deathmaker",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d022800",
+   "counter": "fan-parum-shop-row-533",
+   "order": 98,
+   "item": "0d022800",
+   "name": "[B] Deathmaker",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d022800",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 182,
+   "item": "0d022800",
+   "name": "[B] Deathmaker",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d02b000",
+   "counter": "extra-colony-synthesis-39",
+   "order": 183,
+   "item": "0d02b000",
+   "name": "[B] Real Hand Gun G",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d02b000",
+   "counter": "fan-colony-synthesis-641",
+   "order": 183,
+   "item": "0d02b000",
+   "name": "[B] Real Hand Gun G",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d02b000",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 183,
+   "item": "0d02b000",
+   "name": "[B] Real Hand Gun G",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d023300",
+   "counter": "extra-colony-synthesis-39",
+   "order": 184,
+   "item": "0d023300",
+   "name": "[B] Raygun",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d023300",
+   "counter": "extra-parum-shop-row-9",
+   "order": 99,
+   "item": "0d023300",
+   "name": "[B] Raygun",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d023300",
+   "counter": "fan-colony-synthesis-641",
+   "order": 184,
+   "item": "0d023300",
+   "name": "[B] Raygun",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d023300",
+   "counter": "fan-parum-shop-row-533",
+   "order": 99,
+   "item": "0d023300",
+   "name": "[B] Raygun",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d023300",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 184,
+   "item": "0d023300",
+   "name": "[B] Raygun",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d023400",
+   "counter": "extra-colony-synthesis-39",
+   "order": 185,
+   "item": "0d023400",
+   "name": "[B] Python",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-parum-shop-row-9-0d023400",
+   "counter": "extra-parum-shop-row-9",
+   "order": 100,
+   "item": "0d023400",
+   "name": "[B] Python",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d023400",
+   "counter": "fan-colony-synthesis-641",
+   "order": 185,
+   "item": "0d023400",
+   "name": "[B] Python",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-shop-row-533-0d023400",
+   "counter": "fan-parum-shop-row-533",
+   "order": 100,
+   "item": "0d023400",
+   "name": "[B] Python",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d023400",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 185,
+   "item": "0d023400",
+   "name": "[B] Python",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d032300",
+   "counter": "extra-colony-synthesis-39",
+   "order": 186,
+   "item": "0d032300",
+   "name": "[B] Mayrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d032300",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 91,
+   "item": "0d032300",
+   "name": "[B] Mayrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d032300",
+   "counter": "fan-colony-synthesis-641",
+   "order": 186,
+   "item": "0d032300",
+   "name": "[B] Mayrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d032300",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 91,
+   "item": "0d032300",
+   "name": "[B] Mayrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d032300",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 91,
+   "item": "0d032300",
+   "name": "[B] Mayrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d032300",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 186,
+   "item": "0d032300",
+   "name": "[B] Mayrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d032400",
+   "counter": "extra-colony-synthesis-39",
+   "order": 187,
+   "item": "0d032400",
+   "name": "[B] Howrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d032400",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 92,
+   "item": "0d032400",
+   "name": "[B] Howrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d032400",
+   "counter": "fan-colony-synthesis-641",
+   "order": 187,
+   "item": "0d032400",
+   "name": "[B] Howrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d032400",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 92,
+   "item": "0d032400",
+   "name": "[B] Howrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d032400",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 92,
+   "item": "0d032400",
+   "name": "[B] Howrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d032400",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 187,
+   "item": "0d032400",
+   "name": "[B] Howrod",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d030b00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 188,
+   "item": "0d030b00",
+   "name": "[B] Lidra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d030b00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 93,
+   "item": "0d030b00",
+   "name": "[B] Lidra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d030b00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 188,
+   "item": "0d030b00",
+   "name": "[B] Lidra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d030b00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 93,
+   "item": "0d030b00",
+   "name": "[B] Lidra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d030b00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 93,
+   "item": "0d030b00",
+   "name": "[B] Lidra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d030b00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 188,
+   "item": "0d030b00",
+   "name": "[B] Lidra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-colony-synthesis-39-0d030c00",
+   "counter": "extra-colony-synthesis-39",
+   "order": 189,
+   "item": "0d030c00",
+   "name": "[B] Majimra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "extra-neudaiz-shops-29-0d030c00",
+   "counter": "extra-neudaiz-shops-29",
+   "order": 94,
+   "item": "0d030c00",
+   "name": "[B] Majimra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-colony-synthesis-641-0d030c00",
+   "counter": "fan-colony-synthesis-641",
+   "order": 189,
+   "item": "0d030c00",
+   "name": "[B] Majimra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-606-0d030c00",
+   "counter": "fan-neudaiz-shops-606",
+   "order": 94,
+   "item": "0d030c00",
+   "name": "[B] Majimra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-neudaiz-shops-608-0d030c00",
+   "counter": "fan-neudaiz-shops-608",
+   "order": 94,
+   "item": "0d030c00",
+   "name": "[B] Majimra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-dallgun-view-plaza-644-0d030c00",
+   "counter": "fan-dallgun-view-plaza-644",
+   "order": 189,
+   "item": "0d030c00",
+   "name": "[B] Majimra",
+   "price": 45000,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "fan-parum-grm-500-01190700",
+   "counter": "fan-parum-grm-500",
+   "order": 71,
+   "item": "01190700",
+   "name": "Delpi",
+   "price": 1100000,
+   "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0; aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "fan-parum-grm-501-01190700",
+   "counter": "fan-parum-grm-501",
+   "order": 71,
+   "item": "01190700",
+   "name": "Delpi",
+   "price": 1100000,
+   "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0; aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031000",
+   "counter": "extra-colony-weapons-40",
+   "order": 38,
+   "item": "08031000",
+   "name": "Burn / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031000",
+   "counter": "fan-colony-weapons-646",
+   "order": 38,
+   "item": "08031000",
+   "name": "Burn / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031100",
+   "counter": "extra-colony-weapons-40",
+   "order": 39,
+   "item": "08031100",
+   "name": "Poison / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031100",
+   "counter": "fan-colony-weapons-646",
+   "order": 39,
+   "item": "08031100",
+   "name": "Poison / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031200",
+   "counter": "extra-colony-weapons-40",
+   "order": 40,
+   "item": "08031200",
+   "name": "Virus / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031200",
+   "counter": "fan-colony-weapons-646",
+   "order": 40,
+   "item": "08031200",
+   "name": "Virus / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031300",
+   "counter": "extra-colony-weapons-40",
+   "order": 41,
+   "item": "08031300",
+   "name": "Shock / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031300",
+   "counter": "fan-colony-weapons-646",
+   "order": 41,
+   "item": "08031300",
+   "name": "Shock / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031400",
+   "counter": "extra-colony-weapons-40",
+   "order": 42,
+   "item": "08031400",
+   "name": "Silence / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031400",
+   "counter": "fan-colony-weapons-646",
+   "order": 42,
+   "item": "08031400",
+   "name": "Silence / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031600",
+   "counter": "extra-colony-weapons-40",
+   "order": 43,
+   "item": "08031600",
+   "name": "Sleep / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031600",
+   "counter": "fan-colony-weapons-646",
+   "order": 43,
+   "item": "08031600",
+   "name": "Sleep / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031500",
+   "counter": "extra-colony-weapons-40",
+   "order": 44,
+   "item": "08031500",
+   "name": "Freeze / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031500",
+   "counter": "fan-colony-weapons-646",
+   "order": 44,
+   "item": "08031500",
+   "name": "Freeze / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031700",
+   "counter": "extra-colony-weapons-40",
+   "order": 45,
+   "item": "08031700",
+   "name": "Stun / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031700",
+   "counter": "fan-colony-weapons-646",
+   "order": 45,
+   "item": "08031700",
+   "name": "Stun / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08031800",
+   "counter": "extra-colony-weapons-40",
+   "order": 46,
+   "item": "08031800",
+   "name": "Confuse / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08031800",
+   "counter": "fan-colony-weapons-646",
+   "order": 46,
+   "item": "08031800",
+   "name": "Confuse / Resist",
+   "price": 50000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08030e00",
+   "counter": "extra-colony-weapons-40",
+   "order": 47,
+   "item": "08030e00",
+   "name": "Tero / Guard",
+   "price": 35000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08030e00",
+   "counter": "fan-colony-weapons-646",
+   "order": 47,
+   "item": "08030e00",
+   "name": "Tero / Guard",
+   "price": 35000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-dagora-tenora-43-08030e00",
+   "counter": "extra-dagora-tenora-43",
+   "order": 16,
+   "item": "08030e00",
+   "name": "Tero / Guard",
+   "price": 35000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-colony-weapons-40-08041400",
+   "counter": "extra-colony-weapons-40",
+   "order": 48,
+   "item": "08041400",
+   "name": "Me / HP Restore",
+   "price": 10000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "fan-colony-weapons-646-08041400",
+   "counter": "fan-colony-weapons-646",
+   "order": 48,
+   "item": "08041400",
+   "name": "Me / HP Restore",
+   "price": 10000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "extra-neudaiz-yohmei-44-08041400",
+   "counter": "extra-neudaiz-yohmei-44",
+   "order": 15,
+   "item": "08041400",
+   "name": "Me / HP Restore",
+   "price": 10000,
+   "source": "unit_sources.json; tools/unit_sources.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04010000",
+   "counter": "clad-6-photon-arts",
+   "order": 0,
+   "item": "04010000",
+   "name": "Grand Crusher",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04020300",
+   "counter": "clad-6-photon-arts",
+   "order": 1,
+   "item": "04020300",
+   "name": "Bogga Ranpa",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04030100",
+   "counter": "clad-6-photon-arts",
+   "order": 2,
+   "item": "04030100",
+   "name": "Dus Skadd",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04040300",
+   "counter": "clad-6-photon-arts",
+   "order": 3,
+   "item": "04040300",
+   "name": "Cyclone Dance",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04050000",
+   "counter": "clad-6-photon-arts",
+   "order": 4,
+   "item": "04050000",
+   "name": "Anga Grudda",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04060300",
+   "counter": "clad-6-photon-arts",
+   "order": 5,
+   "item": "04060300",
+   "name": "Blade Destruction",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04070200",
+   "counter": "clad-6-photon-arts",
+   "order": 6,
+   "item": "04070200",
+   "name": "Soujin Ranbu-sho",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04080300",
+   "counter": "clad-6-photon-arts",
+   "order": 7,
+   "item": "04080300",
+   "name": "Sougacho Sekka",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-04090200",
+   "counter": "clad-6-photon-arts",
+   "order": 8,
+   "item": "04090200",
+   "name": "Infinite Storm",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-040a0200",
+   "counter": "clad-6-photon-arts",
+   "order": 9,
+   "item": "040a0200",
+   "name": "Shisoku Tenkai-zan",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-040b0300",
+   "counter": "clad-6-photon-arts",
+   "order": 10,
+   "item": "040b0300",
+   "name": "Shusou Retsuzan-ga",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-040c0100",
+   "counter": "clad-6-photon-arts",
+   "order": 11,
+   "item": "040c0100",
+   "name": "Vivi Dezza",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-040d0200",
+   "counter": "clad-6-photon-arts",
+   "order": 12,
+   "item": "040d0200",
+   "name": "Retsuzan Souhi-jin",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "clad-6-photon-arts-040d0400",
+   "counter": "clad-6-photon-arts",
+   "order": 13,
+   "item": "040d0400",
+   "name": "Rekku Chouhi-jin",
+   "price": 25000,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
   }
  ]
 }

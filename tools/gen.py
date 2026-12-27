@@ -65,6 +65,10 @@ One sheet row -> one generated piece of code:
   infinity_discs.json -> Mission Discs and Clad 6's Code counter -> server/Generated/InfinityDiscs.g.cs
   new_class.json   -> Braver, Clad 6's own type (job 15)                  -> server/Generated/NewClass.g.cs
   unused_weapons.json -> what creatures drop of the weapons Sega left unused -> server/Generated/UnusedWeapons.g.cs (their other rows: tools/unused_weapons.py sheets)
+  shield_stats.json -> what line shields give besides DFP, EVP and MST, and sets -> server/Generated/Shields.g.cs
+  unit_sources.json -> what creatures, bosses and boxes after a mission drop of the units nobody could get -> server/Generated/UnitSources.g.cs (its shops: tools/unit_sources.py sheets)
+  aoti_weapons.json -> what creatures and bosses drop of AOTI's weapons nobody could get -> server/Generated/AotiWeapons.g.cs (their other rows: tools/aoti_weapons.py sheets)
+  pspi_arts.json   -> what Infinity's creatures drop of the PSP games' photon arts -> server/Generated/PspiArts.g.cs (their other rows: tools/pspi_arts.py sheets)
   counters.json    -> one mission counter per row                      -> server/Generated/Counters.g.cs
   talk_npcs.json, talk_menus.json -> one NPC you talk to, one choice window per row -> server/Generated/Counters.g.cs
   shops.json       -> one shop clerk and counter per row               -> server/Generated/Shops.g.cs
@@ -551,6 +555,7 @@ def gen_zones():
                   '        public static readonly System.Collections.Generic.Dictionary<uint, int[][]> PlayerReactions = new System.Collections.Generic.Dictionary<uint, int[][]>', '        {'] + [
                   '            { 0x%s, new[] { new[] { %s }, new[] { %s } } },     // %s' % (r['code'].upper(), ', '.join(map(str, r['does'])), ', '.join(map(str, r['beta_does'])), r['name']) for r in pr['rows']] + ['        };']
     out[-2:-2] = ['        /// <summary>player_ailments.json units: a line shield\'s unit -> the ailments it keeps off its wearer.</summary>',
+                  *line_units_code(),
                   '        public static readonly System.Collections.Generic.Dictionary<uint, uint> UnitKeepsOut = new System.Collections.Generic.Dictionary<uint, uint> { %s };' % ', '.join('{ 0x%s, 0x%s }' % (r['code'].upper(), r['keeps_out']) for r in pa['units'])]
     for r in load('enemy_levels.json')['rows']:
         out.append('            new EnemyLevel { Level = %d, Hp = %d, Atp = %d, Dfp = %d, Ata = %d, Evp = %d, Luck = %d, Exp = %d },' % (
@@ -891,6 +896,59 @@ def gen_unused_weapons():
     out += ['            new Drop { From = %s, Name = %s, Code = 0x%s, Percent = %s, Level = %d },' % (cs_str(r['from']), cs_str(r['name']), r['item'], float(r['percent']), r['level'])
             for r in d['drops'] if r['item'] in have or r['item'][:2] not in ('01', '0d')]
     return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
+def gen_shields():
+    """What line shields give besides DFP, EVP and MST, and the sets of a weapon and a shield (added 2026-12-26). A file of its own: nothing but the server needs it."""
+    d = load('shield_stats.json'); four = lambda g: 'new[] { %s }' % ', '.join(str(g[k]) for k in ('atp', 'tp', 'ata', 'sta')); eight = ('atp', 'dfp', 'ata', 'evp', 'sta', 'luck', 'tp', 'mst')
+    return '\n'.join([HEADER.format('shield_stats.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class ShieldRows', '    {',
+        "        /// <summary>A shield's ATP, TP, ATA and STA: {AOTI's, the beta's} (a shield the beta has not: AOTI's both times).</summary>",
+        '        public static readonly Dictionary<uint, int[][]> Gives = new Dictionary<uint, int[][]>', '        {'] +
+        ['            { 0x%s, new[] { %s, %s } },      // %s' % (r['code'], four(r['gives']), four({**r['gives'], **r['beta']}), r['name']) for r in d['rows']] +
+        ['        };', '        /// <summary>A weapon, the shield it belongs to (0: its bonus always counts), and the bonus: ATP, DFP, ATA, EVP, STA, LUCK, TP, MST.</summary>',
+        '        public sealed class Set { public uint Shield; public int[] Gives; }', '        public static readonly Dictionary<uint, Set> Sets = new Dictionary<uint, Set>', '        {'] +
+        ['            { 0x%s, new Set { Shield = %s, Gives = new[] { %s } } },      // %s and %s' % (r['weapon'], '0x' + r['shield'] if r['shield'] else '0', ', '.join(str(r['gives'].get(k, 0)) for k in eight), r['name'], r['shield_name']) for r in d['sets']] +
+        ['        };', '    }', '}']) + '\n'
+
+
+def gen_unit_sources():
+    """Where the units come from that nobody could get: drops of creatures, bosses and the boxes after a mission, and what is off sale while the sheet's on is 0 (added 2026-12-26)."""
+    d = load('unit_sources.json')
+    def one(r):
+        f, box = r['from'], ''
+        if f.startswith('box:'):
+            m, _, n = f[4:].rpartition('/'); t, y = n.split('.'); box = ', Mission = %s, Table = %s, Type = %s' % (cs_str(m), t, y)
+        return '            new Drop { From = %s, Name = %s, Code = 0x%s, Percent = %s, Level = %d, To = %d%s },' % (cs_str(f), cs_str(r['name']), r['item'], float(r['percent']), r['level'], r.get('to', 999), box)
+    return '\n'.join([HEADER.format('unit_sources.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class UnitSourceRows', '    {',
+        '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+        '        /// <summary>The units its shop rows sell.</summary>',
+        '        public static readonly HashSet<uint> Sold = new HashSet<uint> { %s };' % ', '.join('0x' + c for c in sorted({r['item'] for r in d['shops']})),
+        '        public sealed class Drop { public string From, Name, Mission; public uint Code; public double Percent; public int Level, To, Table, Type; }',
+        '        public static readonly Drop[] Drops =', '        {'] + [one(r) for r in d['drops']] + ['        };', '    }', '}']) + '\n'
+
+
+def gen_aoti_weapons():
+    """AOTI's weapons nobody could get: what creatures and bosses drop, and what is off sale while the sheet's on is 0 (added 2026-12-26)."""
+    d = load('aoti_weapons.json'); have = {r['code'] for k in ('mags', 'boards') for r in d[k]}
+    out = [HEADER.format('aoti_weapons.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class AotiWeaponRows', '    {',
+           '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+           '        /// <summary>The mags and synthesis boards.</summary>',
+           '        public static readonly HashSet<uint> Codes = new HashSet<uint> { %s };' % ', '.join('0x' + c for c in sorted(have)),
+           '        public sealed class Drop { public string From, Name; public uint Code; public double Percent; public int Level; }',
+           '        public static readonly Drop[] Drops =', '        {']
+    out += ['            new Drop { From = %s, Name = %s, Code = 0x%s, Percent = %s, Level = %d },' % (cs_str(r['from']), cs_str(r['name']), r['item'], float(r['percent']), r['level']) for r in d['drops']]
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
+def gen_pspi_arts():
+    """sheets/pspi_arts.json -> what Infinity's creatures drop of the PSP games' photon arts (added 2026-12-26; their other rows: tools/pspi_arts.py sheets)"""
+    d = load('pspi_arts.json'); on = [r for r in d['rows'] if r['on']]
+    out = [HEADER.format('pspi_arts.json'), 'namespace PsuServer.Generated', '{', '    public static class PspiArtRows', '    {', '        public const double Percent = %s;' % float(d['drops']['percent']), '        public const int Level = %d;' % d['drops']['level'],
+           '        public sealed class Drop { public string From, Name; public uint Code; }', '        public static readonly Drop[] Drops =', '        {']
+    out += ['            new Drop { From = %s, Name = %s, Code = 0x%s },' % (cs_str(f), cs_str(on[i % len(on)]['name']), on[i % len(on)]['code']) for i, f in enumerate(d['drops']['from']) if on]
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
 
 
 def gen_counters():
@@ -1312,6 +1370,14 @@ def gen_sim_plan():
     return '\n'.join(out) + '\n'
 
 
+def line_units_code():
+    """line_units.json -> Zones.LineUnits, each unit's numbers in AOTI and in the beta, and the PP table (added 2026-12-26)"""
+    d = load('line_units.json'); slot = {'head': 1, 'arm': 2, 'body': 3, 'extra': 4}; U = 'PsuServer.Data.Units.Row'
+    def one(r, gives, row): return 'new %s { Slot = %d, Bytes = "%s", %s }' % (U, slot[r['slot']], row, ', '.join('%s = %d' % (''.join(w.capitalize() for w in k.split('_')), v) for k, v in gives.items() if k != 'suv'))
+    return ['        /// <summary>sheets/line_units.json: line shield units, {AOTI\'s numbers, the beta\'s} (server/Data/Units.cs, added 2026-12-26), and the share of PP a place in their rows stands for.</summary>',
+            '        public static readonly System.Collections.Generic.Dictionary<uint, %s[]> LineUnits = new System.Collections.Generic.Dictionary<uint, %s[]>' % (U, U), '        {']            + ['            { 0x%s, new[] { %s, %s } },      // %s' % (r['code'], one(r, r['gives'], r['row']), one(r, {**r['gives'], **r['beta']}, r.get('beta_row') or r['row']), r['name']) for r in d['rows']]            + ['        };', '        public static readonly float[] UnitPp = { %s };' % ', '.join('%sf' % x for x in d['pp_table'])]
+
+
 def gen_casino():
     """casino.json -> the casino's numbers, slot symbols, reels, machines, roulette squares, prizes and people (added 2026-12-23)."""
     d = [r for r in load('casino.json')['rows'] if load('casino.json')['foods_on'] or 'tools/used_items.py' not in r.get('source', '')]      # foods_on 0: the 33 drinks and sweets AOTI dropped are handed out nowhere; who has one keeps it (added 2026-12-26)
@@ -1351,7 +1417,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {'Packets.g.cs': gen_packets(), 'Systems.g.cs': gen_systems(), 'GamePatch.g.cs': gen_game_patch(),
              'XeniaLaunch.g.cs': gen_xenia_launch(), 'XeniaApi.g.cs': gen_xenia_api(), 'Zones.g.cs': gen_zones(),
-             'PlayerStats.g.cs': gen_player_stats(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'NewClass.g.cs': gen_new_class(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
+             'PlayerStats.g.cs': gen_player_stats(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
     pdir = os.path.join(ROOT, 'dist', 'pkg', 'patches')
     os.makedirs(pdir, exist_ok=True)
     with open(os.path.join(pdir, '534507E9 - PSU Private Server.patch.toml'), 'w', encoding='utf-8', newline='\n') as f:

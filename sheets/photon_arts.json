@@ -8088,6 +8088,692 @@
    ],
    "wiki": "none: bullets use the game's own numbers",
    "source": "itemBulletParam_23MGun.ynr kind 7, 3 tiers of 10 levels; name ItemAbilityText group 22 line 6; disk from AOTI/PC item00ValueData (added 2026-12-22); tools/pc_items.py"
+  },
+  {
+   "id": "art-0100",
+   "code": "04010000",
+   "disk": "04010000",
+   "category": "skill",
+   "name": "Grand Crusher",
+   "family": 1,
+   "kind": 0,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 130,
+   "accuracy_percent": 52,
+   "pp_cost": 17,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "060505101100000200000105",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 130,
+     "attack_growth": 1,
+     "accuracy": 52,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab11c72aab11c72aab"
+    },
+    {
+     "head": "060505101100000200000105",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 142,
+     "attack_growth": 1,
+     "accuracy": 57,
+     "accuracy_growth": 0,
+     "pairs": "2aab2aab11c72aab11c72aab"
+    },
+    {
+     "head": "050505101100000200000105",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 154,
+     "attack_growth": 1,
+     "accuracy": 57,
+     "accuracy_growth": 0,
+     "pairs": "2aab2aab11c72aab11c72aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0203",
+   "code": "04020300",
+   "disk": "04020300",
+   "category": "skill",
+   "name": "Bogga Ranpa",
+   "family": 2,
+   "kind": 3,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 165,
+   "accuracy_percent": 56,
+   "pp_cost": 8,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "030303100808000202000205",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 165,
+     "attack_growth": 1,
+     "accuracy": 56,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab40002aab1a502aab"
+    },
+    {
+     "head": "030303100808080202020305",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 201,
+     "attack_growth": 1,
+     "accuracy": 64,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab40002aab7f4a2aab"
+    },
+    {
+     "head": "030303100808080202020305",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 212,
+     "attack_growth": 1,
+     "accuracy": 72,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab40002aab7f4a2aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0301",
+   "code": "04030100",
+   "disk": "04030100",
+   "category": "skill",
+   "name": "Dus Skadd",
+   "family": 3,
+   "kind": 1,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 125,
+   "accuracy_percent": 73,
+   "pp_cost": 10,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "040404100a0a000202000205",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 125,
+     "attack_growth": 1,
+     "accuracy": 73,
+     "accuracy_growth": 0,
+     "pairs": "11c72aab20002aab11c72aab"
+    },
+    {
+     "head": "040404100a0a0a0202020305",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 156,
+     "attack_growth": 1,
+     "accuracy": 73,
+     "accuracy_growth": 0,
+     "pairs": "11c72aab20002aab20002aab"
+    },
+    {
+     "head": "040404100a0a0a0202020305",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 170,
+     "attack_growth": 1,
+     "accuracy": 73,
+     "accuracy_growth": 0,
+     "pairs": "11c72aab20002aab20002aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0403",
+   "code": "04040300",
+   "disk": "04040300",
+   "category": "skill",
+   "name": "Cyclone Dance",
+   "family": 4,
+   "kind": 3,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 118,
+   "accuracy_percent": 82,
+   "pp_cost": 14,
+   "exp": 52,
+   "tiers": [
+    {
+     "head": "030303100e00000200000105",
+     "exp": 52,
+     "exp_step": 0,
+     "attack": 118,
+     "attack_growth": 0,
+     "accuracy": 82,
+     "accuracy_growth": 1,
+     "pairs": "7f4a2aab20002aab20002aab"
+    },
+    {
+     "head": "030303100e00000200000105",
+     "exp": 156,
+     "exp_step": 0,
+     "attack": 119,
+     "attack_growth": 1,
+     "accuracy": 88,
+     "accuracy_growth": 0,
+     "pairs": "7f4a2aab20002aab20002aab"
+    },
+    {
+     "head": "030303100e00000200000105",
+     "exp": 416,
+     "exp_step": 0,
+     "attack": 127,
+     "attack_growth": 1,
+     "accuracy": 88,
+     "accuracy_growth": 0,
+     "pairs": "7f4a2aab20002aab20002aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0500",
+   "code": "04050000",
+   "disk": "04050000",
+   "category": "skill",
+   "name": "Anga Grudda",
+   "family": 5,
+   "kind": 0,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 122,
+   "accuracy_percent": 50,
+   "pp_cost": 42,
+   "exp": 26,
+   "tiers": [
+    {
+     "head": "060606102a00000300000105",
+     "exp": 26,
+     "exp_step": 1,
+     "attack": 122,
+     "attack_growth": 1,
+     "accuracy": 50,
+     "accuracy_growth": 1,
+     "pairs": "400038e420002aab20002aab"
+    },
+    {
+     "head": "060606102a2a000304000205",
+     "exp": 64,
+     "exp_step": 3,
+     "attack": 177,
+     "attack_growth": 2,
+     "accuracy": 57,
+     "accuracy_growth": 1,
+     "pairs": "400038e4400038e420002aab"
+    },
+    {
+     "head": "060606102a2a000304000205",
+     "exp": 194,
+     "exp_step": 6,
+     "attack": 192,
+     "attack_growth": 2,
+     "accuracy": 64,
+     "accuracy_growth": 1,
+     "pairs": "400038e4400038e420002aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0603",
+   "code": "04060300",
+   "disk": "04060300",
+   "category": "skill",
+   "name": "Blade Destruction",
+   "family": 6,
+   "kind": 3,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 115,
+   "accuracy_percent": 64,
+   "pp_cost": 12,
+   "exp": 52,
+   "tiers": [
+    {
+     "head": "040404100c0c000202000205",
+     "exp": 52,
+     "exp_step": 0,
+     "attack": 115,
+     "attack_growth": 1,
+     "accuracy": 64,
+     "accuracy_growth": 0,
+     "pairs": "55552e392aab2e3920002aab"
+    },
+    {
+     "head": "040404100c0c0c0202020305",
+     "exp": 156,
+     "exp_step": 0,
+     "attack": 155,
+     "attack_growth": 1,
+     "accuracy": 64,
+     "accuracy_growth": 0,
+     "pairs": "55552e392aab2e392aab2e39"
+    },
+    {
+     "head": "040404100c0c0c0202020305",
+     "exp": 416,
+     "exp_step": 0,
+     "attack": 170,
+     "attack_growth": 1,
+     "accuracy": 64,
+     "accuracy_growth": 0,
+     "pairs": "55552e392aab2e392aab2e39"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0702",
+   "code": "04070200",
+   "disk": "04070200",
+   "category": "skill",
+   "name": "Soujin Ranbu-sho",
+   "family": 7,
+   "kind": 2,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 155,
+   "accuracy_percent": 57,
+   "pp_cost": 8,
+   "exp": 56,
+   "tiers": [
+    {
+     "head": "030303100800000200000105",
+     "exp": 56,
+     "exp_step": 0,
+     "attack": 155,
+     "attack_growth": 1,
+     "accuracy": 57,
+     "accuracy_growth": 1,
+     "pairs": "40002aab20002aab20002aab"
+    },
+    {
+     "head": "030303100808000202000205",
+     "exp": 168,
+     "exp_step": 0,
+     "attack": 198,
+     "attack_growth": 1,
+     "accuracy": 63,
+     "accuracy_growth": 0,
+     "pairs": "40002aab40002aab20002aab"
+    },
+    {
+     "head": "030303100808000202000205",
+     "exp": 448,
+     "exp_step": 0,
+     "attack": 208,
+     "attack_growth": 1,
+     "accuracy": 63,
+     "accuracy_growth": 0,
+     "pairs": "40002aab40002aab20002aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0803",
+   "code": "04080300",
+   "disk": "04080300",
+   "category": "skill",
+   "name": "Sougacho Sekka",
+   "family": 8,
+   "kind": 3,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 188,
+   "accuracy_percent": 68,
+   "pp_cost": 15,
+   "exp": 52,
+   "tiers": [
+    {
+     "head": "040404100f00000300000105",
+     "exp": 52,
+     "exp_step": 0,
+     "attack": 188,
+     "attack_growth": 1,
+     "accuracy": 68,
+     "accuracy_growth": 1,
+     "pairs": "2aab31c7200031c7200031c7"
+    },
+    {
+     "head": "040404100f00000300000105",
+     "exp": 156,
+     "exp_step": 0,
+     "attack": 198,
+     "attack_growth": 1,
+     "accuracy": 76,
+     "accuracy_growth": 1,
+     "pairs": "2aab31c7200031c7200031c7"
+    },
+    {
+     "head": "040404100f00000300000105",
+     "exp": 416,
+     "exp_step": 0,
+     "attack": 208,
+     "attack_growth": 1,
+     "accuracy": 83,
+     "accuracy_growth": 1,
+     "pairs": "2aab31c7200031c7200031c7"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0902",
+   "code": "04090200",
+   "disk": "04090200",
+   "category": "skill",
+   "name": "Infinite Storm",
+   "family": 9,
+   "kind": 2,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 118,
+   "accuracy_percent": 53,
+   "pp_cost": 7,
+   "exp": 26,
+   "tiers": [
+    {
+     "head": "030303100700000200000105",
+     "exp": 26,
+     "exp_step": 0,
+     "attack": 118,
+     "attack_growth": 1,
+     "accuracy": 53,
+     "accuracy_growth": 1,
+     "pairs": "2aab38e4200038e4200038e4"
+    },
+    {
+     "head": "030303100707000202000205",
+     "exp": 64,
+     "exp_step": 0,
+     "attack": 167,
+     "attack_growth": 1,
+     "accuracy": 60,
+     "accuracy_growth": 1,
+     "pairs": "2aab38e4400038e4200038e4"
+    },
+    {
+     "head": "030303100707000202000205",
+     "exp": 194,
+     "exp_step": 0,
+     "attack": 183,
+     "attack_growth": 1,
+     "accuracy": 68,
+     "accuracy_growth": 1,
+     "pairs": "2aab38e4400038e4200038e4"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0a02",
+   "code": "040a0200",
+   "disk": "040a0200",
+   "category": "skill",
+   "name": "Shisoku Tenkai-zan",
+   "family": 10,
+   "kind": 2,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 129,
+   "accuracy_percent": 68,
+   "pp_cost": 7,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "020202100700000200000105",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 129,
+     "attack_growth": 0,
+     "accuracy": 68,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab20002aab20002aab"
+    },
+    {
+     "head": "020202100707000202000205",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 156,
+     "attack_growth": 0,
+     "accuracy": 78,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab2aab2aab20002aab"
+    },
+    {
+     "head": "020202100707000202000205",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 162,
+     "attack_growth": 1,
+     "accuracy": 88,
+     "accuracy_growth": 1,
+     "pairs": "2aab2aab2aab2aab20002aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0b03",
+   "code": "040b0300",
+   "disk": "040b0300",
+   "category": "skill",
+   "name": "Shusou Retsuzan-ga",
+   "family": 11,
+   "kind": 3,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 145,
+   "accuracy_percent": 80,
+   "pp_cost": 8,
+   "exp": 26,
+   "tiers": [
+    {
+     "head": "030303100800000200000105",
+     "exp": 26,
+     "exp_step": 0,
+     "attack": 145,
+     "attack_growth": 1,
+     "accuracy": 80,
+     "accuracy_growth": 1,
+     "pairs": "20002aab20002aab20002aab"
+    },
+    {
+     "head": "030303100808000202000205",
+     "exp": 64,
+     "exp_step": 0,
+     "attack": 173,
+     "attack_growth": 1,
+     "accuracy": 89,
+     "accuracy_growth": 1,
+     "pairs": "20002aab2aab2aab20002aab"
+    },
+    {
+     "head": "030303100808000202000205",
+     "exp": 194,
+     "exp_step": 0,
+     "attack": 184,
+     "attack_growth": 1,
+     "accuracy": 98,
+     "accuracy_growth": 1,
+     "pairs": "20002aab2aab2aab20002aab"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0c01",
+   "code": "040c0100",
+   "disk": "040c0100",
+   "category": "skill",
+   "name": "Vivi Dezza",
+   "family": 12,
+   "kind": 1,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 154,
+   "accuracy_percent": 58,
+   "pp_cost": 13,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "030303000d00000500000105",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 154,
+     "attack_growth": 1,
+     "accuracy": 58,
+     "accuracy_growth": 0,
+     "pairs": "7c7238e4200038e4200038e4"
+    },
+    {
+     "head": "030303000d00000500000105",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 162,
+     "attack_growth": 1,
+     "accuracy": 58,
+     "accuracy_growth": 0,
+     "pairs": "7c7238e4200038e4200038e4"
+    },
+    {
+     "head": "030303100d00000500000105",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 170,
+     "attack_growth": 1,
+     "accuracy": 58,
+     "accuracy_growth": 0,
+     "pairs": "7c7238e4200038e4200038e4"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0d02",
+   "code": "040d0200",
+   "disk": "040d0200",
+   "category": "skill",
+   "name": "Retsuzan Souhi-jin",
+   "family": 13,
+   "kind": 2,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 108,
+   "accuracy_percent": 55,
+   "pp_cost": 10,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "030303100a00000100000105",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 108,
+     "attack_growth": 1,
+     "accuracy": 55,
+     "accuracy_growth": 1,
+     "pairs": "1c72238e1c72238e1c72238e"
+    },
+    {
+     "head": "030303100a0a000101000205",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 137,
+     "attack_growth": 1,
+     "accuracy": 62,
+     "accuracy_growth": 1,
+     "pairs": "1c72238e1c72238e1c72238e"
+    },
+    {
+     "head": "030303100a0a000101000205",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 152,
+     "attack_growth": 1,
+     "accuracy": 68,
+     "accuracy_growth": 0,
+     "pairs": "1c72238e1c72238e1c72238e"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "art-0d04",
+   "code": "040d0400",
+   "disk": "040d0400",
+   "category": "skill",
+   "name": "Rekku Chouhi-jin",
+   "family": 13,
+   "kind": 4,
+   "starter": false,
+   "max_level": 30,
+   "attack_percent": 137,
+   "accuracy_percent": 41,
+   "pp_cost": 10,
+   "exp": 36,
+   "tiers": [
+    {
+     "head": "030303100a00000100000105",
+     "exp": 36,
+     "exp_step": 0,
+     "attack": 137,
+     "attack_growth": 1,
+     "accuracy": 41,
+     "accuracy_growth": 0,
+     "pairs": "1c72238e1c72238e1c72238e"
+    },
+    {
+     "head": "030303100a0a000101000205",
+     "exp": 108,
+     "exp_step": 0,
+     "attack": 171,
+     "attack_growth": 1,
+     "accuracy": 47,
+     "accuracy_growth": 0,
+     "pairs": "1c72238e1c72238e1c72238e"
+    },
+    {
+     "head": "030303100a0a000101000205",
+     "exp": 276,
+     "exp_step": 0,
+     "attack": 186,
+     "attack_growth": 1,
+     "accuracy": 54,
+     "accuracy_growth": 0,
+     "pairs": "1c72238e1c72238e1c72238e"
+    }
+   ],
+   "wiki": "none: first in Phantasy Star Portable 2, numbers from Infinity brought to our scale",
+   "source": "pspi_arts.json; tools/pspi_arts.py"
   }
  ]
 }

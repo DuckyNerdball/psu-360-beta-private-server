@@ -786,6 +786,7 @@ namespace PsuServer.Data
         public static bool Replaces(BagItem item, BagItem worn)
         {
             if (worn.Type != item.Type) return false;
+            if (item.Type == UnitType && Units.Counting != 0) return false;      // the four units of a shield stay beside each other (Units.Replaces, added 2026-12-26)
             if (item.Type != WeaponType) return true;
             int hand = Hand((uint)item.Code), other = Hand((uint)worn.Code);
             return hand == BothHands || other == BothHands || hand == other;
@@ -813,6 +814,7 @@ namespace PsuServer.Data
         static byte[] Tail(uint code, int ppUsed = 0, Character c = null, BagItem item = null)
         {
             var tail = Hex(DetailOf(code)?.Tail, TailBytes);
+            if (code >> 24 == UnitType) Units.Fields(code, tail);      // added 2026-12-26
             if (code >> 24 != WeaponType && code >> 24 != LineType && StackMax(code) > 1) W.U16(tail, StackAt, (ushort)StackMax(code));
             if (item != null && item.Grind > 0 && code >> 24 == WeaponType)
             {
@@ -1078,7 +1080,7 @@ namespace PsuServer.Data
             const int StatTp = 6, PowerAt = 6, Percent = 100;
             if (c == null || technic == null || !technic.Technic || technic.Family != HealFamily || (technic.Kind != RestaKind && technic.Kind != GirestaKind)) return 0;
             var weapon = c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType && Hand((uint)i.Code) != LeftHand);
-            int tp = NumbersOf(c).Stats[StatTp] + R.U16(DetailData((uint)(weapon?.Code ?? 0)), PowerAt);
+            int tp = NumbersOf(c).Stats[StatTp] + R.U16(DetailData((uint)(weapon?.Code ?? 0)), PowerAt) + (level > 0 ? 0 : Shields.HealTp(c, weapon));      // the shield's, the units' and the set's TP, for a player's own (added 2026-12-26: "Yes, like Sega")
             return Math.Max(1, tp * R.U16(ArtRow(technic, level > 0 ? level : TechnicLevel(c, technic)), 0) / Percent);
         }
 
@@ -1094,6 +1096,9 @@ namespace PsuServer.Data
             cost = Hex(TierOf(art, UsableLevel(c, known)).Head, ArtHeadBytes)[ArtHeadPpAt + at];
             return weapon;
         }
+
+        /// <summary>Whether the gun has a bullet set on it: only that takes a unit's share of PP (823DA768; added 2026-12-26).</summary>
+        public static bool BulletOn(Character c, BagItem weapon) { var set = SetOn(c, (uint)weapon.Code, weapon); return set != null && ArtOf(set.Code).Bullet; }
 
         /// <summary>A shot costs its gun's plain shot (823DA768), or, with a bullet set on the gun, the bullet's (its row +4, as the plain shot's).</summary>
         static BagItem ShotCost(Character c, BagItem weapon, out int cost)
@@ -1239,15 +1244,46 @@ namespace PsuServer.Data
         /// <summary>The art a disk teaches (photon_arts' disk column), or null.</summary>
         public static Zones.PhotonArt DiskArt(uint diskCode) { return Zones.PhotonArts.FirstOrDefault(a => a.Disk == (diskCode & ArtCodeMask)); }
 
+        /// <summary>The arts a character knows past the 36 the game has room for: learned before 2026-12-26, when nothing stopped it, or given up for another since. They stay in the save, level and all; the game doesn't see them.</summary>
+        public static List<KnownArt> PastRoom(Character c) { FillArts(c); return c.Arts.Where(k => ArtOf(k.Code) != null).Skip(MaxArts).ToList(); }
+
+        /// <summary>Whether an art is on a weapon in the bag. The game says of such a one: "Currently linked photon arts cannot be replaced."</summary>
+        public static bool IsLinked(Character c, Zones.PhotonArt art) { return c.Items.Any(i => i.Type == WeaponType && i.Technics.Any(v => v > 0xFFFF && (uint)v == art.Code)); }
+
         /// <summary>A disk is used: its art is learned at the disk's level (code's last byte + 1), or raised to it. Returns the art, or null when the disk teaches nothing new.</summary>
-        public static KnownArt Learn(Character c, uint diskCode)
+        public static KnownArt Learn(Character c, uint diskCode) { return Learn(c, diskCode, MaxArts, out _, out _); }
+
+        /// <summary>
+        /// The same with the place the game names (added 2026-12-26). The game has room for 36 arts (the bag's list). With all taken it asks by itself "Cannot learn any more new photon arts. Replace
+        /// existing photon art?" (8227B2C0), lets the player pick one and sends its place, 0 to 35, with the disk (82279918); otherwise 36. gaveUp: the art that makes way; full: no place named, or one
+        /// whose art is linked: nothing is learned, the disk stays.
+        /// </summary>
+        public static KnownArt Learn(Character c, uint diskCode, int place, out KnownArt gaveUp, out string full)
         {
+            gaveUp = null; full = null;
             var art = IsDisk(diskCode) ? DiskArt(diskCode) : null;
             if (art == null) return null;
             int level = Math.Min(art.MaxLevel, (int)(diskCode & 0xFF) + 1);
-            var known = Known(c).FirstOrDefault(k => ArtOf(k.Code) == art);
+            var list = Known(c);
+            var known = list.FirstOrDefault(k => ArtOf(k.Code) == art);
             if (known != null && known.Level >= level) return null;
-            if (known == null) c.Arts.Add(known = new KnownArt { Code = art.Code, Name = art.Name });
+            if (known == null)
+            {
+                known = PastRoom(c).FirstOrDefault(k => ArtOf(k.Code) == art);      // known once, but without a place: it takes this one and keeps what it had
+                if (list.Count >= MaxArts)
+                {
+                    var old = place >= 0 && place < list.Count ? list[place] : null;
+                    if (old == null) { full = "You already know " + MaxArts + " photon arts, as many as there is room for."; return null; }
+                    if (IsLinked(c, ArtOf(old.Code))) { full = old.Name + " is linked to a weapon, so it cannot be replaced."; return null; }
+                    if (known != null) c.Arts.Remove(known);
+                    else known = new KnownArt { Code = art.Code, Name = art.Name };
+                    c.Arts[c.Arts.IndexOf(old)] = known;
+                    c.Arts.Add(old);        // not lost: it stays in the save, past the room, with its level
+                    gaveUp = old;
+                }
+                else c.Arts.Add(known = new KnownArt { Code = art.Code, Name = art.Name });
+            }
+            if (known.Level >= level) return known;
             known.Level = level;
             known.Exp = ExpToFinish(art, level - 1);
             return known;
@@ -1367,7 +1403,7 @@ namespace PsuServer.Data
         /// <summary>An item's 0x18 detail bytes, its sell price first.</summary>
         public static byte[] DetailData(uint code)
         {
-            var b = Hex(DetailOf(code)?.Detail, DetailBytes);
+            var b = (code >> 24 == UnitType ? Units.Detail(code) : null) ?? Hex(DetailOf(code)?.Detail, DetailBytes);      // units: added 2026-12-26
             W.U32(b, 0, (uint)SellPrice(code));
             NewClass.Shields(code, b);      // added 2026-12-26
             return b;
@@ -1445,10 +1481,11 @@ namespace PsuServer.Data
             }
             else if (item.Type == LineType || item.Type == UnitType)
             {
-                o["classBits"] = U16(d, DClasses).ToString("x4");
+                o["classBits"] = (item.Type == UnitType ? 0 : U16(d, DClasses)).ToString("x4");
                 o["grind"] = item.Grind;
                 o["grindAtp"] = GrindAtp(item);
                 o["grindMax"] = MaxGrind(item);
+                if (item.Type == UnitType) words.Add(Units.Words(code));      // added 2026-12-26
             }
             if (cat != null && cat.Sell > 0) words.Add("Sells for " + cat.Sell + " Meseta.");
             o["description"] = string.Join(" ", words);
@@ -1531,14 +1568,19 @@ namespace PsuServer.Data
             var set = weapon == null ? null : SetOn(c, (uint)weapon.Code, weapon);
             var known = artWeapon != null || set != null && ArtOf(set.Code).Bullet ? set : null;      // a skill on an art hit; a bullet on every shot of its gun
             var artRow = known == null ? null : ArtRow(ArtOf(known.Code), UsableLevel(c, known));
+            var units = Units.Of(c);      // the units in the line shield, beside the stat they add to (added 2026-12-26)
+            var gear = Shields.Of(c, weaponId == 0 ? null : weapon);      // the shield's own and the set's, in the same place (added 2026-12-26)
+            bool technics = weapon != null && ShotKind((uint)weapon.Code) == TechKind, guarded = weaponId == 0 && (units.Element != 0 || gear.Worn);
             int? artAttack = artRow == null ? (int?)null : R.U16(artRow, 0), artAccuracy = artRow == null ? (int?)null : R.U16(artRow, 2);
-            return new Combat.Stats { Atp = (row.Stats[StatAtp] + R.U16(w, AttackAt) + (weapon == null ? 0 : GrindAtp(weapon))) * (artAttack ?? shot?.AttackPercent ?? Percent) / Percent,
-                Ata = (row.Stats[StatAta] + R.U16(w, AccuracyAt)) * (artAccuracy ?? shot?.AccuracyPercent ?? Percent) / Percent,
-                Dfp = row.Stats[StatDfp] + R.U16(l, DefenceAt), Evp = row.Stats[StatEvp] + R.U16(l, EvasionAt), Luck = row.Stats[StatLuck],
-                Mst = row.Stats[StatMst] + R.U16(l, MentalAt), Sta = row.Stats[StatSta],      // against a creature's technics and ailments (added 2026-12-26); Sega's leaves armour out of the STA (823D542C)
+            return new Combat.Stats { Atp = (row.Stats[StatAtp] + R.U16(w, AttackAt) + (weapon == null ? 0 : GrindAtp(weapon)) + (technics ? units.Tp + gear.Tp : units.Atp + gear.Atp)) * (artAttack ?? shot?.AttackPercent ?? Percent) / Percent,
+                Ata = (row.Stats[StatAta] + R.U16(w, AccuracyAt) + units.Ata + gear.Ata) * (artAccuracy ?? shot?.AccuracyPercent ?? Percent) / Percent,
+                Dfp = Math.Max(0, row.Stats[StatDfp] + R.U16(l, DefenceAt) + units.Dfp + gear.Dfp), Evp = Math.Max(0, row.Stats[StatEvp] + R.U16(l, EvasionAt) + units.Evp + gear.Evp), Luck = row.Stats[StatLuck] + units.Luck + gear.Luck,
+                Mst = Math.Max(0, row.Stats[StatMst] + R.U16(l, MentalAt) + units.Mst + gear.Mst), Sta = row.Stats[StatSta] + units.Sta + gear.Sta,      // against a creature's technics and ailments (added 2026-12-26); Sega's adds shield and units to the STA too (823D5F04)
                 // the weapon's element in a hit it makes (sheets/elements.json; its % with what critical grinds added): only when the hit names a weapon,
                 // so a player being hit has none and enemy hits on players stay as they were
-                Element = weaponId == 0 || weapon == null ? 0 : ElementByte(weapon), ElementPercent = weaponId == 0 || weapon == null ? 0 : ElementPercent(weapon) };
+                // - but the one who is hit has the shield's, its percent and a body unit's together (823A9290; with shields_count 0 only with such a unit)
+                Element = guarded ? ElementByte(line) : weaponId == 0 || weapon == null ? 0 : ElementByte(weapon),
+                ElementPercent = guarded ? Math.Min(Shields.ElementMost >= 100 ? 127 : Shields.ElementMost, ElementPercent(line) + units.Element) : weaponId == 0 || weapon == null ? 0 : ElementPercent(weapon) };
         }
 
         /// <summary>

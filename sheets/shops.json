@@ -5107,6 +5107,51 @@
     11,
     4
    ]
+  },
+  {
+   "id": "clad-6-photon-arts",
+   "place": "clad-6",
+   "city": "Clyez City",
+   "shop": 660,
+   "name": "Photon Arts (Clad 6)",
+   "stage": 12,
+   "group": 3,
+   "category": 3,
+   "menu": 0,
+   "clerk": 5,
+   "model": 119,
+   "pos": [
+    283.5038,
+    -4.7882,
+    310.3411
+   ],
+   "ry": 267.9985,
+   "at": [
+    263.5,
+    -4.7882,
+    309.64
+   ],
+   "radius": 12.0,
+   "camera": [
+    0.0,
+    15.0,
+    14.1,
+    0.0,
+    15.0,
+    0.0,
+    -1.1,
+    16.0,
+    10.3,
+    -3.5,
+    16.0,
+    -0.7
+   ],
+   "purpose": "Clad 6's own disk counter, in the southeast shop room: sells the photon arts of the PSP games (sheets/pspi_arts.json) and nothing else",
+   "source": "request 2026-12-26: 'there are some exclusive PSPI photon arts for weapons, lets import those buddy'; the clerk's spot: person 22 of Portable 2 Infinity's lobby (clad6cr/research/lobby_quest.txt), who stands between its weapon, armor and item counters and has no counter of her own there; the counter in front of the desk, on the floor (-5) of the lobby's collision; tools/pspi_arts.py",
+   "heading": [
+    2,
+    16
+   ]
   }
  ]
 }

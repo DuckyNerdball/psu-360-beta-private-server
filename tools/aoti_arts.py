@@ -534,6 +534,9 @@ def parts6_code():
     for code, fam, kind, eff, weapon, moves in ARTS:
         if OWN_PARTS_OF.get(eff, OWN_PARTS) > OWN_PARTS:
             table[(fam + 2) * 10 + kind] = OWN_PARTS_OF[eff]
+    for r in json.load(open(os.path.join(SHEETS, 'pspi_arts.json'), encoding='utf-8'))['rows']:      # added 2026-12-26: tools/pspi_arts.py's
+        if r.get('six_parts'):
+            table[(r['family'] + 2) * 10 + r['kind']] = 6
     a = _Asm(PARTS6 + len(table))
     at = {}
     # 1. the event's part (from 821D3914, was li r10,4; r11 = the head byte, r29 = the player: +0xC family, +0xD kind): r5 = part, r10 = own parts

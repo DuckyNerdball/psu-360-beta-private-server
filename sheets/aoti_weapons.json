@@ -1,0 +1,55 @@
+{
+ "sheet": "aoti_weapons",
+ "about": "What of AOTI's weapons nobody could get (added 2026-12-26: 'there are weapons from AOTI that are still missing for weapons btw', 'there should be r-mags or t-mags in the aoti files but you never imported them'). tools/aoti_weapons.py says how they get into the game files. mags: AOTI's last three, at free numbers of ours; piece_of: whose part name the model takes (weapons that stay out). boards: AOTI's own recipes. worth: stars and a price for an item that had none. shops: counters whose own AOTI list has the item. drops: on top of a creature's own, each rolled by itself: from: an enemies.json id, or boss:<bosses.json moves>; level: from this level on; whose: Sega's choice or ours. The other 13 of the 22 weapons asked about drop in the missions' own lists already (Sega's table, by level and area). on: 1, sold and dropped; 0, not (server/Data/AotiWeapons.cs): items and bags stay. After a change: gen, server build; of a mag, board or worth: make a new release and go.",
+ "on": 1,
+ "mags": [
+  {"code": "01190700", "name": "Delpi", "aoti": "011a0b00", "piece_of": "01190303"},
+  {"code": "01190603", "name": "Shato", "aoti": "011a0503", "piece_of": "01190403"},
+  {"code": "01170603", "name": "Sonichi", "aoti": "011b0603", "piece_of": "01170003"}
+ ],
+ "boards": [
+  {"code": "0d0a0b00", "name": "Melan Knuckle", "product": "01020903"},
+  {"code": "0d0a2b00", "name": "Rappy Tippies", "product": "01070903"},
+  {"code": "0d0c0800", "name": "Dallgunrod", "product": "01180a03"},
+  {"code": "0d0c0e00", "name": "Granahodora", "product": "01190c01"}
+ ],
+ "worth": [
+  {"code": "01180203", "name": "Psycho Wand", "stars": 12, "price": 1100000, "source": "stars: the finished game's (WeaponData.xml); price: what the game asks for a weapon of 12 stars"}
+ ],
+ "shops": [
+  {"counter": "fan-parum-grm-500", "item": "01190700", "name": "Delpi", "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0"},
+  {"counter": "fan-parum-grm-501", "item": "01190700", "name": "Delpi", "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0"}
+ ],
+ "drops": [
+  {"item": "01020903", "name": "Melan Knuckle", "from": "bil-de-vear", "percent": 1.0, "level": 100, "why": "AOTI: 5% of a box in missions of level 125 and more that no file has; its text: made from a Bil De Melan's arm. The Bil De Melan only plays in missions that are closed here, the Bil De Vear is the same creature's smaller kind", "whose": "ours"},
+  {"item": "01020903", "name": "Melan Knuckle", "from": "bil-de-meran", "percent": 2.0, "level": 75, "why": "as above; its own creature, where it plays", "whose": "ours"},
+  {"item": "0d0a0b00", "name": "[B] Melan Knuckle", "from": "bil-de-vear", "percent": 2.0, "level": 75, "why": "AOTI has the board, but nothing in its files gives it", "whose": "ours"},
+  {"item": "0d0a0b00", "name": "[B] Melan Knuckle", "from": "bil-de-meran", "percent": 4.0, "level": 75, "why": "as above", "whose": "ours"},
+  {"item": "07073300", "name": "Melan Fist", "from": "bil-de-vear", "percent": 2.0, "level": 75, "why": "the board's special part; nothing in AOTI's files gives it", "whose": "ours"},
+  {"item": "07073300", "name": "Melan Fist", "from": "bil-de-meran", "percent": 4.0, "level": 75, "why": "as above", "whose": "ours"},
+  {"item": "01070903", "name": "Rappy Tippies", "from": "rappy", "percent": 0.5, "level": 10, "why": "AOTI: only its board, which nothing in its files gives; its name", "whose": "ours"},
+  {"item": "0d0a2b00", "name": "[B] Rappy Tippies", "from": "rappy", "percent": 2.0, "level": 1, "why": "as above", "whose": "ours"},
+  {"item": "07072200", "name": "Serafi Feather", "from": "rappy", "percent": 2.0, "level": 1, "why": "the board's special part", "whose": "ours"},
+  {"item": "01070903", "name": "Rappy Tippies", "from": "rappy-poreck", "percent": 0.5, "level": 10, "why": "AOTI: only its board, which nothing in its files gives; its name", "whose": "ours"},
+  {"item": "0d0a2b00", "name": "[B] Rappy Tippies", "from": "rappy-poreck", "percent": 2.0, "level": 1, "why": "as above", "whose": "ours"},
+  {"item": "07072200", "name": "Serafi Feather", "from": "rappy-poreck", "percent": 2.0, "level": 1, "why": "the board's special part", "whose": "ours"},
+  {"item": "01070903", "name": "Rappy Tippies", "from": "sand-rappy", "percent": 0.5, "level": 10, "why": "AOTI: only its board, which nothing in its files gives; its name", "whose": "ours"},
+  {"item": "0d0a2b00", "name": "[B] Rappy Tippies", "from": "sand-rappy", "percent": 2.0, "level": 1, "why": "as above", "whose": "ours"},
+  {"item": "07072200", "name": "Serafi Feather", "from": "sand-rappy", "percent": 2.0, "level": 1, "why": "the board's special part", "whose": "ours"},
+  {"item": "01120b00", "name": "Love Inferno", "from": "fullyen-curtz", "percent": 25.0, "level": 48, "why": "AOTI: Fulyen Curtz, half of his kills from level 50 on (itemEnemyDrop). He plays here up to level 48, once a mission: half of Sega's chance at his highest rank", "whose": "Sega's creature, our level and chance"},
+  {"item": "01120003", "name": "Degahna Cannon", "from": "boss:adahna-degahna", "percent": 20.0, "level": 25, "why": "AOTI: 30% (levels 25-49) and 20% (50-74) of a box in missions no file has; its text: made from an Adahna Degahna's weapons", "whose": "Sega's chance, our place"},
+  {"item": "01180a03", "name": "Dallgunrod", "from": "rogues-male", "percent": 0.3, "level": 20, "why": "AOTI: only its board, which nothing in its files gives", "whose": "ours"},
+  {"item": "0d0c0800", "name": "[B] Dallgunrod", "from": "rogues-male", "percent": 1.0, "level": 20, "why": "as above", "whose": "ours"},
+  {"item": "07074800", "name": "Dallgun Snapshot", "from": "rogues-male", "percent": 1.0, "level": 20, "why": "the board's special part", "whose": "ours"},
+  {"item": "01180a03", "name": "Dallgunrod", "from": "rogues-female", "percent": 0.3, "level": 20, "why": "AOTI: only its board, which nothing in its files gives", "whose": "ours"},
+  {"item": "0d0c0800", "name": "[B] Dallgunrod", "from": "rogues-female", "percent": 1.0, "level": 20, "why": "as above", "whose": "ours"},
+  {"item": "07074800", "name": "Dallgun Snapshot", "from": "rogues-female", "percent": 1.0, "level": 20, "why": "the board's special part", "whose": "ours"},
+  {"item": "01190c01", "name": "Granahodora", "from": "boss:dulk-fakis-2", "percent": 5.0, "level": 100, "why": "AOTI: 5% of a box from level 125 on, in the pair of missions whose other box holds Dulk Fakis' record; no file has them", "whose": "Sega's chance, our place"},
+  {"item": "0d0c0e00", "name": "[B] Granahodora", "from": "boss:dulk-fakis-2", "percent": 10.0, "level": 100, "why": "AOTI has the board, but nothing in its files gives it", "whose": "ours"},
+  {"item": "01180203", "name": "Psycho Wand", "from": "chaos-sorcerer", "percent": 1.0, "level": 100, "why": "nothing anywhere: AOTI took it out again. Phantasy Star Online's sorcerer for Phantasy Star Online's staff", "whose": "ours"},
+  {"item": "01180203", "name": "Psycho Wand", "from": "boss:dulk-fakis-2", "percent": 1.0, "level": 150, "why": "as above", "whose": "ours"},
+  {"item": "01190603", "name": "Shato", "from": "delnadian", "percent": 21.0, "level": 1, "why": "AOTI: the Delnadian (itemEnemyDrop, its item row: 30% of the 70% that are items)", "whose": "Sega's"},
+  {"item": "01190603", "name": "Shato", "from": "delnadian", "percent": 24.5, "level": 50, "why": "AOTI: from level 50 on half of its items are Shato as well: together 45.5%, as there", "whose": "Sega's"},
+  {"item": "01170603", "name": "Sonichi", "from": "delnadian", "percent": 17.5, "level": 1, "why": "AOTI: the Delnadian (its item row: 50% of the 70% that are items; half of that from level 50 on, 17.5%). Here the lower one at every level", "whose": "Sega's"}
+ ]
+}

@@ -97,6 +97,24 @@
       "value": 1,
       "meaning": "1: a player's hit makes a creature twitch, fall, fly up or be thrown back as its art, bullet, technic or trap does on Sega's server, with AOTI's numbers for shots (player_reactions); 2: with the beta's; 0: every hit a flinch, as before 2026-12-26. The damage of a hit is the same with all three",
       "source": "the user, 2026-12-26: 'Yes, like Sega' (creatures fall and fly from photon arts)"
+    },
+    {
+      "id": "units_count",
+      "value": 1,
+      "meaning": "1: the units in a line shield do what their rows say, as on Sega's server, with AOTI's numbers (line_units); 2: with the beta's where it has the unit; 0: as before 2026-12-26, nothing but their protection from ailments",
+      "source": "the user, 2026-12-26: 'Yes, like Sega' (units raise a player's stats)"
+    },
+    {
+      "id": "shields_count",
+      "value": 1,
+      "meaning": "1: a line shield's own ATP, TP, ATA, STA and element, a weapon's bonus with the shield it belongs to, and the TP of shield, units and set in Resta and Giresta count as on Sega's server, with AOTI's numbers (shield_stats); 2: with the beta's where it has the shield; 0: as before 2026-12-26",
+      "source": "the user, 2026-12-26: 'Yes, like Sega' (shields, weapon sets and Resta)"
+    },
+    {
+      "id": "shield_element_most",
+      "value": 100,
+      "meaning": "how many percent of a shield's element count at most for the one who wears it, a Rainbow unit's in. 100: as Sega's server. A shield weakens blows of its own element by its percent and strengthens the opposite one's: with 80 a boss of that element does nothing; 40 keeps it dangerous",
+      "source": "the user, 2026-12-26: 'Exactly like Sega' (823A9290), told that a synthesized shield of 60 or 80 percent makes a boss of its element harmless"
     }
   ]
 }

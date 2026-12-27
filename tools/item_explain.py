@@ -158,7 +158,7 @@ def entry_bytes(text):
     return P.pack_nbl([P.File('atk.k', atk, [])])
 
 
-def blank(t): return t is None or not t.strip() or t.strip() == 'UNKNOWN'
+def blank(t): return t is None or not t.strip() or t.strip() == 'UNKNOWN' or 'Text.xls' in t      # Sega's filler 'I wrote by <red>Text.xls.' stands at the first place of an empty group (added 2026-12-26)
 
 
 def wanted_codes():

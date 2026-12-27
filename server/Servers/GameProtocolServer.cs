@@ -26,6 +26,7 @@ namespace PsuServer.Servers
         public BagItem Used;        // the last item used: the game then reports a hit naming it
         public readonly Dictionary<uint, uint> Laid = new Dictionary<uint, uint>();      // the traps they laid: item id -> code (added 2026-12-26)
         public DateTime UsedAt;     // when: the game's report of an item's hit names no weapon (0xFFFFFFFF), so only a hit soon after counts as the item's
+        public int HealStep; public long HealAt; public Lobby HealIn;      // the unit in their shield that gives health back, when next, and by which place's clock (LobbyUnits.cs, added 2026-12-26)
         public bool WasAiling;      // left a block with an ailment: their game is told that it is gone (LobbyAilments.cs, added 2026-12-26)
         public Zones.PhotonArt Cast;    // the technic this player last cast (0E01 with a rod or wand), so its hit on a player can heal (Resta) rather than hurt
         public DateTime CastAt;
@@ -871,6 +872,12 @@ namespace PsuServer.Servers
                 Log.Info(c.Name + " was given back " + string.Join(", ", back));
                 s.Notice = "Given back after a server fault: " + string.Join(", ", back) + ".";
                 storage.Save(s.Account);
+            }
+            var past = BagFile.PastRoom(c);      // learned before a full list was minded (added 2026-12-26)
+            if (past.Count > 0)
+            {
+                Log.Info(c.Name + " knows " + past.Count + " photon arts more than the game has room for: " + string.Join(", ", past.Select(k => k.Name)));
+                s.Notice = (string.IsNullOrEmpty(s.Notice) ? "" : s.Notice + " ") + "Your photon art list is full. Not in it, but still yours: " + string.Join(", ", past.Select(k => k.Name)) + ". Use its disk again to put one in another's place.";
             }
             var starter = BagFile.FillPalette(c);
             if (starter != null)

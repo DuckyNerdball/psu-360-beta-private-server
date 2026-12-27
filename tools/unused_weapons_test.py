@@ -88,6 +88,8 @@ def recipe(c, bad):
 
 if __name__ == '__main__':
     sheet = [r for r in U.sheet()['rows'] if r['install']]; wrong = 0
+    aoti = json.load(open(os.path.join(P.SHEETS, 'aoti_weapons.json'), encoding='utf-8')); worth = {r['code']: r['stars'] for r in aoti['worth']}      # and what tools/aoti_weapons.py puts in (added 2026-12-26)
+    sheet += [{'code': r['code'], 'name': r['name'], 'stars': None} for r in aoti['mags']] + [{'code': r['code'], 'name': r['name'], 'stars': r['stars']} for r in aoti['worth']] + [{'code': r['product'], 'name': r['name'], 'stars': None, 'board': r} for r in aoti['boards']]
     for r in [{'code': c, 'name': n, 'stars': None} for c, n in (('01090900', 'Crimson'), ('01010b00', 'De Ragan Slayer'), ('01140900', 'Viper'), ('01180b01', 'Okarod'))] + sheet:
         bad = []; got = weapon(r['code'], bad)
         if r['stars'] and got and got[0] != r['stars'] - 1: bad.append('stars %d' % got[0])
