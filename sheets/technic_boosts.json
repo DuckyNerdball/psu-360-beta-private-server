@@ -1,0 +1,20 @@
+{
+ "sheet": "technic_boosts",
+ "about": "what the technics that strengthen give (added 2026-12-27). Dev tool, never shipped. A row of itemTechParam has its status at +18, a place in 8203B280, and its level at +19 (823E1340, 823ABB20); the head's kind 2 is a technic that strengthens. word: the status, as in ailments.json; 8000000 and 10000000 are shields that swallow blows and shots, or technics (823A9E30, 823A9F48): as many as the level less one. levels: at technic level 1, 11 and 21. The beta's and AOTI's rows are the same, their PP too. Played by server/Data/TechnicBoosts.cs; damage_rules technic_boosts.",
+ "columns": [
+  "code",
+  "name",
+  "word",
+  "levels",
+  "pp"
+ ],
+ "rows": [
+  {"code": "06010500", "name": "Shifta", "word": "80000", "levels": [1, 2, 3], "pp": [32, 40, 48]},
+  {"code": "06020500", "name": "Deband", "word": "100000", "levels": [1, 2, 3], "pp": [32, 40, 48]},
+  {"code": "06030500", "name": "Zodial", "word": "400000", "levels": [1, 2, 3], "pp": [32, 40, 48]},
+  {"code": "06040500", "name": "Dizas", "word": "8000000", "levels": [2, 3, 4], "pp": [32, 40, 48]},
+  {"code": "06050500", "name": "Rentis", "word": "10000000", "levels": [2, 3, 4], "pp": [32, 40, 48]},
+  {"code": "06050600", "name": "Retier", "word": "200000", "levels": [1, 2, 3], "pp": [32, 40, 48]},
+  {"code": "06060500", "name": "Megistar", "word": "802000", "levels": [1, 2, 3], "pp": [32, 40, 48]}
+ ]
+}

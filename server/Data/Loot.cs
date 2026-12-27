@@ -58,7 +58,7 @@ namespace PsuServer.Data
                 rows.Add(new Zones.Drop {
                     Group = sheet == EnemySheet ? (string)r["enemy"] : "type-" + r["type"],
                     Roll = Convert.ToInt32(sheet == EnemySheet ? r["roll"] : r["table"], CultureInfo.InvariantCulture),
-                    Code = uint.Parse((string)r["item"], NumberStyles.HexNumber),
+                    Code = MagTypes.Now(uint.Parse((string)r["item"], NumberStyles.HexNumber)),
                     Name = (string)r["name"],
                     Percent = Convert.ToSingle(r["percent"], CultureInfo.InvariantCulture),
                     Amount = r.TryGetValue("amount", out var n) ? Convert.ToInt32(n, CultureInfo.InvariantCulture) : 1,
@@ -75,7 +75,7 @@ namespace PsuServer.Data
                 try
                 {
                     return SheetRows(RewardSheet).Cast<Dictionary<string, object>>().Select(r => new Zones.Reward {
-                        Mission = (string)r["mission"], Rank = (string)r["rank"], Name = (string)r["name"], Code = uint.Parse((string)r["item"], NumberStyles.HexNumber) })
+                        Mission = (string)r["mission"], Rank = (string)r["rank"], Name = (string)r["name"], Code = MagTypes.Now(uint.Parse((string)r["item"], NumberStyles.HexNumber)) })
                         .Where(r => !ImportedMissions.ReplacedSlugs.Contains(r.Mission))      // a server mission the importer saved over: its rewards are the saved ones
                         .Concat(ImportedMissions.ImportedRewards).ToList();      // the Mission Importer's missions' rewards are in MongoDB, not the sheet
 

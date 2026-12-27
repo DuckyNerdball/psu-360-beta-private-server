@@ -122,13 +122,13 @@ def saved():
             c = docs[x]['characters'][0]
             m = next(iter(mongo({'find': NAMES[x], 'filter': {}, '$db': DB + '-Mags'})['cursor']['firstBatch']), {})
             shop = m.get('shop') or {}
-            it = lambda i: (int(i['item'], 16), i.get('grind', 0), i.get('element', 0), i['count'])
-            out[x] = ([(int(i['code']), i['grind'], i['element'], i['count']) for i in c['items']], [it(i) for i in m.get('storage', [])], [it(i) for i in shop.get('items', [])],
+            it = lambda i: (int(i['item'], 16), i.get('grind', 0) + 100 * i.get('artLevel', 0), i.get('element', 0), i['count'])
+            out[x] = ([(int(i['code']), i['grind'] + 100 * i.get('artLevel', 0), i['element'], i['count']) for i in c['items']], [it(i) for i in m.get('storage', [])], [it(i) for i in shop.get('items', [])],
                       int(c['meseta']), int(m.get('meseta', 0)), int(shop.get('till', 0)), [(it(i['item']), int(i['price']), i['buyer']) for i in shop.get('sales', [])])
         else:
             c = load(x)['Characters'][0]
             shop = c.get('Shop') or {'Out': [], 'Till': 0, 'Sales': []}
-            it = lambda i: (i['Code'], i.get('Grind', 0), i.get('Element', 0), i['Count'])
+            it = lambda i: (i['Code'], i.get('Grind', 0) + 100 * i.get('ArtLevel', 0), i.get('Element', 0), i['Count'])      # a disc's own level counts too (2026-12-27); here a saber carries one, the shop asks no item what it is
             out[x] = ([it(i) for i in c['Items']], [it(i) for i in c.get('MagStored', [])], [it(o['Item']) for o in shop['Out'] if o], c['Meseta'], c.get('MagMeseta', 0), shop['Till'],
                       [(it(i['Item']), i['Price'], i['Buyer']) for i in shop['Sales']])
     return out
@@ -320,7 +320,7 @@ def seed():
     def thing(code, name, count=1, **k):
         n[0] += 1
         return dict({'Id': n[0], 'Code': code, 'Count': count, 'Type': code >> 24, 'Name': name, 'Technics': []}, **k)
-    for x, items, meseta, shop in ((OWNER, [thing(SABER, 'Saber', Grind=5), thing(SABER, 'Saber', Element=1, ElementPercent=28), thing(SWORD, 'Sword'), thing(PHOTON, 'Photon', 50), thing(PHOTON, 'Photon', 99), thing(MATE, 'Monomate', 10)], 99995000, True),
+    for x, items, meseta, shop in ((OWNER, [thing(SABER, 'Saber', Grind=5, ArtLevel=17), thing(SABER, 'Saber', Element=1, ElementPercent=28), thing(SWORD, 'Sword'), thing(PHOTON, 'Photon', 50), thing(PHOTON, 'Photon', 99), thing(MATE, 'Monomate', 10)], 99995000, True),
                                    (ANNA, [thing(PHOTON, 'Photon', 5)], 50000000, False), (BERT, [thing(SWORD, 'Sword', Grind=2)], 50000000, False),
                                    (CARL, [thing(SWORD, 'Sword') for _ in range(59)], 50000000, False)):
         a = copy.deepcopy(base)

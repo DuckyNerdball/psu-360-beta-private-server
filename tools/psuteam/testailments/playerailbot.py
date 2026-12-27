@@ -13,10 +13,10 @@ def make(n):
         if turn:
             P.say('/colony'); P.until('021B'); P.arrive(); time.sleep(.5)
             if any(x['Id'] == P.ids['staff'] for x in P.account()['Items']): break
-        P.g.close(); time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = open(path, encoding='utf-8-sig').read(); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)
+        P.g.close(); time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = read_save(path); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)
         s = re.sub(r'"Level":\d+,"Exp":\d+,"NextItem"', '"Level":70,"Exp":%d,"NextItem"' % LEVEL70_EXP, s)
         s = s.replace('"Items":[', '"Items":[' + ','.join('{"Id":%d,"Code":%d,"Count":%d,"Type":%d,"Equipped":0,"PpUsed":0,"Name":"%s","Technics":[]}' % (P.ids[k], c, q, t, nm) for k, c, q, t, nm in bag) + ',', 1)
-        s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[' + ','.join('{"Code":%d,"Name":"%s","Level":%d,"Exp":0}' % (ART[a], a, 21 if a in ('Rafoie', 'Megid') else 1) for a in ARTS) + (']' if m[1] else ','), s, count=1); open(path, 'w', encoding='utf-8').write(s); time.sleep(.5)
+        s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[' + ','.join('{"Code":%d,"Name":"%s","Level":%d,"Exp":0}' % (ART[a], a, 21 if a in ('Rafoie', 'Megid') else 1) for a in ARTS) + (']' if m[1] else ','), s, count=1); write_save(path, s); time.sleep(.5)
     else: fail('the staff did not reach the character')
     P.full = P.hp = None; return P
 run(s_[s_.index('def note('):s_.index('def fresh(')], 'ailbot'); slot = lambda P, i: next(k for k, x in enumerate(P.account()['Items']) if x['Id'] == i)

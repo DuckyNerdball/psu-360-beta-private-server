@@ -12,6 +12,7 @@ and then the change must go through.
 usage: python -I tools/classbot.py <account json holding a character> [server data folder, else MELTY_NET_DIR] [class id, ranger by default] [door | window]
 (MELTY_CLASSBOT_PICK and MELTY_CLASSBOT_WAY give the class id and the way when the runner passes only the account)"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 SRC = sys.argv[1]
 DATA = sys.argv[2] if len(sys.argv) > 2 else os.environ.get('MELTY_NET_DIR', '')     # the runbot scripts give the data folder as MELTY_NET_DIR (added 2026-12-22)
@@ -129,7 +130,7 @@ if WINDOW_WAY:      # added 2026-12-22: a saved Hunter with the change price in 
     me = dict(account['Characters'][0], Name='CLASSBOT', Block=base64.b64encode(bytes(block)).decode(), Meseta=5000, Map=account['Characters'][0].get('Map'),
               ClassPoints=POINTS)      # ClassPoints: the needs' type levels when MELTY_CLASSBOT_NEEDS=met (added 2026-12-22)
     os.makedirs(os.path.dirname(saved), exist_ok=True)
-    open(saved, 'w', encoding='utf-8').write(json.dumps(dict(account, Xuid=XUID, Characters=[me])).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))      # the server's dates
+    write_save(saved, json.dumps(dict(account, Xuid=XUID, Characters=[me])).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))      # the server's dates
 
 s = socket.create_connection((HOST, int(__import__('os').environ.get('PSU_LOGIN_PORT', 12020))), 5)
 recv_packet(s)

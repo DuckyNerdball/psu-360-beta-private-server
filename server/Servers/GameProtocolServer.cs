@@ -30,7 +30,15 @@ namespace PsuServer.Servers
         public bool WasAiling;      // left a block with an ailment: their game is told that it is gone (LobbyAilments.cs, added 2026-12-26)
         public Zones.PhotonArt Cast;    // the technic this player last cast (0E01 with a rod or wand), so its hit on a player can heal (Resta) rather than hurt
         public DateTime CastAt;
+        public BagItem CastBy;      // the left hand's T-Mag it came from, null for every other cast (added 2026-12-26)
+        public int CastMore;       // and what further technics of its element on that weapon add to its element percent (TechnicHits.SameElementMore, added 2026-12-26)
+        public readonly Dictionary<int, int> PartnerGauge = new Dictionary<int, int>();      // what their partners' and mag's gauges hold from block to block (LobbySuv.cs, added 2026-12-27)
+        public int SuvOut; public object SuvMark;      // the SUV weapon that is out, 1 to 12, and which call it was (LobbySuv.cs, added 2026-12-27)
         public int CastLevel;      // a computer partner's cast: its level on their weapon; 0 for a player, whose own counts (added 2026-12-24)
+        public readonly List<DateTime> PpDrawn = new List<DateTime>();      // what Diverse has drawn in this beat, and when it last did (LobbyPspiTechnics.cs, added 2026-12-26)
+        public DateTime PpDrawnAt;
+        public bool ArtsMoved;      // an art went back into its disc and the game's list still has it (Lobby.ReturnArt, added 2026-12-27)
+        public string TechnicLogged;      // the last pair the log told of where a hit names another technic than the last cast (Lobby.HitCast, added 2026-12-26)
         public ushort Lid = 0xFFFF;
         public uint AreaNb;
         public Lobby Lobby;
@@ -51,7 +59,7 @@ namespace PsuServer.Servers
         public Party Party;                 // null: a party of one
         public bool MagInParty;             // their mag is in their party, in a slot after the players' (mag_evolution.json party)
         /// <summary>Story characters invited by their partner cards, by npc, in the order they came (story_partners.json cards; added 2026-12-24).</summary>
-        public readonly List<int> Partners = new List<int>();
+        public readonly SharedList<int> Partners = new SharedList<int>();
         public bool MagWasInMission;        // the place their game last loaded was a mission (where the game seats the mag itself)
         public Session InvitedBy;           // the leader whose invite is waiting for an answer
         public Where Place;                 // where the party is told this player is (100E)
@@ -229,7 +237,7 @@ namespace PsuServer.Servers
         public new void Start()
         {
             base.Start();
-            keepAlive = new Timer(_ => { foreach (var s in Everyone()) s.Conn.Send(KeepAlivePing.Build()); }, null, 20000, 20000);     // the list copied first: logins and every message's lookup never wait on it
+            keepAlive = new Timer(_ => Guarded.Run("keep-alive", () => { foreach (var s in Everyone()) s.Conn.Send(KeepAlivePing.Build()); }), null, 20000, 20000);     // the list copied first: logins and every message's lookup never wait on it
             int tick = (int)Zones.DamageRules.First(r => r.Id == "pp_tick_seconds").Value;
             // a player's weapons and bag are changed only while that player's messages wait (lock s, as every handler takes): 2026-11-30 10:10:58 the refill's save
             // read EMMY's items while her pickup (0106, Photon) added one, and the unhandled "collection was modified" closed the server mid-fight
@@ -343,8 +351,8 @@ namespace PsuServer.Servers
             Session to;
             lock (sessions) to = sessions.Values.FirstOrDefault(x => x.Gid == target && x.Character != null);
             string why = to == null ? "nobody with that id is here" : to == s ? "that is themselves"
-                : s.Party != null && s.Party.Leader != s ? "only the leader can invite" : s.Party != null && Party.Size(s.Party.All()) >= Party.MaxMembers ? "the party is full"
-                : to.Party != null && to.Party.Count > 1 ? to.Character.Name + " is already in a party" : null;
+                : Follows(s) ? "only the leader can invite" : s.Party is Party mine && Party.Size(mine.All()) >= Party.MaxMembers ? "the party is full"
+                : to.Party?.Count > 1 ? to.Character.Name + " is already in a party" : null;
             if (why != null)
             {
                 s.Conn.Send(PartyAnswered.Build(s.Gid, to?.Gid ?? 0, Party.AnswerBusy, to?.Character?.Name ?? ""));
@@ -369,7 +377,7 @@ namespace PsuServer.Servers
             storage.MagStatusOf(c);      // its form from the mag document (before the room was opened the save's 0 was used: 22:04:10 'form 0')
             storage.PartnerCardsOf(c);   // and whether its card is held
             string why = !Storage.MagFights(c) ? "it isn't a fighting partner (form " + c.MagForm + ")" : s.MagInParty ? "it is already in the party"
-                : s.Party != null && s.Party.Leader != s ? "only the leader can invite" : Party.Size(members) >= Party.MaxMembers ? "the party is full" : null;
+                : Follows(s) ? "only the leader can invite" : Party.Size(members) >= Party.MaxMembers ? "the party is full" : null;
             if (why != null)
             {
                 s.Conn.Send(PartyAnswered.Build(s.Gid, Lobby.MagCardGid(s), Party.AnswerBusy, c.MagName));
@@ -381,7 +389,7 @@ namespace PsuServer.Servers
             {
                 s.MagInParty = true;
                 Party.SendAll(Party.Of(s));
-                if (s.Party != null) storage.SaveParty(s.Party.Id, s.Party.Document("active"));
+                if (s.Party is Party mine) storage.SaveParty(mine.Id, mine.Document("active"));
             }
             Lobby.Say(s, mag + " joined your party.");
             var now = Party.Of(s);
@@ -429,13 +437,26 @@ namespace PsuServer.Servers
         void GiveStoryCard(Session s, string mission)
         {
             var card = mission == null ? null : Generated.StoryPartners.Cards.FirstOrDefault(x => x.Mission == mission || x.Mission + " Story" == mission);
-            if (card == null || s.Character == null || !storage.GiveStoryCard(s.Character, card.Npc)) return;
-            string name = Generated.StoryPartners.People.First(x => x.Npc == card.Npc).Name;
+            if (card == null || s.Character == null || !storage.NoteStoryCard(s.Character, card.Npc)) return;
+            storage.SaveToFile(s.Account);
+            Log.Info(s.Character.Name + " earned " + Generated.StoryPartners.People.First(x => x.Npc == card.Npc).Name + "'s partner card for " + mission);
+        }
+
+        /// <summary>The cards earned and not handed out yet: on arriving home from the story, or at the next login when the server was stopped before that (added 2026-12-27).</summary>
+        void HandOutCards(Session s)
+        {
+            var c = s.Character;
+            if (c == null || c.CardNews.Count == 0) return;
+            foreach (int npc in storage.NewStoryCards(c))
+            {
+                string name = Generated.StoryPartners.People.First(x => x.Npc == npc).Name;
+                Lobby.Say(s, "You received " + name + "'s partner card! Invite them from the party menu.");
+                Log.Info(c.Name + " received " + name + "'s partner card");
+                storage.CardTold(c, npc);
+                Melty.Pass("story-card-given");
+            }
             storage.Save(s.Account);
-            Lobby.Say(s, "You received " + name + "'s partner card! Invite them from the party menu.");
-            Log.Info(s.Character.Name + " received " + name + "'s partner card for " + mission);
             s.Lobby?.SendCardsTo(s);
-            Melty.Pass("story-card-given");
         }
 
         DateTime magMoveLogged = DateTime.MinValue;
@@ -471,6 +492,9 @@ namespace PsuServer.Servers
         /// a party of SIX2 and SIX3, each leave having counted the other still in).
         /// </summary>
         static readonly object partyGate = new object();
+
+        /// <summary>In somebody else's party. One look at it: the last other member leaving takes it away on their own thread (added 2026-12-27).</summary>
+        static bool Follows(Session s) => s.Party is Party party && party.Leader != s;
 
         void Join(Session s, Session from)
         {
@@ -528,8 +552,8 @@ namespace PsuServer.Servers
         /// </summary>
         List<Session> JoinableFor(Session s)
         {
-            return Lobby.Online().Where(o => o != s && o.Character != null && (o.Lobby != null || o.Counter != null) && (o.Party == null || o.Party.Leader == o) && (o.Party?.Count ?? 1) < Party.MaxMembers
-                && !(s.Party != null && s.Party == o.Party)).OrderBy(o => o.Character.Name).Take(PartyListMax).ToList();
+            return Lobby.Online().Where(o => o != s && o.Character != null && (o.Lobby != null || o.Counter != null) && !Follows(o) && (o.Party?.Count ?? 1) < Party.MaxMembers
+                && !(s.Party is Party mine && mine == o.Party)).OrderBy(o => o.Character.Name).Take(PartyListMax).ToList();
         }
 
         /// <summary>One row of the join list (S2C 1701 / 1702, packets.json party-list): the leader's lid and gid, the party's name, members, join setting, comment, no mission (-1).</summary>
@@ -597,7 +621,7 @@ namespace PsuServer.Servers
             var leader = LeaderByGid(gid);
             string why = s.Character == null ? "no character"
                 : leader == null || leader.Character == null ? "that party is gone"
-                : leader.Party != null && leader.Party.Leader != leader ? "they no longer lead it"
+                : Follows(leader) ? "they no longer lead it"
                 : (leader.Party?.Count ?? 1) >= Party.MaxMembers ? "it is full"
                 : leader.PartyStatus == PartyLocked ? "it is locked"
                 : s.Party != null && s.Party == leader.Party ? "already in it" : null;
@@ -679,12 +703,31 @@ namespace PsuServer.Servers
             lock (sessions) return !sessions.Values.Any(x => x != s && x.Mission != null && x.Instance == s.Instance);
         }
 
+        /// <summary>
+        /// Messages a player can do without the server's answer to (added 2026-12-27): their game waits for nothing, and nothing changes hands. One of these that fails is left out and the player stays in the game,
+        /// if what they own and where they are is as it was before it (Standing). Every other failure still ends the connection, and they sign in again to what is saved: a shop, storage, bag, trade or room window
+        /// waits for its answer and would stand open for ever, an item could be in the game and not in the save, and on the way to another place their game would stay on the loading screen.
+        /// </summary>
+        static readonly HashSet<string> CanDo = new HashSet<string>(RelayedCommands) {
+            "0503", "0514",                                          // steps
+            "0E00", "0402", "0403", "0404", "0F0A",      // hits, what the block's creatures and switches do
+            "1101", "1102", "1103", "1105", "1106", "1107", "1112",      // the boss's moves as the games report them: the fight goes on without a report
+            "0304", "0109", "0D07", "131A", "1319", "1007", "1506" };      // chat, palette, options, the mag's name and words, who left a scene, the cards
+
         protected override void OnPacket(Conn c, byte[] p)
         {
             Session s;
             lock (sessions) if (!sessions.TryGetValue(c, out s)) return;
             string cmd = R.Cmd(p);
-            if (handlers.TryGetValue(cmd, out var h)) lock (s) { if (!s.Ended) h(s, p); }      // one packet of a player at a time, and not during a timed bag reload (ReloadLater)
+            if (handlers.TryGetValue(cmd, out var h))
+                lock (s)      // one packet of a player at a time, and not during a timed bag reload (ReloadLater)
+                {
+                    if (s.Ended) return;
+                    if (!CanDo.Contains(cmd)) { h(s, p); return; }
+                    var had = Standing.Of(s);
+                    try { h(s, p); }
+                    catch (Exception e) when (!(e is ThreadAbortException) && had.Same(s)) { Guarded.Tell((s.Character?.Name ?? c.Name) + "'s message " + cmd + " left out, they play on", e); }
+                }
             else Log.Info(c.Name + " unhandled " + cmd + " (" + p.Length + " bytes)");
         }
 
@@ -999,7 +1042,9 @@ namespace PsuServer.Servers
             MissionLayouts.Forget(instance);
         }
 
-        /// <summary>The copies of a mission's blocks one started instance has reached.</summary>
+        List<Lobby> BlocksOfNow(string instance) { lock (lobbies) return BlocksOf(instance); }
+
+        /// <summary>The copies of a mission's blocks one started instance has reached. The caller holds lobbies.</summary>
         List<Lobby> BlocksOf(string instance)
         {
             return lobbies.Where(x => x.Value.Map.Kind == ZoneFiles.MissionKind && x.Key.EndsWith(":" + instance)).Select(x => x.Value).ToList();
@@ -1057,6 +1102,7 @@ namespace PsuServer.Servers
             if (map.Kind == RoomKind) map = RoomOf(s.RoomOwner ?? s.Character, s.Character); else s.RoomOwner = null;      // the room as it is now: bought up or not (added 2026-12-25)
             s.Lobby = CopyFor(s, map);
             s.Lobby.Enter(s);
+            HandOutCards(s);      // one earned just before the server was stopped (added 2026-12-27)
             Melty.Pass(map.Kind == RoomKind ? "entered-room" : "entered-lobby");
         }
 
@@ -1267,6 +1313,7 @@ namespace PsuServer.Servers
         void Travel(Session s, Zones.Map to, Zones.Exit through = null, Character room = null)
         {
             s.Going = to;
+            if (to.Kind != ZoneFiles.MissionKind) s.Character.Gauge = 0;      // before the character goes out for the new place (LobbySuv.cs, added 2026-12-27)
             s.RoomDue = to.Kind == RoomKind && s.Lobby.Map.Kind == RoomKind;
             s.Lobby.Leave(s, noticeMs: through != null ? Zones.ExitLeaveNoticeMs : 0);      // through an exit: the others see the walk finish first (exits.json leave_notice_ms)
             var was = s.RoomOwner;      // changed only now: Leave keeps the spot in somebody else's room apart (added 2026-12-25)
@@ -1552,7 +1599,7 @@ namespace PsuServer.Servers
             Melty.Pass("class-picked");
         }
 
-        const byte DownKind = 7, BackKind = 8, ShakeKind = 9, DownWindowKind = 3, QuietMissionEnd = 2;
+        const byte SuvKind = 1, SuvEndKind = 6, DownKind = 7, BackKind = 8, ShakeKind = 9, DownWindowKind = 3, QuietMissionEnd = 2;
 
         /// <summary>
         /// A character down at 0 HP (C2S 0110 kind 7) and the downed window's Yes (kind 8), as the game's own offline server answers them (packets.json
@@ -1571,6 +1618,7 @@ namespace PsuServer.Servers
             }
             if (kind == DownKind)
             {
+                s.Lobby.SuvFell(s);
                 if (s.Lobby.DollRaises(s)) return;      // a Scape Doll in the bag (LobbyUsedItems.cs, added 2026-12-26)
                 s.Conn.Send(PlayerDownAnswer.Build(s.Gid, s.Gid, s.Lid, DownWindowKind, 1));
                 Log.Info(c.Name + " is down in " + s.Mission.Title + ": the game asks whether to go back to the lobby");
@@ -1615,6 +1663,16 @@ namespace PsuServer.Servers
             byte kind = TypeWindowAsk.Kind(p);
             uint arg = TypeWindowAsk.Arg(p);
             if (kind == ShakeKind && TypeWindowAsk.Who(p) == s.Gid) { s.Lobby?.Shakes(s, arg); return; }      // frozen, hitting buttons (added 2026-12-26)
+            var caller = kind == SuvKind || kind == SuvEndKind ? s.Lobby == null ? TypeWindowAsk.Who(p) == s.Gid ? s : null : s.Lobby.SuvWho(s, TypeWindowAsk.Who(p)) : null;      // the player, or a partner their game runs
+            if (caller != null && s.Character != null)      // a SUV weapon (LobbySuv.cs, added 2026-12-27): never without an answer, the game holds the player still
+            {
+                if (s.Lobby == null) s.Conn.Send(PlayerDownAnswer.Build(s.Gid, s.Gid, s.Lid, 0, 0));
+                else if (kind == SuvKind) s.Lobby.SuvAsked(caller, caller == s ? null : s);
+                else s.Lobby.SuvCancelled(caller, caller == s ? null : s);
+                return;
+            }
+            var fallen = kind == DownKind && TypeWindowAsk.Who(p) != s.Gid ? s.Lobby?.SuvWho(s, TypeWindowAsk.Who(p)) : null;      // their partner or mag
+            if (fallen != null) s.Lobby.SuvFell(fallen, s);
             if (kind == DownKind || kind == BackKind) { PlayerDown(s, kind, TypeWindowAsk.Who(p)); return; }
             if (Lobby.IsMagPartnerGid(TypeWindowAsk.Who(p))) return;      // the downed mag partner's own asks (kind 4, many a second): the game's, no line each
             var c = s.Character;
@@ -1711,7 +1769,7 @@ namespace PsuServer.Servers
                 s.ClassPicked = false;          // the game's own copy of the block and bag still has the old class: they go again before the room loads
                 s.BagHeld = false;              // the new class's bag must reach the game (its 0A0A blanks the ids until an 0A06); the old copy stays until the next trip
                 s.Conn.Send(CharacterDetails.Build(0xFFFF, s.Gid, BagFile.CharBlock(c), new byte[CharacterDetails.FlagsSize], c.Options.Length > 0 ? Convert.FromBase64String(c.Options) : new byte[CharacterDetails.OptionsSize]));
-                s.Conn.Send(Bag.Build(0xFFFF, s.Gid, BagFile.Data(c)));
+                Lobby.SendWholeBag(s, 0xFFFF);
             }
             s.Lobby.Enter(s);
         }
@@ -1730,7 +1788,7 @@ namespace PsuServer.Servers
                 return;
             }
             var m = s.Counter == null ? null : Picked(s, quest);
-            if (m != null && s.Held != null && s.Held.Mission.Quest == m.Quest && BlocksOf(s.Held.Instance).Count > 0)
+            if (m != null && s.Held != null && s.Held.Mission.Quest == m.Quest && BlocksOfNow(s.Held.Instance).Count > 0)
             {
                 var held = s.Held;      // the mission they went back to the lobby from when down: the same run, every block as they left it
                 s.Held = null;
@@ -1787,7 +1845,7 @@ namespace PsuServer.Servers
             if (leader.Counter == null && leader.Lobby?.Map.Kind == ZoneFiles.MissionKind)
             {
                 string instance = s.Instance;
-                System.Threading.Tasks.Task.Delay(MemberWalkInMs).ContinueWith(_ => { lock (s) if (s.Counter != null && s.Instance == instance) TakeIntoMission(s); });
+                Guarded.After(MemberWalkInMs, "a party member walks in", () => { lock (s) if (s.Counter != null && s.Instance == instance) TakeIntoMission(s); });
             }
         }
 
@@ -1852,7 +1910,7 @@ namespace PsuServer.Servers
             string instance = s.Instance;
             var from = s.Lobby;
             Log.Info((s.Character?.Name ?? s.Conn.Name) + " waits " + (int)wait + " ms for the player before them to finish loading " + to.Map.Name);
-            System.Threading.Tasks.Task.Delay((int)wait).ContinueWith(_ =>
+            Guarded.After((int)wait, "a wait for the block", () =>
             {
                 lock (sessions) if (!sessions.ContainsKey(s.Conn)) return;      // left the game meanwhile
                 lock (s) { if (s.Character == null || s.Instance != instance || s.Lobby != from) return; go(); }
@@ -1910,7 +1968,7 @@ namespace PsuServer.Servers
                 s.Lobby.Enter(s, entry, sameMission);
                 if (settings.DebugOverlay) ListSpawns(s);
                 Melty.Pass("entered-mission");
-                if (fromCounter && s.Party != null && s.Party.Leader == s)
+                if (fromCounter && s.Party?.Leader == s)
                     foreach (var member in Party.Of(s).Where(x => x != s && x.Counter != null && x.Instance == s.Instance)) TakeIntoMission(member);
             });
         }
@@ -1944,14 +2002,14 @@ namespace PsuServer.Servers
         /// <summary>The mission's last door leads home: the mission is over and the player arrives at that lobby's entrance.</summary>
         void FinishMission(Session s, Zones.Map home)
         {
+            int quest = s.Mission.Quest / 10;      // the counter lists it under its own heading, so its name by its number (added 2026-12-24)
+            GiveStoryCard(s, Counters.Missions.FirstOrDefault(m => m.Quest / 10 == quest)?.Group);      // before anything that can wait or fail (2026-12-27)
             if (s.Lobby != null && fights.TryGetValue(s.Lobby, out var fight)) fight.ClearNow();      // through the last door while the boss's defeat scene still plays: the result first, added 2026-12-23
             storage.FinishMissionInstance(s.Mission.City, s.Instance, "finished");
             Zones.Door back;      // a mission taken in the control room ends there again, whatever lobby its last door names (Portable 2 Infinity: every mission's leave warp; added 2026-12-24)
             lock (backs) backs.TryGetValue(s.Instance, out back);
             if (back != null) home = Zones.Maps.First(m => m.Id == back.Place);
             Log.Info(s.Conn.Name + " finished " + s.Mission.Title + " through its last door, back to " + home.Name);
-            int quest = s.Mission.Quest / 10;      // the counter lists it under its own heading, so its name by its number (added 2026-12-24)
-            string done = Counters.Missions.FirstOrDefault(m => m.Quest / 10 == quest)?.Group;
             s.Mission = null;
             s.Instance = "";
             s.Conn.Send(PartyEvent.Build(s.Gid, Lobby.MissionEnd, 0));
@@ -1964,14 +2022,14 @@ namespace PsuServer.Servers
             TypeFor(s, home, false);
             s.Lobby = CopyOf(home, c, who: s);
             s.Lobby.Enter(s);
-            GiveStoryCard(s, done);
+            HandOutCards(s);
             Melty.Pass("left-mission");
         }
 
         /// <summary>A door that cancels (block 1's starting door): the mission ends for everyone in it, each back at the counter door they came in by.</summary>
         void CancelMission(Session s)
         {
-            if (s.Party != null && s.Party.Leader != s)
+            if (Follows(s))
             {
                 Log.Info(s.Conn.Name + " went back through the starting door alone: the rest of the party carry on in " + s.Mission.Title);
                 AbandonMission(s);
@@ -2063,7 +2121,7 @@ namespace PsuServer.Servers
                 s.Lobby.TypeChanged(s, new List<BagItem>());
             }
             if (s.Lobby != null && s.Lobby.Map.Kind != RoomKind) SayType(s);
-            if (!mission) { s.Lobby?.LoanCheck(s); return; }      // a lent tool goes back (added 2026-12-25)
+            if (!mission) { s.Lobby?.ShowGround(s); s.Lobby?.LoanCheck(s); return; }      // a lent tool goes back (added 2026-12-25)
             s.Leaving = false;
             s.Lobby?.SendState(s);
             s.Lobby?.LoanCheck(s);
@@ -2098,7 +2156,7 @@ namespace PsuServer.Servers
             var options = c.Options.Length > 0 ? Convert.FromBase64String(c.Options) : new byte[CharacterDetails.OptionsSize];
             s.Conn.Send(LevelLimit.Build(0xFFFF, s.Gid, (ushort)BagFile.LevelLimitNow));
             s.Conn.Send(CharacterDetails.Build(0xFFFF, s.Gid, BagFile.CharBlock(c), new byte[CharacterDetails.FlagsSize], options));
-            s.Conn.Send(Bag.Build(0xFFFF, s.Gid, BagFile.Data(c)));
+            Lobby.SendWholeBag(s, 0xFFFF);
             s.Conn.Send(CharacterLoadEnd.Build(s.Gid));
             Lobby.TellLevels(s);
         }

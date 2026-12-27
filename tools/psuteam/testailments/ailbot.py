@@ -19,10 +19,10 @@ def make(n):
         if turn:
             P.say('/colony'); P.until('021B'); P.arrive(); time.sleep(.5)      # the server has written what it really holds
             if any(x['Id'] == P.staff for x in P.account()['Items']): break
-        P.g.close(); time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = open(path, encoding='utf-8-sig').read()
+        P.g.close(); time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = read_save(path)
         s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)      # the server keeps the copy with the higher number
         s = re.sub(r'"Level":\d+,"Exp":\d+,"NextItem"', '"Level":70,"Exp":%d,"NextItem"' % LEVEL70_EXP, s); s = s.replace('"Items":[', '"Items":[' + ','.join(extra) + ',', 1)
-        s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[{"Code":%d,"Name":"Reverser","Level":1,"Exp":0}' % ART['Reverser'] + (']' if m[1] else ','), s, count=1); open(path, 'w', encoding='utf-8').write(s); time.sleep(.5)
+        s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[{"Code":%d,"Name":"Reverser","Level":1,"Exp":0}' % ART['Reverser'] + (']' if m[1] else ','), s, count=1); write_save(path, s); time.sleep(.5)
     else: fail('the staff did not reach the character')
     P.full = P.hp = None; return P
 def note(P, who, wait):

@@ -13,6 +13,7 @@ Added 2026-12-22: then both go into Unsafe Passage as a party, Megid (saved one 
 second player must get a new 0A01 with Megid at level 2.
 usage: python -I tools/linkbot.py <account json holding a character> [host]"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -60,7 +61,7 @@ for _ in range(40):                 # saves are written in the background every 
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = json.loads(open(path, encoding='utf-8-sig').read())
+saved = json.loads(read_save(path))
 ch = saved['Characters'][0]
 ch['Items'].append({'Id': STAFF_ID, 'Code': STAFF, 'Count': 1, 'Type': 1, 'Equipped': 0, 'PpUsed': 0, 'Name': 'Staff', 'Technics': []})
 if not ch['Arts']:
@@ -70,7 +71,7 @@ for name in ('Foie', 'Resta', 'Megid', 'Gravity Strike'):
 place = {a['Name']: i for i, a in enumerate(ch['Arts'])}
 next(i for i in ch['Items'] if i['Id'] == STAFF_ID)['Technics'] = [place['Resta'], place['Megid']]      # an old save's places (added 2026-12-22)
 print('art list', [a['Name'] for a in ch['Arts']])
-open(path, 'w', encoding='utf-8').write(json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+write_save(path, json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 
 g, bag = login(None)
 until(g, '0236')
@@ -119,7 +120,7 @@ g.close()
 for _ in range(40):                 # the file is there already: wait for the save after the link, up to 10 s (saves every 3 s). Added 2026-12-22.
     time.sleep(0.25)
     try:
-        kept = next(i for i in json.loads(open(path, encoding='utf-8-sig').read())['Characters'][0]['Items'] if i['Id'] == sid)
+        kept = next(i for i in json.loads(read_save(path))['Characters'][0]['Items'] if i['Id'] == sid)
     except ValueError:              # caught mid-write
         continue
     if kept.get('Technics'):
@@ -130,13 +131,13 @@ if kept.get('Technics') != [int(ARTS['Rising Strike']['code'], 16)]:
 # Megid one experience short of level 2 (its first tier's exp ends level 1), so one damaging Megid hit in the mission below levels it. Added 2026-12-22.
 MEGID_SHORT = ARTS['Megid']['tiers'][0]['exp'] - 1
 time.sleep(0.5)
-saved = json.loads(open(path, encoding='utf-8-sig').read())
+saved = json.loads(read_save(path))
 next(a for a in saved['Characters'][0]['Arts'] if a['Name'] == 'Megid')['Exp'] = MEGID_SHORT
 # a Force from here on: the AOTI class rules (weapon_ranks.json class_rules) give a Hunter no attack technics, so Megid never rose. Added 2026-12-22.
 force = bytearray(base64.b64decode(saved['Characters'][0]['Block']))
 force[0x42] = 2
 saved['Characters'][0]['Block'] = base64.b64encode(bytes(force)).decode()
-open(path, 'w', encoding='utf-8').write(json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+write_save(path, json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 g, bag = login(None)
 megid_exp = struct.unpack('<I', bag[0x2C + 0x24 + place['Megid'] * 8:0x2C + 0x24 + place['Megid'] * 8 + 4])[0]
 if megid_exp != MEGID_SHORT:
@@ -147,7 +148,7 @@ tail = bag[at + 0x1C:at + 0x1F].hex()
 print('bag at the next login: Saber item +0x1C', tail)
 if tail != '090600':
     raise SystemExit('the bag should name Rising Strike (09 06, level 1) on the Saber, not the later Gravity Strike')
-staff = next(i for i in json.loads(open(path, encoding='utf-8-sig').read())['Characters'][0]['Items'] if i['Id'] == STAFF_ID)
+staff = next(i for i in json.loads(read_save(path))['Characters'][0]['Items'] if i['Id'] == STAFF_ID)
 print('saved Staff technics', ['%08x' % v for v in staff.get('Technics', [])])
 if staff.get('Technics') != [int(ARTS['Resta']['code'], 16), int(ARTS['Megid']['code'], 16)]:
     raise SystemExit('the Staff should keep Resta and Megid by art code')

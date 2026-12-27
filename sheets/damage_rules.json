@@ -115,6 +115,66 @@
       "value": 100,
       "meaning": "how many percent of a shield's element count at most for the one who wears it, a Rainbow unit's in. 100: as Sega's server. A shield weakens blows of its own element by its percent and strengthens the opposite one's: with 80 a boss of that element does nothing; 40 keeps it dangerous",
       "source": "the user, 2026-12-26: 'Exactly like Sega' (823A9290), told that a synthesized shield of 60 or 80 percent makes a boss of its element harmless"
+    },
+    {
+      "id": "art_parts_count",
+      "value": 1,
+      "meaning": "1: the second and third part of a skill art (from level 11 and 21) hit with their own power and teach the art, and the arts of the Hanzo line of swords hit 1.2 times as hard, as on Sega's server (art_parts); 0: as before 2026-12-26, a plain blow",
+      "source": "823A7FF0, 823E01B0; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "technics_count",
+      "value": 1,
+      "meaning": "1: a technic's hit as on Sega's server, by AOTI's rows: TP x the technic's percent at its level, less the creature's MST, never a miss (TechnicHits.cs); 2: by the beta's rows, the same for every attack technic; 0: as before 2026-12-26, ATP and the weapon's TP whatever the technic",
+      "source": "the user, 2026-12-26: 'Yes, like Sega' (every attack technic hits with a power of its own)"
+    },
+    {
+      "id": "partner_arts_count",
+      "value": 1,
+      "meaning": "1: computer partners and mags have AOTI's photon arts on their blades and guns, use them and hit with them (partner_arts); 0: as before 2026-12-27, none",
+      "source": "AOTI's Item_aNN and Item_pNN; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "friend_arts",
+      "value": 1,
+      "meaning": "1: the other players' games get a player's skill arts, bullets and technics in time to show them (LobbyFriendArts.cs); 0: as before 2026-12-27, technics only. Looks only, no damage",
+      "source": "821E2AF8, 821E32B0, 821D9398, 822372B0; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "technic_boosts",
+      "value": 1,
+      "meaning": "1: Shifta, Deband, Zodial, Retier and Megistar strengthen whom they land on, Dizas and Rentis shield them, as on Sega's server (technic_boosts); 0: as before 2026-12-27, they do nothing",
+      "source": "823E1340, 823AB0D0, 823A9E30; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "support_learns",
+      "value": 1,
+      "meaning": "1: a technic that heals, cures, strengthens or shields a player teaches as one that hurts a creature does, 1 a player it helped; one that lowers only where it took, as on Sega's server; 0: as before 2026-12-27, only hits on creatures teach",
+      "source": "823A5E30, 823D9490; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "heals_count",
+      "value": 1,
+      "meaning": "1: Resta and Giresta heal by the sum an attack technic's power has (the weapon's roll, its grinds, boosts of TP), Giresta raises the fallen and Resta does not, a mag's heals and cures reach the players near her at the level on her weapon, a story partner's Reverser cures (TechnicHeals.cs); 0: as before 2026-12-27",
+      "source": "823A8790, 823AB0D0, 823AB1D8; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "drains_count",
+      "value": 1,
+      "meaning": "what a weapon, bullet or technic does to the one who uses it (drains.json): Kyumeisei-shiki, Megiverse and Chainsawd give back a share of the health taken, Boma Duranga and Regrant cost a share of it, Yak Zagenga and Nosmegid hit harder the more health is lost. 1: AOTI's levels and shares, 2: the beta's, 0: none of it, as before 2026-12-27",
+      "source": "823A6780; the PC game of 2010, 0067AFC0; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "bullets_count",
+      "value": 1,
+      "meaning": "the guns' shots. 1: AOTI's rows (attack, accuracy, a plain shot's 100 instead of 38 to 52, PP, how many a shot can hit, reach; aoti_bullets.json) and Sega's sum: a shot has its bullet's own element and percent, a plain one none, and AOTI's bows pay no heed to defence; 2: that sum with the beta's rows; 0: the beta's rows, no element, as before 2026-12-27",
+      "source": "823A83A8, 823E05A0; AOTI 360's itemBulletParam; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "suv_count",
+      "value": 1,
+      "meaning": "the SUV weapons of the Buster and Attacker units (suv.json): a CAST from level 20 fills a gauge with hits dealt and taken and calls the weapon when it is full. 1: the beta's numbers, the only ones for all twelve; 2: AOTI's for the six Busters; 0: no SUV weapons, as before 2026-12-27",
+      "source": "823D6B18, 823A8EB8, 823A5EE0; the user, 2026-12-26: 'always sega way'"
     }
   ]
 }

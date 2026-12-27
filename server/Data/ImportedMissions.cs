@@ -430,7 +430,7 @@ namespace PsuServer.Data
             {
                 string item = Text(w, "item");
                 if (!uint.TryParse(item, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint code)) throw new Exception("reward " + Text(w, "_id") + ": item \"" + item + "\" is not an item code");
-                r.Rewards.Add(new Zones.Reward { Mission = slug, Rank = Text(w, "rank"), Code = code, Name = Text(w, "name") });
+                r.Rewards.Add(new Zones.Reward { Mission = slug, Rank = Text(w, "rank"), Code = MagTypes.Now(code), Name = Text(w, "name") });
             }
             FinishAfterFights(db.All(name + " - Doors"), r);
             ArenaBoxes(r);
@@ -1075,7 +1075,7 @@ namespace PsuServer.Data
             {
                 string item = Text(w, "item");
                 if (!uint.TryParse(item, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint code)) throw new Exception("reward " + Text(w, "_id") + ": item \"" + item + "\" is not an item code");
-                r.Rewards.Add(new Zones.Reward { Mission = slug, Rank = Text(w, "rank"), Code = code, Name = Text(w, "name") });
+                r.Rewards.Add(new Zones.Reward { Mission = slug, Rank = Text(w, "rank"), Code = MagTypes.Now(code), Name = Text(w, "name") });
             }
             FinishAfterFights(db.All(name + " - Doors"), r);
             KeysAndReleases(m, r, slug, Zones.Keys.Where(x => oldPlaces.Contains(x.Place)).ToList(), oldPlaces);

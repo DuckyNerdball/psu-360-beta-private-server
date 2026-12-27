@@ -309,10 +309,12 @@ def sheets(want):
         outputs = [{'product': e[0], 'name': o['name'], 'rate': e[1], 'element': e[2], 'rank': e[3], 'minutes': e[3] * 60} for e in P.output_entries(out) if e[0] != '00000000']
         syn.append({'id': 'synth-' + o['code'], 'board': o['code'], 'board_name': o['names']['AE'], 'table': U.board_table(o['code']), 'row': -1, 'board_byte': 1, 'product': o['product'], 'product_name': o['name'], 'rate': outputs[0]['rate'], 'rank': outputs[0]['rank'], 'minutes': outputs[0]['minutes'], 'materials': materials(o, names), 'outputs': outputs})
     for o in want['worth']: item(o['code'], o['name'], 'Weapons - ' + U.TYPES[U.kind_of(o['code'])], o['price'], None)
-    price = {o['code']: o['price'] for o in want['mags']}
+    price = {**{r['item']: r['price'] for r in U.load('item_values.json')}, **{o['code']: o['price'] for o in want['mags']}}
     for r in s['shops']:
-        order = 1 + max(x['order'] for x in U.load('shop_items.json') if x['counter'] == r['counter'] and x['order'] < 1000 and TAG not in x.get('source', '')); shop.append({'id': '%s-%s' % (r['counter'], r['item']), 'counter': r['counter'], 'order': order, 'item': r['item'], 'name': r['name'], 'price': price[r['item']], 'source': r['source'] + '; ' + src})
-    for f, new, key in (('item_details', det, 'item'), ('item_values', val, 'item'), ('item_catalog', cat, 'item'), ('shop_items', shop, 'id'), ('synthesis', syn, 'board')):
+        shop.append({'id': '%s-%s' % (r['counter'], r['item']), 'counter': r['counter'], 'order': r['order'], 'item': r['item'], 'name': r['name'], 'price': price[r['item']], 'source': r['source'] + '; ' + src})
+    for r in s['counter']: shop += [{'id': '%s-%s' % (r['id'], x['item']), 'counter': r['id'], 'order': i, 'item': x['item'], 'name': x['name'], 'price': price[x['item']], 'source': src} for i, x in enumerate(s['counter_items'])]
+    clerks = [{**r, 'source': r['source'] + '; ' + TAG} for r in s['counter']]
+    for f, new, key in (('shops', clerks, 'id'), ('item_details', det, 'item'), ('item_values', val, 'item'), ('item_catalog', cat, 'item'), ('shop_items', shop, 'id'), ('synthesis', syn, 'board')):
         path = os.path.join(P.SHEETS, f + '.json'); text = open(path, encoding='utf-8', newline='').read(); d = json.loads(text); mine = {r[key] for r in new}; keep = [r for r in d['rows'] if TAG not in r.get('source', '') and r.get(key) not in mine]
         d['rows'] = keep + new; nl = '\r\n' if '\r\n' in text else '\n'; out = (json.dumps(d, indent=1, ensure_ascii=False) + ('\n' if text.endswith('\n') else '')).replace('\n', nl)
         if out != text:

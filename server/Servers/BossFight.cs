@@ -25,7 +25,7 @@ namespace PsuServer.Servers
         readonly Zones.Boss boss;
         readonly Lobby place;
         readonly byte[] id;
-        readonly Random dice = new Random();
+        readonly Random dice = new Dice();
         readonly HashSet<ushort> reported = new HashSet<ushort>();
         readonly object gate = new object();
         readonly Timer clock;
@@ -65,7 +65,7 @@ namespace PsuServer.Servers
             X = x; Y = y; Z = z;
             if (boss.Style == "fakis2") fakis2 = new Fakis2(this, x, z);      // BossFight.DulkFakis2.cs (added 2026-12-23)
             else if (boss.Style == "fakis1") fakis = NewFakis();      // Dulk Fakis, first form: BossFight.Fakis1.cs (added 2026-12-23)
-            clock = new Timer(_ => Tick(), null, fakis != null ? FakisClockMs : 500, fakis != null ? FakisClockMs : 500);
+            clock = new Timer(_ => Guarded.Run("boss " + boss.Id + "'s clock", Tick), null, fakis != null ? FakisClockMs : 500, fakis != null ? FakisClockMs : 500);
         }
 
         public bool Dead { get { return dead; } }
@@ -178,10 +178,10 @@ namespace PsuServer.Servers
             int here = place.Players.Count;
             var fell = DateTime.UtcNow;
             lock (clearing) clearing.Add(this);
-            clearClock = new Timer(_ =>
+            clearClock = new Timer(_ => Guarded.Run("the clear after boss " + boss.Id, () =>
             {
                 if ((DateTime.UtcNow - fell).TotalSeconds >= SceneSeconds || place.Players.Count < here) ClearNow();
-            }, null, 250, 250);
+            }), null, 250, 250);
         }
 
         /// <summary>The clear that waits for the defeat scene, now; nothing when none waits.</summary>

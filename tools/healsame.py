@@ -1,5 +1,6 @@
 """what healing items and Resta give, on a server without a database: prints only numbers that don't depend on dice, so two servers' prints can be compared"""
 import os, sys
+from savefile import read_save, write_save
 HERE = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/'); sys.path.insert(0, HERE)
 def part(a, b): t = open(HERE + '/sixbot.py', encoding='utf-8').read(); return t[t.index(a) if a else 0:t.index(b)]
 exec(compile(part('', '# ---------- login: six').replace('os.path.abspath(__file__)', "'%s/x'" % HERE), 'sixbot', 'exec')); exec(compile(part('def place_of(', 'def heal_round'), 'sixbot', 'exec')); exec(compile(part('def item_action(', 'def maybe_reload'), 'sixbot', 'exec'))
@@ -8,10 +9,10 @@ def walk(P, x, y, z):
     q = packet(5, 3, 0x70); q[0x2C:0x30] = struct.pack('<I', P.gid); q[0x44:0x50] = struct.pack('<fff', x, y, z); P.send(q); P.at = (x, y, z)
 ART = {r['name']: int(r['code'], 16) for r in sheet('photon_arts')}; STAFF = 0x7201
 def make(n):
-    P = Player(n); login(P, True); P.g.close(); time.sleep(4); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = open(path, encoding='utf-8-sig').read()
+    P = Player(n); login(P, True); P.g.close(); time.sleep(4); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = read_save(path)
     s = re.sub(r'"Level":\d+,"Exp":\d+,"NextItem"', '"Level":70,"Exp":%d,"NextItem"' % LEVEL70_EXP, s)
     extra = ['{"Id":%d,"Code":%d,"Count":9,"Type":3,"Equipped":0,"PpUsed":0,"Name":"%s"}' % (0x7100 + k, int(h['item'], 16), h['name']) for k, h in enumerate(HEALS)] + ['{"Id":%d,"Code":%d,"Count":1,"Type":1,"Equipped":0,"PpUsed":0,"Name":"Staff","Technics":[]}' % (STAFF, 0x01190100)]
-    s = s.replace('"Items":[', '"Items":[' + ','.join(extra) + ',', 1); s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[{"Code":%d,"Name":"Resta","Level":11,"Exp":0}' % ART['Resta'] + (']' if m[1] else ','), s, count=1); open(path, 'w', encoding='utf-8').write(s)
+    s = s.replace('"Items":[', '"Items":[' + ','.join(extra) + ',', 1); s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[{"Code":%d,"Name":"Resta","Level":11,"Exp":0}' % ART['Resta'] + (']' if m[1] else ','), s, count=1); write_save(path, s)
     login(P, False); P.say('/colony'); P.until('021B'); P.arrive(); P.full = P.hp = None; return P
 A, C = make(1), make(2); invite_all(A, [C])
 m = next(r for r in MISSIONS if r['counter'] == 0 and r['rank'] == 'S2')

@@ -58,7 +58,7 @@ def weapon(c, bad):
     if e != want: bad.append('combo and sound %s, the server says %s' % (e.hex(), want.hex()))
     slot = E.call(0x823E1218, ITEMS, code(c), 0) & 0xFFFFFFFF; price = E.call(0x823E1148, ITEMS, code(c), slot) & 0xFFFFFFFF
     if price != values[c[:6] + '%02x' % (int(c[6:], 16) & 0x3F)]['price']: bad.append('price %d' % price)
-    E.wr(OUT, bytes(0x20)); ok = flag(E.call(0x821CB638, OUT, code(c))); slot, piece = struct.unpack('>hh', E.rd(OUT + 8, 4))
+    E.wr(OUT, bytes(0x20)); ok = flag(E.call(0x821CB638, OUT, code(c[:4] + d['equip'][30:32] + c[6:]))); slot, piece = struct.unpack('>hh', E.rd(OUT + 8, 4))
     if not ok: bad.append('no model (%d, %d)' % (slot, piece))
     pc = E.u(0x82746AB0 + piece * 4); name = E.rd(pc, 0x20).split(b'\0')[0].decode()[:-2]; files = [f['name'] for f in U.nbl.part(U.C.afs_read(g.raw[U.AFS])[0][slot])['files']] if 0 <= slot else []
     if name + '.ynj' not in files: bad.append('the model %d has no %s.ynj' % (slot, name))

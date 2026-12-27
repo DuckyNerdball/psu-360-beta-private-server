@@ -40,7 +40,7 @@ namespace PsuServer.Data
         static readonly HashSet<string> places = new HashSet<string>();
         static readonly Dictionary<string, Dictionary<string, Layout>> rolled = new Dictionary<string, Dictionary<string, Layout>>();      // instance -> zone -> pick (null: the mission's own)
         static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Zones.Map, Zones.Map> homes = new System.Runtime.CompilerServices.ConditionalWeakTable<Zones.Map, Zones.Map>();
-        static readonly Random dice = new Random();
+        static readonly Random dice = new Dice();
 
         /// <summary>The block a map stands for: itself, or for another layout of a block that block.</summary>
         public static Zones.Map Home(Zones.Map map) => map != null && homes.TryGetValue(map, out var home) ? home : map;

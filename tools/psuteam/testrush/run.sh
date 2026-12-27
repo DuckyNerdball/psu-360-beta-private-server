@@ -1,0 +1,5 @@
+# run.sh <server exe folder> <seconds> [first port] [json]: rushbot.py, twelve players doing everything at once (added 2026-12-27; mongo.sh start for the database)
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); O=${3:-43100}; for i in 0 1 2 3; do netstat -ano | grep -q ":$((O+i)) .*LISTEN" && { echo "port $((O+i)) is in use, another test runs there"; exit 1; }; done
+export PSU_RUN_W=$(cygpath -m $PSU_RUN) ITEMS="${ITEMS:-E:/Emulators/Xbox 360/Xenia PSU Private EMU/dev/Imported Items.json}" PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1; unset PSU_MONGO; W=$PSU_RUN_W/rushrows$O.json
+FOE_HP=${FOE_HP:-40} python -X utf8 $HERE/../testunused/rows.py "$W" 70; python -X utf8 -c "import json,sys; f=sys.argv[1]; r=json.load(open(f,encoding='utf-8')); v=r['lists']['Card Check - Enemies'][0]; v['waves']=[{'enemies': v['enemies']}]*4; json.dump(r,open(f,'w',encoding='utf-8'))" "$W"      # four waves of ten
+python -u -B -X utf8 $HERE/rushbot.py "$(cygpath -m "$1")" "$PSU_TESTER" $O "$W" $2 $4; r=$?; rm -f "$W"; exit $r

@@ -1,6 +1,6 @@
 {
  "sheet": "unit_sources",
- "about": "Where the line shield units come from that nobody could get (added 2026-12-26). On top of every drop there was, each row rolled by itself; nothing else changes. from: an enemies.json id, boss:<bosses.json moves>, or box:<how a mission's name begins>/<box list>.<number in it> (the box after the mission). level: from this enemy level on; to: up to it. whose: Sega (AOTI's own drop tables), online (the online game, as the wiki at psu-clementine.com lists it), fan (the same wiki, marked as that server's own), ours. shops: tools/unit_sources.py sheets writes them into shop_items.json. out: units that stay out. Played by server/Data/UnitSources.cs.",
+ "about": "Where the line shield units come from that nobody could get (added 2026-12-26). On top of every drop there was, each row rolled by itself; nothing else changes. from: an enemies.json id, boss:<bosses.json moves>, or box:<how a mission's name begins>/<box list>.<number in it> (the box after the mission). level: from this enemy level on; to: up to it. whose: Sega (AOTI's own drop tables), online (the online game, as the wiki at psu-clementine.com lists it), fan (the same wiki, marked as that server's own), ours. shops: tools/unit_sources.py sheets writes them into shop_items.json. out: units that stay out (none since 2026-12-27: the SUV units work). Played by server/Data/UnitSources.cs.",
  "on": 1,
  "columns": [
   "item",
@@ -108,14 +108,23 @@
   {"counter": "extra-dagora-tenora-43", "item": "08030e00", "name": "Tero / Guard", "whose": "online", "why": "the online game sells it in this shop; price AOTI's"},
   {"counter": "extra-colony-weapons-40", "item": "08041400", "name": "Me / HP Restore", "whose": "online", "why": "the online game sells it in this shop; price AOTI's"},
   {"counter": "fan-colony-weapons-646", "item": "08041400", "name": "Me / HP Restore", "whose": "online", "why": "the online game sells it in this shop; price AOTI's"},
-  {"counter": "extra-neudaiz-yohmei-44", "item": "08041400", "name": "Me / HP Restore", "whose": "online", "why": "the online game sells it in this shop; price AOTI's"}
+  {"counter": "extra-neudaiz-yohmei-44", "item": "08041400", "name": "Me / HP Restore", "whose": "online", "why": "the online game sells it in this shop; price AOTI's"},
+  {"counter": "extra-colony-weapons-40", "item": "08042100", "name": "Hegel Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-colony-weapons-40", "item": "08042200", "name": "Rafal Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-colony-weapons-40", "item": "08042300", "name": "Blitz Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-colony-weapons-40", "item": "08042400", "name": "Grom Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-colony-weapons-40", "item": "08042500", "name": "Meteor Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "fan-colony-weapons-646", "item": "08042100", "name": "Hegel Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "fan-colony-weapons-646", "item": "08042200", "name": "Rafal Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "fan-colony-weapons-646", "item": "08042300", "name": "Blitz Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "fan-colony-weapons-646", "item": "08042400", "name": "Grom Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "fan-colony-weapons-646", "item": "08042500", "name": "Meteor Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-parum-grm-42", "item": "08042100", "name": "Hegel Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-parum-grm-42", "item": "08042200", "name": "Rafal Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-parum-grm-42", "item": "08042300", "name": "Blitz Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-parum-grm-42", "item": "08042400", "name": "Grom Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-parum-grm-42", "item": "08042500", "name": "Meteor Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"},
+  {"counter": "extra-parum-grm-42", "item": "08042600", "name": "Sturm Attacker", "whose": "online", "why": "the online game sells it in this shop, beside the Busters; price AOTI's"}
  ],
- "out": [
-  {"item": "08042100", "name": "Hegel Attacker", "why": "a SUV unit: its attack does nothing yet"},
-  {"item": "08042200", "name": "Rafal Attacker", "why": "a SUV unit: its attack does nothing yet"},
-  {"item": "08042300", "name": "Blitz Attacker", "why": "a SUV unit: its attack does nothing yet"},
-  {"item": "08042400", "name": "Grom Attacker", "why": "a SUV unit: its attack does nothing yet"},
-  {"item": "08042500", "name": "Meteor Attacker", "why": "a SUV unit: its attack does nothing yet"},
-  {"item": "08042600", "name": "Sturm Attacker", "why": "a SUV unit: its attack does nothing yet"}
- ]
+ "out": []
 }

@@ -4,6 +4,7 @@ the control room's missions count as Clad 6; every way out (cube, My Room door, 
 usage: python -B -X utf8 tools/braverbot.py <account json holding a character> <host> [on | keep | off]: the switches the server was built with
 (MELTY_NET_DIR the server's data, PSU_LOGIN_PORT, PSU_GAME_PORT as sixbot.py)"""
 import os, sys
+from savefile import read_save, write_save
 HERE = os.path.dirname(os.path.abspath(__file__)); WAY = sys.argv[3] if len(sys.argv) > 3 else 'on'
 s_ = open(os.path.join(HERE, 'sixbot.py'), encoding='utf-8').read()
 exec(compile(s_[:s_.index('# ---------- login: six')], 'sixbot', 'exec'))
@@ -142,9 +143,9 @@ there = any(at in p for p in zone)
 if WAY == 'off':
     listed = ask_window(A)[0]; ok('switched off: no clerk in Clad 6', not there); ok('and not listed', JOB not in listed); pick(A, JOB); ok('nor given', job_in(A.account()) == 0)
     out(A); f = os.path.join(DATA, 'accounts', A.xuid + '.json')      # a character that was one when it was switched off
-    time.sleep(3.5); a = json.load(open(f, encoding='utf-8-sig')); b = bytearray(base64.b64decode(a['Characters'][0]['Block'])); b[0x42] = JOB; a['Characters'][0]['Block'] = base64.b64encode(bytes(b)).decode(); a['Characters'][0]['TypeBefore'] = 1
+    time.sleep(3.5); a = json.loads(read_save(f)); b = bytearray(base64.b64decode(a['Characters'][0]['Block'])); b[0x42] = JOB; a['Characters'][0]['Block'] = base64.b64encode(bytes(b)).decode(); a['Characters'][0]['TypeBefore'] = 1
     a['SaveNumber'] = a.get('SaveNumber', 0) + 1000
-    open(f, 'w', encoding='utf-8').write(json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+    write_save(f, json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
     got = back_in(A, True); c = saved_is(A, lambda c: job_in(c) == 1); ok('one from before gets the earlier type back at login', job_in(c) == 1, job_in(c)); ok('and is told', any('not there any more' in t for t in said_in(got)), said_in(got))
     print('PASS' if all(checks) else 'FAIL', sum(checks), 'of', len(checks)); sys.exit(not all(checks))
 ok('its clerk stands in Clad 6, model %d, talk %d' % (CLERK['model'], CLERK['talk']), there and any(body in p for p in zone))
@@ -224,16 +225,16 @@ ok("taken into a friend's mission from the Colony: the earlier type", job_in(c) 
 # ---- a Braver of type level 20: the block has room for the 16th type's level and points
 if MONGO: print('     (type level 20 is tested without MongoDB, where the saved file can be changed)')
 else:
-    out(C); time.sleep(3.5); f = os.path.join(DATA, 'accounts', C.xuid + '.json'); a = json.load(open(f, encoding='utf-8-sig')); c = a['Characters'][0]; b = bytearray(base64.b64decode(c['Block'])); b[0x42] = JOB
+    out(C); time.sleep(3.5); f = os.path.join(DATA, 'accounts', C.xuid + '.json'); a = json.loads(read_save(f)); c = a['Characters'][0]; b = bytearray(base64.b64decode(c['Block'])); b[0x42] = JOB
     c.update(Block=base64.b64encode(bytes(b)).decode(), TypeBefore=0, ClassPoints=[0] * JOB + [LEVELS_[JOB, 20]['points']], Map='clad-6', LastFieldMap='clad-6'); a['SaveNumber'] = a.get('SaveNumber', 0) + 1000
     for i in c['Items']: i['Equipped'] = 0 if i['Type'] == 1 else i['Equipped']
-    open(f, 'w', encoding='utf-8').write(json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+    write_save(f, json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
     got = back_in(C, True); b = next(p[p.find(name_of(C)):][:0x114] for p in got if cmd(p) == '0201' and name_of(C) in p); lv, pts = struct.unpack_from('<HH', b, 0xD4 + JOB * 4)
     ok('type level 20 in the character block, the last of its 16 places', b[0x42] == JOB and (lv, pts) == (20, LEVELS_[JOB, 20]['points']) and struct.unpack_from('<HH', b, 0xD4) == (1, 0), (b[0x42], lv, pts))
     r = LEVELS_[JOB, 20]; rows = ask_window(C)[3]; ok('and its numbers', rows[JOB][1:] == (bs['hp'] * r['hp_rate'] * r['race_rates'][bs['race']] // 10000, [v * x * r['race_rates'][bs['race']] // 10000 for v, x in zip(bs['stats'], r['stat_rates'])], 20), rows[JOB])
     # the other type clerks keep their own words
-    out(C); time.sleep(3.5); a = json.load(open(f, encoding='utf-8-sig')); a['Characters'][0].update(Map='colony-5', LastFieldMap='colony-5'); a['SaveNumber'] += 1000
-    open(f, 'w', encoding='utf-8').write(json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+    out(C); time.sleep(3.5); a = json.loads(read_save(f)); a['Characters'][0].update(Map='colony-5', LastFieldMap='colony-5'); a['SaveNumber'] += 1000
+    write_save(f, json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
     got = back_in(C, True); zone = b''.join(p for p in got if cmd(p) == '020F'); own = lambda n: next(r for r in sheet('talk_npcs') if r['id'] == n)['counter_lines'][0][1][0].encode('utf-16-le')
     ok('the type clerk of Guardians Colony 5 says her own words, not those of Clad 6', own('type-clerk') in zone and own(NEW['npc']) not in zone); ok('and a Braver who logs in there is the earlier type', job_in(saved_is(C, lambda c: job_in(c) == 0)) == 0)
 c = A.account(); ok('at the end the bag is what it was', sorted(i['Name'] for i in c['Items'] if i['Type'] == 1) == sorted(n for _, n, _ in bag_was if any(i['Name'] == n and i['Type'] == 1 for i in c['Items'])) and len([i for i in c['Items'] if i['Type'] == 1]) == len([1 for i in saved_is(C, lambda c: True)['Items'] if i['Type'] == 1]))

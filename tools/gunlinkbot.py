@@ -4,6 +4,7 @@ Frozen Shot (place 2) although Burning Shot (place 3, also a rifle bullet) was l
 Shot's 5), switches to Burning Shot and back, and the next login's bag must still name Frozen Shot on the Blaster (+0x1C: 0E 02, level 1).
 usage: python -I tools/gunlinkbot.py <account json holding a character> [host]"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -50,11 +51,11 @@ for _ in range(40):                 # saves are written in the background every 
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = json.loads(open(path, encoding='utf-8-sig').read())
+saved = json.loads(read_save(path))
 ch = saved['Characters'][0]
 ch['Items'].append({'Id': BLASTER_ID, 'Code': BLASTER, 'Count': 1, 'Type': 1, 'Equipped': 0, 'PpUsed': 0, 'Name': 'Blaster', 'Technics': []})
 ch['Arts'] = [{'Code': int(ARTS[n]['code'], 16), 'Name': n, 'Level': 1, 'Exp': 0} for n in ORDER]
-open(path, 'w', encoding='utf-8').write(json.dumps(saved).replace('"/Date(', '"\/Date(').replace(')/"', ')\/"'))
+write_save(path, json.dumps(saved).replace('"/Date(', '"\/Date(').replace(')/"', ')\/"'))
 
 g, bag = login(None)
 until(g, '0236')
@@ -80,7 +81,7 @@ g.close()
 for _ in range(40):                 # wait for the save after the links, up to 10 s (saves every 3 s), as linkbot does. Added 2026-12-22.
     time.sleep(0.25)
     try:
-        kept = next(i for i in json.loads(open(path, encoding='utf-8-sig').read())['Characters'][0]['Items'] if i['Id'] == BLASTER_ID)
+        kept = next(i for i in json.loads(read_save(path))['Characters'][0]['Items'] if i['Id'] == BLASTER_ID)
     except (ValueError, OSError):   # caught mid-write, or while the server swaps the file in
         continue
     if kept.get('Technics') == [int(ARTS['Frozen Shot']['code'], 16)]:

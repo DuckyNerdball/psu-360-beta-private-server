@@ -11,6 +11,7 @@ One sheet row -> one generated piece of code:
   bag_palette.json -> mag take-outs and shop buys stay off the palette (tools/bag_patch.py) -> three more Xenia patch entries
   launcher_update.json -> the Game Launcher's updates (signed list)    -> server/Generated/Systems.g.cs (Lu*)
   mag_auto.json    -> the PSP's R-Mag (tools/mag_patch.py)              -> five more Xenia patch entries
+  mag_types.json   -> T-Mags and R-Mags as weapon types (tools/mag_types_patch.py) -> more Xenia patch entries while types is 1
   roll.json        -> the player's roll (tools/roll_patch.py)           -> nine more Xenia patch entries, dlcimporter/Generated/RollPatch.g.cs (the PSPI roll's own patch)
   speed_meter.json -> the run speed box's settings (Game Launcher)     -> server/Generated/Systems.g.cs (Sm*)
   content_share.json -> the files a host shares with joiners           -> server/Generated/Systems.g.cs (Content*)
@@ -65,7 +66,16 @@ One sheet row -> one generated piece of code:
   infinity_discs.json -> Mission Discs and Clad 6's Code counter -> server/Generated/InfinityDiscs.g.cs
   new_class.json   -> Braver, Clad 6's own type (job 15)                  -> server/Generated/NewClass.g.cs
   unused_weapons.json -> what creatures drop of the weapons Sega left unused -> server/Generated/UnusedWeapons.g.cs (their other rows: tools/unused_weapons.py sheets)
+  mag_types.json -> the T-Mags' and R-Mags' two numbers and which counts -> server/Generated/MagTypes.g.cs (the program's side: tools/mag_types_patch.py)
   shield_stats.json -> what line shields give besides DFP, EVP and MST, and sets -> server/Generated/Shields.g.cs
+  art_parts.json   -> the second and third part of skill arts -> server/Generated/ArtParts.g.cs
+  technic_hits.json -> technic weapons' low TP, creatures' and bosses' MST -> server/Generated/TechnicHits.g.cs
+  partner_arts.json -> the arts on partners' and mags' weapons -> server/Generated/PartnerArts.g.cs
+  added_arts.json  -> the arts the beta didn't have -> server/Generated/AddedArts.g.cs
+  technic_boosts.json -> what the technics that strengthen give -> server/Generated/TechnicBoosts.g.cs
+  aoti_bullets.json -> AOTI's rows for the guns' shots -> server/Generated/AotiBullets.g.cs
+  suv.json         -> the SUV units' weapons -> server/Generated/Suv.g.cs
+  drains.json      -> what gives its user health, costs some or hits harder for it -> server/Generated/Drains.g.cs
   unit_sources.json -> what creatures, bosses and boxes after a mission drop of the units nobody could get -> server/Generated/UnitSources.g.cs (its shops: tools/unit_sources.py sheets)
   aoti_weapons.json -> what creatures and bosses drop of AOTI's weapons nobody could get -> server/Generated/AotiWeapons.g.cs (their other rows: tools/aoti_weapons.py sheets)
   pspi_arts.json   -> what Infinity's creatures drop of the PSP games' photon arts -> server/Generated/PspiArts.g.cs (their other rows: tools/pspi_arts.py sheets)
@@ -100,6 +110,7 @@ import bag_patch
 import jukebox_patch
 import level_patch
 import mag_patch
+import mag_types_patch
 import roll_patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -113,7 +124,35 @@ def load(name):
     with open(os.path.join(SHEETS, name), encoding='utf-8') as f:
         d = json.load(f)
     if name in ('item_catalog.json', 'item_values.json', 'item_details.json'): mission_disc(name, d['rows'])
+    if name in MAG_SHEETS: mag_types(name, d)
     return d
+
+
+MAG_SHEETS = ('item_catalog.json', 'item_values.json', 'item_details.json', 'shop_items.json', 'synthesis.json', 'enemy_drops.json', 'box_drops.json', 'mission_rewards.json', 'aoti_weapons.json', 'story_partners.json', 'mag_evolution.json', 'technic_hits.json')
+
+
+def mag_types(name, d):
+    """While mag_types.json types is 1 the mags go by AOTI's own numbers in every sheet, which keep today's; at 0 nothing changes here (added 2026-12-26)."""
+    s = load('mag_types.json')
+    v = {r['id']: r['value'] for r in s['rows']}
+    if not v['types']: return
+    by = {m['old']: m['code'] for m in s['mags']}
+    if name in ('item_catalog.json', 'item_values.json', 'item_details.json'):      # what each one is: the sheet's own rows
+        d['rows'][:] = [r for r in d['rows'] if r['item'].lower() not in by]
+        for m in s['mags']:
+            row = {'id': 'item-' + m['code'], 'item': m['code'], 'source': 'mag_types.json'}
+            if name == 'item_details.json': row.update({k: m[k] for k in ('detail', 'tail', 'equip', 'pp_seconds', 'grind_pp', 'grind_atp')})
+            if name == 'item_details.json' and v['left_hand'] and m['code'][2:4] == '1a': row['tail'] = m['tail'][:22] + '02' + m['tail'][24:]      # the hand
+            if name != 'item_details.json': row.update(price=m['price'], sell=m['sell'])
+            if name == 'item_catalog.json': row.update(name=m['name'], folder='Mags - ' + ('T-Mags' if m['code'][2:4] == '1a' else 'R-Mags'))
+            d['rows'].append(row)
+        return
+
+    def turn(v):
+        if isinstance(v, list): return [turn(x) for x in v]
+        if isinstance(v, dict): return {k: by.get(x.lower(), x) if k in ('item', 'product', 'code') and isinstance(x, str) else turn(x) for k, x in v.items()}
+        return v
+    d.update(turn(d))
 
 
 def mission_disc(name, rows):
@@ -302,7 +341,7 @@ def own_type_rows():
 
 
 def patch_rows():
-    return [r for r in load('game_patch.json')['rows'] if level_rules() == 'aoti' or not r['id'].startswith('levels-aoti-')] + run_patch.rows(load('run_speed.json')) + type_patch.rows(load('type_window.json')) + bag_patch.rows(load('bag_palette.json')) + jukebox_patch.rows(load('jukebox.json')) + mag_patch.rows(load('mag_auto.json')) + roll_patch.rows(load('roll.json')) + coin_patch.rows(load('coin_box.json')) + slot_patch.rows(load('slot_view.json'), load('coin_box.json')) + counter_patch.rows(load('counter_menu.json')) + level_patch.rows(load('levels.json')) + own_type_rows() + counter_text_patch.rows(load('counter_text.json'))
+    return [r for r in load('game_patch.json')['rows'] if level_rules() == 'aoti' or not r['id'].startswith('levels-aoti-')] + run_patch.rows(load('run_speed.json')) + type_patch.rows(load('type_window.json')) + bag_patch.rows(load('bag_palette.json')) + jukebox_patch.rows(load('jukebox.json')) + mag_patch.rows(load('mag_auto.json')) + roll_patch.rows(load('roll.json')) + coin_patch.rows(load('coin_box.json')) + slot_patch.rows(load('slot_view.json'), load('coin_box.json')) + counter_patch.rows(load('counter_menu.json')) + level_patch.rows(load('levels.json')) + own_type_rows() + counter_text_patch.rows(load('counter_text.json')) + mag_types_patch.rows(load('mag_types.json'))
 
 
 def bullet_row(r):
@@ -898,6 +937,20 @@ def gen_unused_weapons():
     return '\n'.join(out + ['        };', '    }', '}']) + '\n'
 
 
+def gen_mag_types():
+    """The twelve mags' two numbers and which one counts (added 2026-12-26)."""
+    s = load('mag_types.json'); v = {r['id']: r['value'] for r in s['rows']}
+    out = [HEADER.format('mag_types.json'), 'namespace PsuServer.Generated', '{', '    public static class MagTypeRows', '    {',
+           '        /// <summary>1 in the sheet: T-Mags and R-Mags are weapon types of their own.</summary>', '        public static readonly bool On = %s;' % ('true' if v['types'] else 'false'),
+           '        /// <summary>1 in the sheet, with types: T-Mags are held in the left hand.</summary>', '        public static readonly bool Left = %s;' % ('true' if v['types'] and v['left_hand'] else 'false')]
+    if v['types']: out += ['        public static readonly string Says = %s;      // tools/mag_types.py looks for it in the server installed' % cs_str('T-Mags and R-Mags are weapon types of their own')]
+    if v['types'] and v['left_hand']: out += ['        public static readonly string SaysLeft = %s;' % cs_str('T-Mags are held in the left hand')]
+    out += ['        /// <summary>How often an R-Mag\'s shot hits before the target\'s evasion counts, percent of its accuracy (the machinegun\'s: 38).</summary>', '        public const int RMagAccuracy = %d;' % v['rmag_accuracy'],
+            '        public sealed class Mag { public uint Code, Old; public string Name; }', '        /// <summary>Code: AOTI\'s number; Old: the wand\'s or machinegun\'s number it has had.</summary>', '        public static readonly Mag[] All =', '        {']
+    out += ['            new Mag { Code = 0x%s, Old = 0x%s, Name = %s },' % (m['code'], m['old'], cs_str(m['name'])) for m in s['mags']]
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
 def gen_shields():
     """What line shields give besides DFP, EVP and MST, and the sets of a weapon and a shield (added 2026-12-26). A file of its own: nothing but the server needs it."""
     d = load('shield_stats.json'); four = lambda g: 'new[] { %s }' % ', '.join(str(g[k]) for k in ('atp', 'tp', 'ata', 'sta')); eight = ('atp', 'dfp', 'ata', 'evp', 'sta', 'luck', 'tp', 'mst')
@@ -909,6 +962,83 @@ def gen_shields():
         '        public sealed class Set { public uint Shield; public int[] Gives; }', '        public static readonly Dictionary<uint, Set> Sets = new Dictionary<uint, Set>', '        {'] +
         ['            { 0x%s, new Set { Shield = %s, Gives = new[] { %s } } },      // %s and %s' % (r['weapon'], '0x' + r['shield'] if r['shield'] else '0', ', '.join(str(r['gives'].get(k, 0)) for k in eight), r['name'], r['shield_name']) for r in d['sets']] +
         ['        };', '    }', '}']) + '\n'
+
+
+def gen_art_parts():
+    """The second and third part of skill arts, and the weapons whose arts hit harder (added 2026-12-26). A file of its own: nothing but the server needs it."""
+    d = load('art_parts.json'); one = lambda x: 'null' if x is None else 'new[] { %s }' % ', '.join(map(str, [x['attack'], x['growth']] + (x.get('wiki') or [0, 0])))
+    return '\n'.join([HEADER.format('art_parts.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class ArtPartRows', '    {',
+        '        /// <summary>An art: [tier of 10 levels][second, third part]: attack, growth a level, and the lowest and highest of the source the first part is from (0: none).</summary>',
+        '        public static readonly Dictionary<uint, int[][][]> Parts = new Dictionary<uint, int[][][]>', '        {'] +
+        ['            { 0x%s, new[] { %s } },      // %s' % (r['code'], ', '.join('new int[][] { %s, %s }' % tuple(one(x) for x in t) for t in r['parts']), r['name']) for r in d['rows']] +
+        ['        };', '        /// <summary>Weapons whose arts hit so many tenths as hard.</summary>', '        public static readonly Dictionary<uint, int> Strong = new Dictionary<uint, int> { %s };' % ', '.join('{ 0x%s, %d }' % (r['code'], r['tenths']) for r in d['strong']), '    }', '}']) + '\n'
+
+
+def gen_technic_hits():
+    """The low end of technic weapons' TP and the creatures' and bosses' MST (added 2026-12-26). A file of its own: nothing but the server needs it."""
+    d = load('technic_hits.json')
+    return '\n'.join([HEADER.format('technic_hits.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class TechnicRows', '    {',
+        '        public static readonly int[] MstLevels = { %s };' % ', '.join(map(str, d['levels'])),
+        "        /// <summary>A creature type's rate over them.</summary>", '        public static readonly Dictionary<int, float> MstRates = new Dictionary<int, float> { %s };' % ', '.join('{ %d, %sf }' % (r['kind'], r['rate']) for r in d['rows']),
+        '        /// <summary>A boss (bosses.json moves): base and growth a level.</summary>', '        public static readonly Dictionary<string, double[]> BossMst = new Dictionary<string, double[]> { %s };' % ', '.join('{ %s, new double[] { %s, %s } }' % (cs_str(r['moves']), r['base'], r['growth']) for r in d['bosses']),
+        "        /// <summary>The low end of a weapon's TP.</summary>", '        public static readonly Dictionary<uint, int> LowTp = new Dictionary<uint, int> { %s };' % ', '.join('{ 0x%s, %d }' % (r['code'], r['low']) for r in d['weapons']), '    }', '}']) + '\n'
+
+
+def gen_partner_arts():
+    """The arts on the computer partners' and mags' weapons (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('partner_arts.json')
+    return '\n'.join([HEADER.format('partner_arts.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class PartnerArtRows', '    {',
+        '        /// <summary>(partner number << 32 | weapon): the art and its level.</summary>', '        public static readonly Dictionary<long, uint[]> Arts = new Dictionary<long, uint[]>', '        {'] +
+        ['            { %dL << 32 | 0x%s, new uint[] { 0x%s, %d } },      // %s, %s: %s' % (r['npc'], r['weapon'], r['art'], r['level'], r['who'], r['weapon_name'], r['art_name']) for r in d['rows']] + ['        };', '    }', '}']) + '\n'
+
+
+def gen_added_arts():
+    """The arts the beta didn't have (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('added_arts.json')
+    return '\n'.join([HEADER.format('added_arts.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class AddedArts', '    {',
+        '        public static readonly HashSet<uint> Codes = new HashSet<uint> { %s };' % ', '.join('0x' + r['code'] for r in d['rows']), '    }', '}']) + '\n'
+
+
+def gen_technic_boosts():
+    """What the technics that strengthen give (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('technic_boosts.json')
+    return '\n'.join([HEADER.format('technic_boosts.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class TechnicBoostRows', '    {',
+        '        /// <summary>A technic: its status, then the level it gives at technic level 1, 11 and 21.</summary>', '        public static readonly Dictionary<uint, uint[]> Rows = new Dictionary<uint, uint[]>', '        {'] +
+        ['            { 0x%s, new uint[] { 0x%s, %s } },      // %s' % (r['code'], r['word'], ', '.join(map(str, r['levels'])), r['name']) for r in d['rows']] + ['        };', '    }', '}']) + '\n'
+
+
+def gen_aoti_bullets():
+    """AOTI's rows for the guns' shots (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    rows = load('aoti_bullets.json')['rows']; turned = lambda t: art_tier(dict(t, exp=0, exp_step=0), 'bullet').rsplit('Pairs = "', 1)[1].split('"')[0]; tier = lambda t: 'new Zones.ArtTier { Attack = %d, AttackGrowth = %d, Accuracy = %d, AccuracyGrowth = %d, Head = "%s", Pairs = "%s" }' % (t['attack'], t['attack_growth'], t['accuracy'], t['accuracy_growth'], t['head'], turned(t))      # the numbers turned round as the bag carries them, as every other bullet's (added 2026-12-27)
+    def plain(r): t = r['tiers'][0]; d = t['head'] + t['pairs'][:16]; return bullet_row(dict(data=d + t['pairs'][16:], pp_cost=int(d[8:10], 16), speed=int(d[32:36], 16), attack_percent=t['attack'], accuracy_percent=t['accuracy']))
+    return '\n'.join([HEADER.format('aoti_bullets.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class AotiBulletRows', '    {',
+        '        /// <summary>A bullet\'s rows for the levels 1 to 10, 11 to 20, 21 and up.</summary>', '        public static readonly Dictionary<uint, Zones.ArtTier[]> Tiers = new Dictionary<uint, Zones.ArtTier[]>', '        {'] +
+        ['            { 0x%s, new[] { %s } },      // %s, %s' % (r['code'].upper(), ', '.join(tier(t) for t in r['tiers']), r['name'], r['gun']) for r in rows if r['name'] != 'plain'] + ['        };',
+        '        /// <summary>A kind of gun\'s plain shot, as Zones.Bullets has it.</summary>', '        public static readonly Dictionary<int, Zones.Bullet> Plain = new Dictionary<int, Zones.Bullet>', '        {'] +
+        ['            { %d, new Zones.Bullet { Family = %d, AttackPercent = %d, AccuracyPercent = %d, Row = "%s" } },      // %s' % (int(r['code'][2:4], 16), int(r['code'][2:4], 16), r['tiers'][0]['attack'], r['tiers'][0]['accuracy'], plain(r), r['gun']) for r in rows if r['name'] == 'plain'] +
+        ['        };', '    }', '}']) + '\n'
+
+
+def gen_suv():
+    """The SUV units' weapons (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('suv.json'); steps = lambda v: 'new[] { %s }' % ', '.join('new[] { %d, %d }' % tuple(x) for x in v)
+    row = lambda r: 'new Suv.Row { Number = %d, Most = %sf, Least = %d, Accuracy = %d, Element = %d, ElementPercent = %d, Reaction = %d, Bit = 0x%s, Level = %d, Flags = %d, Angle = %d, Height = %d, Reach = %d, Every = %d, AotiMost = %d, AotiLeast = %d }' % (
+        r['number'], r['most'], r['least'], r['accuracy'], r['element'], r['element_percent'], r['reaction'], r['bit'], r['level'], r['flags'], r['angle'], r['height'], r['reach'], r['every'], *(r['aoti'] or (0, 0)))
+    return '\n'.join([HEADER.format('suv.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class SuvRows', '    {',
+        '        /// <summary>From this percent of the target\'s full health on, a hit gives this much to the gauge.</summary>', '        public static readonly int[][] Dealt = %s;' % steps(d['dealt']), '        public static readonly int[][] Taken = %s;' % steps(d['taken']),
+        '        /// <summary>A computer partner\'s or mag form\'s number: the shield and the SUV unit they wear.</summary>', '        public static readonly System.Collections.Generic.Dictionary<int, uint[]> Partners = new System.Collections.Generic.Dictionary<int, uint[]> { %s };' % ', '.join('{ %d, new uint[] { 0x%s, 0x%s } }' % (r['npc'], r['shield'].upper(), r['unit'].upper()) for r in d['partners']),
+        '        public static readonly Suv.Row[] Rows =', '        {'] + ['            %s,      // %s' % (row(r), r['name']) for r in d['rows']] + ['        };', '    }', '}']) + '\n'
+
+
+def gen_drains():
+    """What a weapon, bullet or technic does to its user (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('drains.json'); kinds = ('gives', 'costs', 'stronger'); ints = lambda v: 'new[] { %s }' % ', '.join(map(str, v)); table = lambda t: 'new[] { %s }' % ', '.join(ints(t[k]) for k in kinds)
+    return '\n'.join([HEADER.format('drains.json'), 'using System.Collections.Generic;', 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class DrainRows', '    {',
+        '        public sealed class Row { public Drains.Kind Does; public int[] Levels, BetaLevels; }',
+        '        /// <summary>Percent at levels 1 to 5: given back, lost, added at no health left; AOTI\'s and the beta\'s.</summary>',
+        '        public static readonly int[][] Shares = %s;' % table(d['shares']), '        public static readonly int[][] BetaShares = %s;' % table(d['beta_shares']),
+        '        public static readonly Dictionary<uint, Row> Rows = new Dictionary<uint, Row>', '        {'] +
+        ['            { 0x%s, new Row { Does = Drains.Kind.%s, Levels = %s, BetaLevels = %s } },      // %s' % (r['code'].upper(), r['does'].capitalize(), ints(r['levels']), ints(r['beta_levels']), r['name']) for r in d['rows']] + ['        };', '    }', '}']) + '\n'
 
 
 def gen_unit_sources():
@@ -946,9 +1076,17 @@ def gen_pspi_arts():
     out = [HEADER.format('pspi_arts.json'), 'namespace PsuServer.Generated', '{', '    public static class PspiArtRows', '    {', '        public const double Percent = %s;' % float(d['drops']['percent']), '        public const int Level = %d;' % d['drops']['level'],
            '        public sealed class Drop { public string From, Name; public uint Code; }', '        public static readonly Drop[] Drops =', '        {']
     out += ['            new Drop { From = %s, Name = %s, Code = 0x%s },' % (cs_str(f), cs_str(on[i % len(on)]['name']), on[i % len(on)]['code']) for i, f in enumerate(d['drops']['from']) if on]
+    for n in ('pspi_technics.json', 'pspi_bullets.json'):      # their technics, a disk each beside the art's, at the same chance (added 2026-12-26)
+        too = [r for r in load(n)['rows'] if r['on']]; out += ['            new Drop { From = %s, Name = %s, Code = 0x%s },' % (cs_str(f), cs_str(too[i % len(too)]['name']), too[i % len(too)].get('disk', too[i % len(too)]['code'])) for i, f in enumerate(d['drops']['from']) if too]
     return '\n'.join(out + ['        };', '    }', '}']) + '\n'
 
 
+
+
+def gen_arts_limit():
+    """sheets/arts_limit.json -> how many photon arts a character can know (added 2026-12-26; the game's side: tools/arts_limit.py patch)"""
+    return '\n'.join([HEADER.format('arts_limit.json'), 'namespace PsuServer.Generated', '{', '    public static class ArtsLimit', '    {',
+                      '        public const int Arts = %d;      // 36: as Sega had it; 255: every art of the game' % load('arts_limit.json')['arts'], '    }', '}']) + '\n'
 
 
 def gen_counters():
@@ -1417,7 +1555,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {'Packets.g.cs': gen_packets(), 'Systems.g.cs': gen_systems(), 'GamePatch.g.cs': gen_game_patch(),
              'XeniaLaunch.g.cs': gen_xenia_launch(), 'XeniaApi.g.cs': gen_xenia_api(), 'Zones.g.cs': gen_zones(),
-             'PlayerStats.g.cs': gen_player_stats(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
+             'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
     pdir = os.path.join(ROOT, 'dist', 'pkg', 'patches')
     os.makedirs(pdir, exist_ok=True)
     with open(os.path.join(pdir, '534507E9 - PSU Private Server.patch.toml'), 'w', encoding='utf-8', newline='\n') as f:

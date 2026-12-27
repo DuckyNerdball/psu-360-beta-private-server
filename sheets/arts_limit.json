@@ -1,0 +1,4 @@
+{
+ "about": "How many photon arts a character can know at once (added 2026-12-26, 'We want a character to have no limit for arts'). 255: every art of the game together; the game then needs the patch rows arts-limit-* (tools/arts_limit.py patch writes them). 36: Sega's own number, in the beta and in AOTI's finished game alike; the rows are left out and everything is as it was. Arts past the number stay in the save either way. After a change: python -X utf8 tools/arts_limit.py patch, python -X utf8 tools/gen.py, build the server.",
+ "arts": 255
+}

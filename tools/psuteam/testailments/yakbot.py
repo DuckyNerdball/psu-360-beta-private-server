@@ -6,7 +6,7 @@ exec(compile(s_[:s_.index('\ndef make(n):')], 'playerailbot', 'exec'))
 YAK = next(r for r in sheet('photon_arts') if r['name'] == 'Yak Maga') if MODE_ != 'old' else None; KEEP = os.path.join(os.path.dirname(os.path.abspath(ROWS_)), '..', 'yak-players.json')
 BOW, BANGA, CODE, DISK = 0x01150602, 0x05150100, 0x05150800, 0x05080700
 def edit(P, change):
-    path = os.path.join(DATA, 'accounts', P.xuid + '.json'); a = json.load(open(path, encoding='utf-8-sig')); change(a['Characters'][0]); a['SaveNumber'] += 100; open(path, 'w', encoding='utf-8').write(json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))      # the server's own way to write a date
+    path = os.path.join(DATA, 'accounts', P.xuid + '.json'); a = json.loads(read_save(path)); change(a['Characters'][0]); a['SaveNumber'] += 100; write_save(path, json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))      # the server's own way to write a date
 def make(n, level):
     P = Player(n); b = 0x7000 + n * 0x100; P.ids = dict(bow=b + 1, disk=b + 2, bow2=b + 3, one=b + 4)
     def change(c):
@@ -45,7 +45,7 @@ if MODE_ == 'players':
     ok('bought at the GRM disk counter on Parum: right after Yak Zagenga, for 25,000 Meseta', p and want[k - 1]['name'] == 'Yak Zagenga' and any(x['Id'] == A.ids['disk'] and x['Code'] == DISK for x in A.account()['Items']) and A.account()['Meseta'] == 5000, A.account()['Meseta'])
     A.drain(.1); item_action(A, slot(A, A.ids['disk']), 7, A.ids['disk'], 0x24); ps = A.drain(4.5); a = arts(A); ok('the disk teaches it: level 1, the disk is used up', CODE in a and a[CODE]['Level'] == 1 and not has(A, 'disk'), a.get(CODE))
     ok('   the game gets AOTI\'s own row at once (0A0B)', any(cmd(p) == '0A0B' and row(1)[:0xC] in bytes(p) for p in ps), [cmd(p) for p in ps])
-    C.drain(.1); item_action(C, slot(C, C.ids['disk']), 7, C.ids['disk'], 0x24); C.drain(3); [(C.send(w_), C.drain(.2)) for w_ in [step(C)] * 3]; maybe_reload(C, 3); ok('a disk from a stack (Yak Zagenga): learned too, the bag comes with the next load', 0x05150700 in arts(C) and any(cmd(p) == '0A0A' and bytes.fromhex('030001000501070a01010e01') in bytes(p) for p in SEEN['SIX2']))
+    C.drain(.1); item_action(C, slot(C, C.ids['disk']), 7, C.ids['disk'], 0x24); C.drain(3); [(C.send(w_), C.drain(.2)) for w_ in [step(C)] * 3]; maybe_reload(C, 3); ok('a disk from a stack (Yak Zagenga): learned too, the bag comes with the next load', 0x05150700 in arts(C) and any(cmd(p) == '0A0A' and bytes.fromhex(next(r for r in sheet('aoti_bullets') if r['name'] == 'Yak Zagenga')['tiers'][0]['head']) in bytes(p) for p in SEEN['SIX2']))
     invite_all(A, [C, G]); [to_counter(P, M['counter']) for P in ALL]
     q = packet(0xC, 1, 48); q[0x2C:0x30] = struct.pack('<I', QUEST); A.send(q)
     if A.until('0C02')[0][0x2C]: fail('the mission could not start')

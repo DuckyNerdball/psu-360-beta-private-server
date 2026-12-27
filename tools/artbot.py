@@ -6,6 +6,7 @@ A new Hunter knows no art, so it learns Rising Strike by an edit of its account 
 mongo_uri empty), and links it to the Saber with 0105 action 3 (a weapon takes no art by itself since 2026-12-04). Added 2026-12-22.
 usage: python -I tools/artbot.py <account json holding a character> [host]"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -41,10 +42,10 @@ for _ in range(40):                 # saves are written in the background, every
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = json.loads(open(path, encoding='utf-8-sig').read())
+saved = json.loads(read_save(path))
 rising = next(r for r in json.load(open(os.path.join(os.path.dirname(HERE), 'sheets', 'photon_arts.json'), encoding='utf-8'))['rows'] if r['name'] == 'Rising Strike')
 saved['Characters'][0]['Arts'] = [{'Code': int(rising['code'], 16), 'Name': 'Rising Strike', 'Level': 1, 'Exp': 0}]
-open(path, 'w', encoding='utf-8').write(json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+write_save(path, json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 g, bag = login(None)
 until(g, '0236')
 first = art(bag, 0, bag=True)

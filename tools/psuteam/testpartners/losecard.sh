@@ -1,0 +1,8 @@
+# losecard.sh <server exe> [first port]: losebot.py with a database whose answers are held back as the story ends (added 2026-12-27)
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); O=${2:-52200}; for p in $O $((O+1)) $((O+2)) $((O+3)) $((O+4)); do netstat -ano | grep -q ":$p .*LISTEN" && { echo "port $p is in use, another test runs there"; exit 1; }; done; D=$PSU_RUN/losecard$O; W=$(cygpath -m $D); export PSU_TEST_DB=PSUCopyLose$O PSU_TEST_HOLD="$W/hold"; rm -rf $D; mkdir -p $D
+printf "mongo_uri = mongodb://localhost:$((O+4))\nmongo_db = $PSU_TEST_DB\ngame_dir = E:/PSU backups/clad6cr-scratch/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
+export MELTY_NET_DIR="$(cygpath -w $D)" PSU_API_PORT=$O PSU_LOGIN_PORT=$((O+2)) PSU_GAME_PORT=$((O+3)) PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 PSU_BOT_XUID=feedfacecafeca4d; unset PSU_MONGO
+python -B -X utf8 $HERE/losebot.py hold $((O+4)) "$W/hold" > /dev/null 2>&1 & R=$!; stop(){ I=$(ps -p $1 | awk 'NR==2{print $4}'); [ -n "$I" ] && taskkill //F //PID $I >/dev/null 2>&1; }
+db(){ python -X utf8 $HERE/weapondb.py "$@"; }
+go(){ rm -f $D/hold; "$X" --server > $D/stdout.txt 2>&1 & P=$!; for i in $(seq 1 200); do netstat -ano | grep -q ":$((O+3)) .*LISTEN" && break; sleep 1; done; sleep 1; echo "-- $1"; timeout 100 python -B -X utf8 $HERE/losebot.py "$PSU_TESTER" E:/psu-work/lumia/scenes/work/card_rows.json "$2" C $1 2>&1 | grep -v "plays layout"; stop $P; sleep 1; rm -f $D/hold; }
+X=$1; db fill > /dev/null; M="The Mask 2 Story"; go slow "$M"; export PSU_BOT_BACK=1; go back "$M"; go again "$M"; go told "$M"; grep -a "card" $D/server.log | cut -c14-200 | tail -8; stop $R; db drop > /dev/null; rm -rf $D

@@ -218,7 +218,7 @@ def numbers(scratch):
         for t, x in enumerate(a['tiers']):
             n = x['stages']; near = [o['tiers'][t]['head'] for o, _ in both]; hits = [max(1, min(most, round(my + slope * (x['x'][j] - mx)))) if j < n else 0 for j in range(3)]
             h = bytearray(bytes.fromhex(x['head'])); h[1] = collections.Counter(int(q[2:4], 16) for q in near).most_common(1)[0][0]      # its second byte is one of the type in our game, of the art in Infinity
-            r['tiers'].append({'attack': round(mean(x) * rate), 'attack_growth': grow([g for _, g in x['attack'][:n]], rate), 'accuracy': round(x['accuracy'][0] * aim), 'accuracy_growth': grow([x['accuracy'][1]], aim), 'pp': cost, 'parts': n, 'targets': hits, 'exp': exps[t][0], 'exp_step': exps[t][1],
+            r['tiers'].append({'attack': round(x['attack'][0][0] * rate), 'attack_growth': grow([x['attack'][0][1]], rate), 'later': [[round(a * rate), grow([g], rate)] for a, g in x['attack'][1:n]], 'accuracy': round(x['accuracy'][0] * aim), 'accuracy_growth': grow([x['accuracy'][1]], aim), 'pp': cost, 'parts': n, 'targets': hits, 'exp': exps[t][0], 'exp_step': exps[t][1],
                                'head': (h.hex() + ''.join('%02x' % (cost if j < n else 0) for j in range(3)) + ''.join('%02x' % c for c in hits) + '%02x05' % n), 'pairs': ''.join(bytes.fromhex(p)[k:k + 2][::-1].hex() for p in x['pairs'] for k in (0, 2))})
         r['rate'] = {'attack': round(rate, 2), 'accuracy': round(aim, 2), 'pp': round(pp, 3)}; r['infinity'] = [{'attack': [q[0] for q in x['attack'][:x['stages']]], 'accuracy': x['accuracy'][0], 'pp': x['pp'][:x['stages']]} for x in a['tiers']]
         print(r['name'], [(t['attack'], t['accuracy'], t['pp'], t['targets']) for t in r['tiers']], r['rate'])
@@ -231,6 +231,11 @@ def write_sheet(s):
 
 
 # ---------------------------------------------------------------- made from the sheet and the scratch folder
+def part_bytes(parts):
+    """The end of a tier row, from +18: three pair numbers (P.skill_kind_add fills them in), then the second and third part's attack and growth (823DFBC0), 0 where the art has no such part (added 2026-12-26)."""
+    a, g = ([p[i] for p in parts] + [0, 0] for i in (0, 1)); return bytes(4) + struct.pack('>hhBB', a[0], a[1], g[0], g[1]) + bytes(2)
+
+
 def make(scratch, folder):
     psp = {(a['family'], a['kind']): a for a in json.load(open(os.path.join(scratch, 'skills.json')))}; out = []
     for d in ('effects', 'moves'): shutil.rmtree(os.path.join(folder, d), ignore_errors=True); os.makedirs(os.path.join(folder, d))
@@ -254,7 +259,7 @@ def make(scratch, folder):
                 row = struct.pack('>I4f', m['hash'], *m['f']) + bytes.fromhex(m['flags'])[:2] + bytes.fromhex(m['flags'])[2:][::-1] + m['name'].encode().ljust(0x20, b'\0') + bytes(8)
                 rows.append({'slot': slot_of(r, j), 'file': n, 'ptrs': ptrs, 'row': row.hex(), 'timing': struct.pack('>15I', *m['timing']).hex()})
             moves[g] = rows
-        param = b''.join(struct.pack('>12sIHhhBB', bytes.fromhex(t['head']), t['exp'], t['exp_step'], t['attack'], t['accuracy'], t['attack_growth'], t['accuracy_growth']) + bytes(12) for t in r['tiers'])
+        param = b''.join(struct.pack('>12sIHhhBB', bytes.fromhex(t['head']), t['exp'], t['exp_step'], t['attack'], t['accuracy'], t['attack_growth'], t['accuracy_growth']) + part_bytes(t['later']) for t in r['tiers'])
         out.append({'code': r['code'], 'name': r['name'], 'family': r['family'], 'kind': r['kind'], 'effect': eff, 'effect_sum': C.sha(raw), 'param': param.hex(), 'pairs': [[t['pairs'][8 * k:8 * k + 8] for k in range(3)] for t in r['tiers']],
                     'events': b''.join(ev).hex(), 'count': len(ev), 'moves': moves, 'texts': {l: [r['names'].get(l, r['name']), r['explain'][l]] for l in U.LANGS}, 'price': PRICE, 'rarity': RARITY, 'sheet': r})
         print(r['code'], r['name'], len(raw), 'bytes,', parts, 'own parts,', len(ev), 'events,', sum(map(len, moves.values())), 'moves', '; '.join(said))
@@ -312,7 +317,7 @@ class Game(U.Game):
         k = o['kind']; f = self.f('itemSkillParam', o['family']); r = f.root(); at = f.u32(r + 8 + 4 * k); t = f.u32(r + 4)
         rows = [bytes(f.d[at + 0x24 * i:at + 0x24 * i + 0x24]) for i in range(3)] if at else None; pairs = [[bytes(f.d[t + 4 * x[0x18 + j]:][:4]).hex() for j in range(3)] for x in rows] if rows else None
         g = self.f('itemSkillEffect', o['family']); q = g.root(); p, n = g.u32(q + 0x1C + 4 * k), g.d[q + 0x38 + k]; ev = bytes(g.d[p:p + 0x1E * n]) if p else None
-        return rows and b''.join(x[:0x18] for x in rows), pairs, ev, self.tech_row(o)
+        return rows and b''.join(x[:0x18] + x[0x1C:0x22] for x in rows), pairs, ev, self.tech_row(o)
 
     def tech_row(self, o): f = P.by_name(self.param, 'itemTechList'); a = f.u32(f.root() + 4) + ((o['family'] + 2) * 10 + o['kind']) * 4; return bytes(f.d[a:a + 4])
     def tbl(self, pack, name):
@@ -373,6 +378,18 @@ def pairs_back(f, n):
         C.cut(f, f.u32(r + 4) + 4 * last, 4)
 
 
+def numbers_of(param): return b''.join(param[0x24 * i:0x24 * i + 0x18] + param[0x24 * i + 0x1C:0x24 * i + 0x22] for i in range(3))
+
+
+def released(code):
+    """[(numbers, pairs)] of an art in every release made so far"""
+    out = []
+    for v in sorted(os.listdir(RELEASES)) if os.path.isdir(RELEASES) else []:
+        for o in P.read_json(os.path.join(RELEASES, v, 'arts.json'), []):
+            if o['code'] == code: out.append((numbers_of(bytes.fromhex(o['param'])), o['pairs']))
+    return out
+
+
 def state(data): return P.read_json(os.path.join(data, KEPT, 'made.json'), {})
 
 
@@ -390,9 +407,14 @@ def put(g, want, st, texts={}):
             g.tech[entries.index(o['effect'])] = o['raw']; i = entries.index(o['effect']); row = bytearray(g.tech_names[i]); row[0x2C:0x30] = struct.pack('<I', len(o['raw'])); g.tech_names[i] = bytes(row); rep.append('%s: effect renewed' % c)
         own['effect ' + c] = o['effect_sum']; tech = struct.pack('>HH', entries.index(o['effect']), FIRST_PART)
         # its rows
-        rows, pairs, have, now = g.skill(o); full = b''.join(param[0x24 * i:0x24 * i + 0x18] for i in range(3))
+        rows, pairs, have, now = g.skill(o); full = numbers_of(param)
         if rows is None: f = g.f('itemSkillParam', o['family']); own.setdefault('pairs %d' % o['family'], pair_count(f)); P.skill_kind_add(g.f('itemSkillParam', o['family']), k, param, o['pairs']); rep.append('%s: 3 rows of numbers' % c)
-        elif (rows, pairs) != (full, o['pairs']): raise SystemExit('%s has other numbers in itemSkillParam: undo first; nothing changed' % c)
+        elif (rows, pairs) != (full, o['pairs']):
+            if (rows, pairs) not in released(c): raise SystemExit('%s has other numbers in itemSkillParam: undo first; nothing changed' % c)
+            f = g.f('itemSkillParam', o['family']); r = f.root(); at = f.u32(r + 8 + 4 * k)      # the numbers of an earlier release of this tool: the new ones in their place, the pair numbers stay (added 2026-12-26)
+            for i in range(3): f.d[at + 0x24 * i:at + 0x24 * i + 0x18] = param[0x24 * i:0x24 * i + 0x18]; f.d[at + 0x24 * i + 0x1C:at + 0x24 * i + 0x24] = param[0x24 * i + 0x1C:0x24 * i + 0x24]
+            if g.skill(o)[:2] != (full, o['pairs']): raise SystemExit('%s: other angle pairs than its first release; undo first; nothing changed' % c)
+            rep.append('%s: numbers renewed' % c)
         if have is None:
             f = g.f('itemSkillEffect', o['family']); r = f.root(); value = next(v for v in (f.u32(r + 4 * i) for i in range(7)) if v not in (0, 0xFFFFFFFF)); own['value ' + c] = f.u32(r + 4 * k); P.skill_effect_add(f, k, ev, value, o['count']); rep.append('%s: %d effect events' % (c, o['count']))
         elif have != ev: raise SystemExit('%s has other events in itemSkillEffect: undo first; nothing changed' % c)
@@ -437,7 +459,7 @@ def problems(g, want, texts={}):
         c, param = o['code'], bytes.fromhex(o['param']); rows, pairs, ev, row = g.skill(o); say = lambda t: bad.append('%s %s: %s' % (c, o['name'], t))
         if o['effect'] not in entries or g.tech[entries.index(o['effect'])] != o['raw']: say('no effect')
         elif row != struct.pack('>HH', entries.index(o['effect']), FIRST_PART): say('itemTechList')
-        if rows != b''.join(param[0x24 * i:0x24 * i + 0x18] for i in range(3)) or pairs != o['pairs']: say('numbers')
+        if rows != numbers_of(param) or pairs != o['pairs']: say('numbers')
         if ev != bytes.fromhex(o['events']): say('events')
         for s, ms in o['moves'].items():
             files = g.files_of(g.act(o, s))
@@ -580,7 +602,7 @@ def rows_into(name, new, key):
     if js() != text: raise SystemExit(name + ' is written another way than this tool would')
     keep = [r for r in d['rows'] if TAG not in str(r.get('source', ''))]; clash = {r[key] for r in keep} & {r[key] for r in new}
     if clash: raise SystemExit('%s has rows of others for %s' % (name, sorted(clash)))
-    d['rows'] = keep + new
+    by = {r[key]: r for r in new}; d['rows'] = [by.pop(r[key], r) if TAG in str(r.get('source', '')) else r for r in d['rows'] if TAG not in str(r.get('source', '')) or r[key] in by]; d['rows'] += [r for r in new if r[key] in by]      # each in the place it had (added 2026-12-26)
     with open(path, 'w', encoding='utf-8', newline='') as f: f.write(js())
     print('%s: %d row(s)' % (name, len(new)))
 
@@ -599,6 +621,13 @@ def sheets():
     folder = next((x['folder'] for x in U.load('item_catalog.json') if x['item'].startswith('04') and TAG not in x['source']), None)
     if folder: [x.update(folder=folder) for x in cat]
     for name, new, key in (('photon_arts.json', arts, 'code'), ('item_details.json', det, 'item'), ('item_values.json', val, 'item'), ('item_catalog.json', cat, 'item'), ('shop_items.json', shop, 'id'), ('shops.json', [dict(s['counter'], source=s['counter']['source'] + '; ' + TAG)], 'id')): rows_into(name, new, key)
+    # the later parts (added 2026-12-26): the sheet's own way of writing, a row a line; tools/art_parts.py reads the same numbers from the game's files
+    path = os.path.join(P.SHEETS, 'art_parts.json'); text = open(path, encoding='utf-8', newline='').read(); d = json.loads(text); mine = {r['code'] for r in rows}; nl = '\r\n' if '\r\n' in text else '\n'
+    line = lambda t: [dict(zip(('attack', 'growth'), p)) for p in t['later']] + [None] * (2 - len(t['later'])); order = [r['code'] for r in U.load('photon_arts.json')]
+    d['rows'] = sorted([r for r in d['rows'] if r['code'] not in mine] + [{'code': r['code'], 'name': r['name'], 'parts': [line(t) for t in r['tiers']]} for r in rows if any(t['later'] for t in r['tiers'])], key=lambda r: order.index(r['code']))
+    head = {k: v for k, v in d.items() if k not in ('rows', 'strong')}; put_ = lambda L: ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in L)
+    with open(path, 'w', encoding='utf-8', newline='') as f: f.write((json.dumps(head, indent=1, ensure_ascii=False)[:-2] + ',\n "rows": [\n' + put_(d['rows']) + '\n ],\n "strong": [\n' + put_(d['strong']) + '\n ]\n}\n').replace('\n', nl))
+    print('art_parts.json:', sum(r['code'] in mine for r in d['rows']), 'row(s)')
 
 
 if __name__ == '__main__': main()

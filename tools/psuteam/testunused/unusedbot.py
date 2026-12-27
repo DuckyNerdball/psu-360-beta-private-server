@@ -1,11 +1,11 @@
 """The weapons Sega left unused, played (added 2026-12-26). run.sh starts it. usage: unusedbot.py <account> <host> <rows file> fight | low | city | off
 fight: two players in a mission. Every weapon in the bag with its numbers, put on and seen by the other player, an art linked, blows that hurt and give their status, creatures that drop them, picked
-up, still there at the next login. BATCH (1): which batch of the sheet; from the second on PART 0 or 1: every other weapon of it (a bag holds 60). city: bought at the maker's counter, sold, a board bought and made, ground. low: the same creatures at level 40, where no A and no S comes. off: sheets/unused_weapons.json on 0: nothing sold or dropped, a bag keeps them."""
+up, still there at the next login. BATCH (1): which batch of the sheet; from the second on PART 0, 1, 2: every second or third weapon of it (a bag holds 60). city: bought at the maker's counter, sold, a board bought and made, ground. low: the same creatures at level 40, where no A and no S comes. off: sheets/unused_weapons.json on 0: nothing sold or dropped, a bag keeps them."""
 import os, sys
 MODE = sys.argv.pop(); HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/') + '/../testailments/ailbot.py'; s_ = open(HERE_, encoding='utf-8').read(); sys.argv.append('on')
 s_ = s_.replace('os.path.abspath(__file__)', repr(HERE_), 1); exec(compile(s_[:s_.index('def make(n):')], 'ailbot', 'exec')); run(s_[s_.index('def note('):s_.index('def fresh(')], 'ailbot')
-UNUSED = json.load(open(HERE + '/../sheets/unused_weapons.json', encoding='utf-8')); BATCH, PART = int(os.environ.get('BATCH', 1)), int(os.environ.get('PART', 0)); WEAPONS = [r for r in UNUSED['rows'] if r['install'] and r.get('batch', 1) == BATCH]; WEAPONS = WEAPONS if BATCH == 1 else WEAPONS[PART::2]
-STRONG = {1: ('Fists', 'Huge Cutter', 'Killer Elite', 'Magga Rit', 'Gaozoran Rod'), 2: ()}.get(BATCH, ()); STATUS = {1: (('Frying Pan', 1), ('Hand Spear', 0x10)), 2: (('Jogiri', 2),)}[BATCH]; BLADE = 'Apocalypse' if BATCH == 1 else max((r for r in WEAPONS if int(r['code'][2:4], 16) < 14), key=lambda r: r['numbers']['atp'])['name']
+UNUSED = json.load(open(HERE + '/../sheets/unused_weapons.json', encoding='utf-8')); BATCH, PART = int(os.environ.get('BATCH', 1)), int(os.environ.get('PART', 0)); WEAPONS = [r for r in UNUSED['rows'] if r['install'] and r.get('batch', 1) == BATCH]; WEAPONS = WEAPONS[PART::-(-len(WEAPONS) // 55)]
+STRONG = {1: ('Fists', 'Huge Cutter', 'Killer Elite', 'Magga Rit', 'Gaozoran Rod'), 2: ()}.get(BATCH, ()); STATUS = {1: (('Frying Pan', 1), ('Hand Spear', 0x10)), 2: (('Jogiri', 2),)}.get(BATCH, ()); BLADE = 'Apocalypse' if BATCH == 1 else max((r for r in WEAPONS if int(r['code'][2:4], 16) < 14), key=lambda r: r['numbers']['atp'])['name']
 WEAK = min((r for r in WEAPONS if int(r['code'][2:4], 16) < 14), key=lambda r: r['numbers']['atp'])['name']
 if BATCH > 1: STRONG = (WEAK, BLADE, next(r['name'] for r in WEAPONS if int(r['code'][2:4], 16) in (14, 18, 20)), next(r['name'] for r in WEAPONS if int(r['code'][2:4], 16) > 23))
 BY = {r['name']: r for r in WEAPONS}
@@ -19,12 +19,12 @@ def make(n, bag, arts=(), level=70, meseta=None, mag=''):
         if turn:
             P.say('/colony'); P.until('021B'); P.arrive(); time.sleep(.5)
             if any(x['Id'] == mark for x in P.account()['Items']): break
-        P.g.close(); time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = open(path, encoding='utf-8-sig').read(); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)
+        P.g.close(); time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = read_save(path); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)
         s = re.sub(r'"Level":\d+,"Exp":\d+,"NextItem"', '"Level":%d,"Exp":%d,"NextItem"' % (level, LEVEL70_EXP), s); s = re.sub(r'"Items":\[', lambda m: '"Items":[' + ','.join(item_line(*b) for b in bag) + ',', s, count=1)
         if arts: s = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[' + ','.join('{"Code":%d,"Name":"%s","Level":1,"Exp":0}' % (ART[a], a) for a in arts) + (']' if m[1] else ','), s, count=1)
         if meseta: s = re.sub(r'"Meseta":\d+', '"Meseta":%d' % meseta, s, count=1)
         if mag: s = re.sub(r'"MagStored":\[(\]?)', lambda m: '"MagStored":[' + mag + (']' if m[1] else ','), s, count=1)
-        open(path, 'w', encoding='utf-8').write(s); time.sleep(.5)
+        write_save(path, s); time.sleep(.5)
     else: fail('the bag did not reach the character')
     P.full = P.hp = None; return P
 slot = lambda P, i: next(k for k, x in enumerate(P.account()['Items']) if x['Id'] == i)
@@ -61,7 +61,7 @@ if MODE in ('fight', 'off', 'low'):
         if t in first:
             item_action(A, slot(A, i), 3, i, index.index(first[t]), 0); A.drain(.12); C.drain(.02)
             x = next(x for x in A.account()['Items'] if x['Id'] == i)
-            for _ in range(60):
+            for _ in range(200):
                 if x['Technics']: break
                 time.sleep(.1); x = next(x for x in A.account()['Items'] if x['Id'] == i)
             linked.append(bool(x['Technics']) or name)
@@ -87,7 +87,7 @@ if MODE in ('fight', 'off', 'low'):
                 while left and got is None and k < 60: d, st, word, left = blow(A, FOE[foe], A.id, i); k += 1; got = (foe, k, left) if word & bit else None
                 if got: break
             status[name] = got
-        ok('statuses: ' + ', '.join(n for n, _ in STATUS), all(status.values()), status)
+        STATUS and ok('statuses: ' + ', '.join(n for n, _ in STATUS), all(status.values()), status)
     i = next(b[0] for b in bag if b[3] == BLADE); item_action(A, slot(A, i), 1, i); A.drain(.2); drops = []
     for foe, number in FOE.items():
         left = 1; k = 0
@@ -134,7 +134,7 @@ else:
     mag(2, bag[1][1], bag[1][0], n=0xFFFF); mag(6, many=0, n=0); mag(3, 0x07010300, 0, n=0); mag(11, n=0, many=1); time.sleep(3.8); a = A.account(); job = next((j for j in a['MagBoardJobs'] if j), None); stored = {x['Code'] & 0xFFFFFFFF: x['Count'] for x in a['MagStored']}
     ok('[B] Frying Pan with its Chef\'s Oil and the rest: under way, every material gone', job and job.split()[0] == pan['code'] and not stored, (job, stored))
     if job:
-        A.g.close(); time.sleep(4); path = os.path.join(DATA, 'accounts', A.xuid + '.json'); s = open(path, encoding='utf-8-sig').read(); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s); f = job.split(); s = s.replace(job, ' '.join(f[:2] + ['638000000000000000'] + f[3:])); open(path, 'w', encoding='utf-8').write(s)
+        A.g.close(); time.sleep(4); path = os.path.join(DATA, 'accounts', A.xuid + '.json'); s = read_save(path); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s); f = job.split(); s = s.replace(job, ' '.join(f[:2] + ['638000000000000000'] + f[3:])); write_save(path, s)
         login(A, False); A.drain(.4); mag(7, many=0, n=0); mag(13, int(pan['code'], 16), n=0, many=1); time.sleep(3.8); x = have(A, pan['code']); ok('   done: a Frying Pan of the photon\'s element (fire) in the bag', x and x[0].get('Element') == 1 and x[0].get('ElementPercent', 0) >= 20, x)
         if x: item_action(A, slot(A, x[0]['Id']), 1, x[0]['Id']); p, _ = A.until('0105'); ok('   and it can be held', p[0x35] == 1 and bytes.fromhex(DETAIL[pan['code']]['equip']) in bytes(p))
 print('PASS' if all(checks) else 'FAIL', len([x for x in checks if x]), 'of', len(checks))

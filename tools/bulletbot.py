@@ -5,6 +5,7 @@ end a level up there and then (0.6.243) with a chat line. Frozen Hit is given 24
 works (added 2026-12-22).
 usage: python -I tools/bulletbot.py <account json holding a character> [host]"""
 import base64, json, os, re, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -39,10 +40,10 @@ for _ in range(40):                 # saves are written in the background every 
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = open(path, encoding='utf-8-sig').read()
+saved = read_save(path)
 given = '{"Code":%d,"Name":"Frozen Hit","Level":1,"Exp":24}' % int(BULLET, 16)    # 4 short of its 28: a few shots level it at the sheet's art_exp_per_hit 1, added 2026-12-22
 saved = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[' + given + (']' if m.group(1) else ','), saved, count=1)
-open(path, 'w', encoding='utf-8').write(saved)
+write_save(path, saved)
 
 g, bag = login(None)
 until(g, '0236')

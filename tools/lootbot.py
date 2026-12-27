@@ -4,6 +4,7 @@ LOOTBOT_LEVEL=n (added 2026-12-22): start at level n one XP short of n + 1 and c
 LOOTBOT_LEVEL_TO=m (added 2026-12-26): one XP short of m instead, so the first kill takes it over every level between.
 usage: python -I tools/lootbot.py <account json holding a character> [host]"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 SRC = sys.argv[1]
 HOST = sys.argv[2] if len(sys.argv) > 2 else '127.0.0.1'
@@ -153,7 +154,7 @@ for _ in range(40):                 # saves are written in the background, every
 time.sleep(0.5)
 if not os.path.exists(_path):
     raise SystemExit('no account file ' + _path + ': run against a test server with json storage (mongo_uri empty)')
-_saved = json.loads(open(_path, encoding='utf-8-sig').read())
+_saved = json.loads(read_save(_path))
 _art = next(r for r in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'sheets', 'photon_arts.json'),
                                     encoding='utf-8'))['rows'] if r['name'] == 'Rising Strike')
 _saved['Characters'][0]['Arts'] = [{'Code': int(_art['code'], 16), 'Name': 'Rising Strike', 'Level': 1, 'Exp': 0}]
@@ -179,7 +180,7 @@ if LEVEL:
     _saved['Characters'][0].update({'Level': LEVEL, 'Exp': START_EXP, 'ClassPoints': [START_POINTS]})
     print('starts at level %d with %d XP (next level at %s), Hunter %d mission points, %d levels and %d class levels in use' % (
         LEVEL, START_EXP, EXP[REACH - 1] if LEVEL < len(EXP) else 'none', START_POINTS, len(EXP), len(POINTS)))
-open(_path, 'w', encoding='utf-8').write(json.dumps(_saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+write_save(_path, json.dumps(_saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 g, bag = login(None)
 until(g, '0236')
 FULL_HP = struct.unpack('<I', SEEN['0201'][0x2C + 0x180 + 0x24:0x2C + 0x180 + 0x28])[0]      # the stat table's HP max (added 2026-12-22: 112 at level 1)
@@ -671,7 +672,7 @@ if not LEVEL and (limit != len(EXP) or (here, nxt) not in ((50, 200), (200, 450)
     raise SystemExit('the XP bar numbers are wrong')
 if LEVEL:      # added 2026-12-22: past the old top under AOTI's set; kept at the top, XP and points uncut, under the beta's
     shown = struct.unpack('<H', block[0x50 + 0xA4:0x50 + 0xA6])[0]      # the character block at +0x50 (Lobby CharOff), its level at +0xA4
-    saved = json.loads(open(_path, encoding='utf-8-sig').read())['Characters'][0]
+    saved = json.loads(read_save(_path))['Characters'][0]
     print('level shown', shown, 'saved', saved['Level'], 'XP', saved['Exp'], 'points', saved['ClassPoints'], 'stat table level', block[0x180 + 0xC], 'whole', struct.unpack('>H', block[0x180 + 0xE:0x180 + 0x10])[0],
           'HP', struct.unpack('<I', block[0x180 + 0x24:0x180 + 0x28])[0])
     if '1005' in SEEN:      # the party list's own row (added 2026-12-26): its level is 16 bits at +0x50

@@ -4,6 +4,7 @@ as a shop and a used disk would), holds the Staff, sets Foie on its first button
 next login the bag must carry both links on the Staff (item +0x1C: technic, level - 1 per button) and the saved Staff must keep them.
 usage: python -I tools/technicbot.py <account json holding a character> [host]"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -51,14 +52,14 @@ for _ in range(40):                 # saves are written in the background every 
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = json.loads(open(path, encoding='utf-8-sig').read())
+saved = json.loads(read_save(path))
 ch = saved['Characters'][0]
 ch['Items'].append({'Id': STAFF_ID, 'Code': STAFF, 'Count': 1, 'Type': 1, 'Equipped': 0, 'PpUsed': 0, 'Name': 'Staff', 'Technics': []})
 if not ch['Arts']:                  # a new Hunter knows no art now: Rising Strike first keeps Foie at place 1 (FOIE_ID), as linkbot does. Added 2026-12-22.
     ch['Arts'].append({'Code': next(int(r['code'], 16) for r in json.load(open(os.path.join(SHEETS, 'photon_arts.json'), encoding='utf-8'))['rows']
                                     if r['name'] == 'Rising Strike'), 'Name': 'Rising Strike', 'Level': 1, 'Exp': 0})
 ch['Arts'].append({'Code': FOIE, 'Name': 'Foie', 'Level': 1, 'Exp': 0})
-open(path, 'w', encoding='utf-8').write(json.dumps(saved).replace('"/Date(', '"\/Date(').replace(')/"', ')\/"'))     # the server's dates are \/Date(ms)\/
+write_save(path, json.dumps(saved).replace('"/Date(', '"\/Date(').replace(')/"', ')\/"'))     # the server's dates are \/Date(ms)\/
 
 g, bag = login(None)
 until(g, '0236')
@@ -112,7 +113,7 @@ g.close()
 for _ in range(40):                 # wait for the save after the links and casts, up to 10 s (saves every 3 s). Added 2026-12-22.
     time.sleep(0.25)
     try:
-        staff = next(i for i in json.loads(open(path, encoding='utf-8-sig').read())['Characters'][0]['Items'] if i['Id'] == STAFF_ID)
+        staff = next(i for i in json.loads(read_save(path))['Characters'][0]['Items'] if i['Id'] == STAFF_ID)
     except (ValueError, OSError):   # caught mid-write, or while the server swaps the file in
         continue
     if staff.get('PpUsed') == STAFF_PP - last:

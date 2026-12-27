@@ -1,0 +1,5 @@
+# proof.sh <folder of the server that counts as before> <folder of the server to compare>: Proof.cs run beside each, the two files compared byte for byte (added 2026-12-26). KEEP, KEEP2=<file>: keep the first's and the second's, PROOF_MAGS=1: with the types 1A and 1B
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); D=$PSU_RUN/magproof; rm -rf $D; mkdir -p $D
+for k in 1 2; do F=$1; [ $k = 2 ] && F=$2; cp -r "$F" $D/$k; ( cd $D/$k && /c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe -nologo -platform:x64 -r:PSUPrivateServer.exe -r:System.Web.Extensions.dll -out:Proof.exe "$(echo $HERE/proof/Proof.cs | tr / '\\')" && ./Proof.exe "$PSU_TESTER" ../$k.txt ) || { rm -rf $D; exit 1; }; done
+wc -l $D/1.txt $D/2.txt | head -2; [ -n "$KEEP" ] && gzip -c $D/1.txt > "$KEEP"; [ -n "$KEEP2" ] && gzip -c $D/2.txt > "$KEEP2"
+if cmp $D/1.txt $D/2.txt; then echo "PROOF A: the same, byte for byte ($(sha256sum < $D/1.txt | cut -c1-16))"; r=0; else echo "PROOF A: DIFFERENT"; diff $D/1.txt $D/2.txt | head -6 | cut -c1-300; r=1; fi; rm -rf $D; exit $r

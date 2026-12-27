@@ -1081,6 +1081,786 @@
    "source": "request 2026-12-26 (the PSP games' photon arts); tools/pspi_arts.py: 821D3398, 821D38B8, 821D39B0 of psu_demo.pe, as 08AB5AF8 of Infinity; effect display only"
   },
   {
+   "id": "arts-limit-code",
+   "type": "bytes",
+   "address": "0x82707800",
+   "value": "392000487D2903A639630020394309B0852B0004952A00044200FFF84BCD54448083002C5485843F408200084BB0BA005486463E5485863E5484043E280400014D800020280400244D8100207CE522147C0730404D8100203D608290810B93C0280800004182001481280338814300107C0950404C820020812B8744280900004D82002081490090280A00004D82002080E90098280700004D82002098CA0001394A09B42808000041820014816805C87C0B50404082000898C805C57D8802A64BF32CC19421FF607D3A4B7854BF18387FFF52141FA500307FBD3A14386300304BAC55D8",
+   "max_len": 228,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "two pieces: 82707800 copies the first 36 arts of 0A0A, 82707820 writes a part of 0A0B (tools/arts_limit.py assemble)",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-pool",
+   "type": "be32",
+   "address": "0x821CD590",
+   "value": "0x6084FA00",
+   "max_len": 4,
+   "original": "6084C800",
+   "purpose": "the bag's own pool, 51,200 bytes, is 64,000: 2 KB of places and 10.6 KB of rows more",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-block",
+   "type": "be32",
+   "address": "0x821CD9D8",
+   "value": "0x388011B4",
+   "max_len": 4,
+   "original": "388009B4",
+   "purpose": "0A0A's block with room for 256 arts behind it",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-rows",
+   "type": "be32",
+   "address": "0x821CDA94",
+   "value": "0x38803000",
+   "max_len": 4,
+   "original": "388006C0",
+   "purpose": "number rows for 256 arts",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-first",
+   "type": "be32",
+   "address": "0x821CDA0C",
+   "value": "0x48539DF5",
+   "max_len": 4,
+   "original": "4820F255",
+   "purpose": "the first 36 arts of 0A0A are copied to the new place (then 823DCC60 as before)",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-view-room",
+   "type": "be32",
+   "address": "0x823DD468",
+   "value": "0x392000FF",
+   "max_len": 4,
+   "original": "39200024",
+   "purpose": "a list has room for 255 arts, so the game doesn't ask which one to give up",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-view-place",
+   "type": "be32",
+   "address": "0x823DD470",
+   "value": "0x38E409B4",
+   "max_len": 4,
+   "original": "38E40024",
+   "purpose": "a list's arts stand behind its block",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-place-by-code",
+   "type": "be32",
+   "address": "0x823DCBE4",
+   "value": "0x396309B4",
+   "max_len": 4,
+   "original": "39630024",
+   "purpose": "the same for the look-up in the block",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-update-place",
+   "type": "be32",
+   "address": "0x821CCEB4",
+   "value": "0x3BEB09B4",
+   "max_len": 4,
+   "original": "3BEB0024",
+   "purpose": "the same for 0A0B",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-row-room",
+   "type": "be32",
+   "address": "0x821CCE18",
+   "value": "0x2B0500FF",
+   "max_len": 4,
+   "original": "2B050024",
+   "purpose": "one art's numbers by its place (an art's new level)",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-row-type",
+   "type": "be32",
+   "address": "0x821CCE40",
+   "value": "0x890B09B8",
+   "max_len": 4,
+   "original": "890B0028",
+   "purpose": "the same: the art at that place",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-row-family",
+   "type": "be32",
+   "address": "0x821CCE48",
+   "value": "0x88EB09B9",
+   "max_len": 4,
+   "original": "88EB0029",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-row-kind",
+   "type": "be32",
+   "address": "0x821CCE50",
+   "value": "0x896B09BA",
+   "max_len": 4,
+   "original": "896B002A",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-more",
+   "type": "be32",
+   "address": "0x82213228",
+   "value": "0x484F45F8",
+   "max_len": 4,
+   "original": "8083002C",
+   "purpose": "0A0B: a part of the list from its start place, and the count of all",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-learn-byte",
+   "type": "be32",
+   "address": "0x82237034",
+   "value": "0x60000000",
+   "max_len": 4,
+   "original": "7D6B0774",
+   "purpose": "a disk's answer: the place read without a sign",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-learn-room",
+   "type": "be32",
+   "address": "0x82237038",
+   "value": "0x2F0B00FF",
+   "max_len": 4,
+   "original": "2F0B0024",
+   "purpose": "the same: places to 254",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-learn-place",
+   "type": "be32",
+   "address": "0x82237700",
+   "value": "0x7D5D5378",
+   "max_len": 4,
+   "original": "7D5D0774",
+   "purpose": "the same where the art is written",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-learn-count",
+   "type": "be32",
+   "address": "0x8223771C",
+   "value": "0x2B0A00FF",
+   "max_len": 4,
+   "original": "2B0A0024",
+   "purpose": "the same: the count goes on to 255",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-byte",
+   "type": "be32",
+   "address": "0x82237224",
+   "value": "0x7D645B78",
+   "max_len": 4,
+   "original": "7D640774",
+   "purpose": "a link's answer: the place read without a sign",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-none-1",
+   "type": "be32",
+   "address": "0x82237228",
+   "value": "0x216B00FE",
+   "max_len": 4,
+   "original": "7C8B0034",
+   "purpose": "the same: 0xFF alone still means no art",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-none-2",
+   "type": "be32",
+   "address": "0x8223722C",
+   "value": "0x7D6B5910",
+   "max_len": 4,
+   "original": "7D6B0034",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-none-3",
+   "type": "be32",
+   "address": "0x82237230",
+   "value": "0x556B07FE",
+   "max_len": 4,
+   "original": "556BDFFE",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-room",
+   "type": "be32",
+   "address": "0x82242A98",
+   "value": "0x2B1E00FF",
+   "max_len": 4,
+   "original": "2B1E0024",
+   "purpose": "linking an art past the 36th place",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-counts",
+   "type": "be32",
+   "address": "0x823DD678",
+   "value": "0x2B0B00FF",
+   "max_len": 4,
+   "original": "2B0B0024",
+   "purpose": "the counts kept after an item changes (refused with more than 36 arts)",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none",
+   "type": "be32",
+   "address": "0x823DCBD4",
+   "value": "0x38600100",
+   "max_len": 4,
+   "original": "3860003C",
+   "purpose": "'not found' was 60, a place now: 256",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-block",
+   "type": "be32",
+   "address": "0x823DCC58",
+   "value": "0x38600100",
+   "max_len": 4,
+   "original": "3860003C",
+   "purpose": "the same for the look-up in the block",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-level",
+   "type": "be32",
+   "address": "0x82237B54",
+   "value": "0x2B1A0100",
+   "max_len": 4,
+   "original": "2B1A003C",
+   "purpose": "the same where it is asked: an art's new level",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-known",
+   "type": "be32",
+   "address": "0x823DDEC0",
+   "value": "0x3963FF00",
+   "max_len": 4,
+   "original": "3963FFC4",
+   "purpose": "the same: is this disk's art known",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-row",
+   "type": "be32",
+   "address": "0x821CCDC4",
+   "value": "0x2B030100",
+   "max_len": 4,
+   "original": "2B03003C",
+   "purpose": "the same: an art's numbers",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-offline-1",
+   "type": "be32",
+   "address": "0x823D8D8C",
+   "value": "0x2B030100",
+   "max_len": 4,
+   "original": "2B03003C",
+   "purpose": "the same in the offline game",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-offline-2",
+   "type": "be32",
+   "address": "0x823DA2E0",
+   "value": "0x2B030100",
+   "max_len": 4,
+   "original": "2B03003C",
+   "purpose": "the same in the offline game",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-offline-3",
+   "type": "be32",
+   "address": "0x823DA3A0",
+   "value": "0x2B030100",
+   "max_len": 4,
+   "original": "2B03003C",
+   "purpose": "the same in the offline game",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-none-offline-4",
+   "type": "be32",
+   "address": "0x823DA47C",
+   "value": "0x2B030100",
+   "max_len": 4,
+   "original": "2B03003C",
+   "purpose": "the same in the offline game",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-sort-room",
+   "type": "be32",
+   "address": "0x821D4804",
+   "value": "0x2B0B00FE",
+   "max_len": 4,
+   "original": "2B0B0023",
+   "purpose": "the arts sorted for a window: its work place holds 1,000",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-window-frame",
+   "type": "be32",
+   "address": "0x82291830",
+   "value": "0x9421F8E0",
+   "max_len": 4,
+   "original": "9421FCE0",
+   "purpose": "the arts window: its places stood in 36 words of the stack; 0x400 bytes more, at the new end",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-window-places-1",
+   "type": "be32",
+   "address": "0x82291894",
+   "value": "0x388102D0",
+   "max_len": 4,
+   "original": "38810060",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-window-places-2",
+   "type": "be32",
+   "address": "0x822918BC",
+   "value": "0x394102D0",
+   "max_len": 4,
+   "original": "39410060",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-window-places-3",
+   "type": "be32",
+   "address": "0x8229192C",
+   "value": "0x3B8102D0",
+   "max_len": 4,
+   "original": "3B810060",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-window-frame-end",
+   "type": "be32",
+   "address": "0x822919D4",
+   "value": "0x38210720",
+   "max_len": 4,
+   "original": "38210320",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-window-frame",
+   "type": "be32",
+   "address": "0x822919E8",
+   "value": "0x9421F850",
+   "max_len": 4,
+   "original": "9421FC50",
+   "purpose": "the link window, the same way",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-window-places-1",
+   "type": "be32",
+   "address": "0x82291A4C",
+   "value": "0x38810340",
+   "max_len": 4,
+   "original": "388100D0",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-window-places-2",
+   "type": "be32",
+   "address": "0x82291A74",
+   "value": "0x39410340",
+   "max_len": 4,
+   "original": "394100D0",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-window-places-3",
+   "type": "be32",
+   "address": "0x82291B90",
+   "value": "0x3BA10340",
+   "max_len": 4,
+   "original": "3BA100D0",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-link-window-frame-end",
+   "type": "be32",
+   "address": "0x82291C54",
+   "value": "0x382107B0",
+   "max_len": 4,
+   "original": "382103B0",
+   "purpose": "the same",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "arts-limit-window-rows",
+   "type": "be32",
+   "address": "0x821CD654",
+   "value": "0x38C00100",
+   "max_len": 4,
+   "original": "38C00080",
+   "purpose": "a list window has 256 rows, not 128",
+   "source": "request 2026-12-26 ('We want a character to have no limit for arts'); tools/arts_limit.py; psu_demo.pe; list and display only, no damage"
+  },
+  {
+   "id": "technics-again-code",
+   "type": "bytes",
+   "address": "0x82709E40",
+   "value": "A89F00222C040000418100084BA834E4A8BF00287C852051B09F00224081001054A5083C90BF00A84E8000207FE3FB78819F0000818C00247D8903A64E800420",
+   "max_len": 64,
+   "original": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "a technic at a place that hits more than once: again after row +0xA, for row +4, both in 1/30 s; 0 in every technic the game had",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-again-hook",
+   "type": "be32",
+   "address": "0x821EBEF8",
+   "value": "0x4851DF49",
+   "max_len": 4,
+   "original": "4BFA1439",
+   "purpose": "called where the class gives its hit area back after one hit",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-place-code",
+   "type": "bytes",
+   "address": "0x82709F80",
+   "value": "A96300202C0B00004082000C386000004E8000204BACBFF4A96300202C0B0000408200483D808203C00CC3A0EC000032A9630008F961FFF8C821FFF8FC200E9CFC200818EC210032D0210064A963000AF961FFF8C821FFF8FC200E9CFC200818EC2100324E8000204BACC290",
+   "max_len": 108,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "a technic at a place with reach 0 stands where its entry says, up and forward of the caster",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-place-target",
+   "type": "be32",
+   "address": "0x821EC254",
+   "value": "0x4851DD2D",
+   "max_len": 4,
+   "original": "4BFE9D35",
+   "purpose": "with reach 0 no target draws it",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-place-far",
+   "type": "be32",
+   "address": "0x821EC2FC",
+   "value": "0x4851DC9D",
+   "max_len": 4,
+   "original": "4BFE9F7D",
+   "purpose": "with reach 0 its place ahead and its height",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-1",
+   "type": "be32",
+   "address": "0x821D85EC",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-2",
+   "type": "be32",
+   "address": "0x821D8814",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-3",
+   "type": "be32",
+   "address": "0x821D95EC",
+   "value": "0x2B0A003A",
+   "max_len": 4,
+   "original": "2B0A0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-4",
+   "type": "be32",
+   "address": "0x821D9EC0",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-5",
+   "type": "be32",
+   "address": "0x821DA3D8",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-6",
+   "type": "be32",
+   "address": "0x821E426C",
+   "value": "0x2B0A003A",
+   "max_len": 4,
+   "original": "2B0A0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-7",
+   "type": "be32",
+   "address": "0x821E4580",
+   "value": "0x2B1E003A",
+   "max_len": 4,
+   "original": "2B1E0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-8",
+   "type": "be32",
+   "address": "0x821E4810",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-9",
+   "type": "be32",
+   "address": "0x82242BBC",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-10",
+   "type": "be32",
+   "address": "0x82242C20",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-11",
+   "type": "be32",
+   "address": "0x822C5228",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-12",
+   "type": "be32",
+   "address": "0x822C5488",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-number-13",
+   "type": "be32",
+   "address": "0x823E0B5C",
+   "value": "0x2B0B003A",
+   "max_len": 4,
+   "original": "2B0B0039",
+   "purpose": "the number 57 (dark, kind 6: Samegid) is a technic too",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-5",
+   "type": "bytes",
+   "address": "0x82029EB8",
+   "value": "0074",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Foverse: the sounds of Gifoie",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-15",
+   "type": "bytes",
+   "address": "0x82029ECC",
+   "value": "0078",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Sabarta: the sounds of Rabarta",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-25",
+   "type": "bytes",
+   "address": "0x82029EE0",
+   "value": "007E",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Sazonde: the sounds of Razonde",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-37",
+   "type": "bytes",
+   "address": "0x82029EF8",
+   "value": "0093",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Diverse: the sounds of Megiverse",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-44",
+   "type": "bytes",
+   "address": "0x82029F06",
+   "value": "008C",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Grants: the sounds of Regrant",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-48",
+   "type": "bytes",
+   "address": "0x82029F0E",
+   "value": "0079",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Damgrants: the sounds of Dambarta",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-49",
+   "type": "bytes",
+   "address": "0x82029F10",
+   "value": "007D",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Nagrants: the sounds of Zonde",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-sound-57",
+   "type": "bytes",
+   "address": "0x82029F20",
+   "value": "0090",
+   "max_len": 2,
+   "original": "FFFF",
+   "purpose": "Samegid: the sounds of Ramegid",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-ring-beams-code",
+   "type": "bytes",
+   "address": "0x827078E8",
+   "value": "000000004120000000000000417000000000000000000000BF4783753F1F9C5D3D7F6095000000003F7F2F493DA351773F4783753F1F9C5D3D7F609582707B10821D7D48821D6550821D6568821D734082707CA0821D73F082707B68821D61A882707B0C821531583D608201C00BA90C4800000C3D608200C00B0BF0F8610040C8210040FC200E9CFC200818EC2100324E8000207C0802A69001009C908100A0386100504BF0056538610050808100A04BEFFC414800005C7C0802A69001009C90A100A0A87F00244BFFFFA180A100A07FE3FB784BACED8D807F009C907E00244BA85AE94800002C7C0802A69001009C807E00244BA85955E87E0048388000014BA9D7813960FFFF917E0024F97E00488001009C7C0803A64E8000207C0802A69001009C807E0024907F009C3880000038BF008438C000004BA85EC17FE3FB787FC4F37838A0000038C000014BAD00354BFFFFC0280A0006418200084BACDE44386001B04BA953C528030000408200084BACDDE85766063E7FA5EB787FE4FB784BAE4A993D608270396B7924916300003960FFFF39400000916300E4F9630108914300C091630134F96301589143011091630184F96301A891430160914300B8914300BC8923007328090005408200543D2082908129878C81090480392904843940000180A300507C0848404182003480E80008810800047C0718404182FFEC80C700507C0628404082FFE088C70073280600054082FFD4994700784BFFFFCC4BACDD383880FFFF7D8802A64BF32A759421FF307C7F1B787C9C23783BDF00C03BA000034BFFFEA53BDE005037BDFFFF4181FFF43960FFFF917F009C7FE3FB787F84E3782C1CFFFF4182000C4BAE68C5480000084BACE5FD382100D04BF32A747D8802A64BF32A1D9421FF307C7F1B787CA42B78387F00844BEFF1F93BDF00C08BBF001F897F0073280B00054082003C38BF00844BFFFE053960000A917E00283BDE005037BDFFFF4181FFE8A97F0026917F00BC817F0080556B043E917F00B838C000014800008C386100504BF0031DE87F00824BFFFD81386100504BF0028D396000009161009091610094A87F00204BFFFD59D0210098387F00AC3881005038A100904BEFF965387F00AC389F00844BEFF1613F8082703B9C79003BA00003387E0038389F00844BEFEF39387E002C388100507F85E3784BEFF9313B9C000C3BDE005037BDFFFF4181FFD838C000003D608200C02B0C64389F00847FE3FB784BACF0D1897F0073280B000540820008480000193960FFFF917F009C38600001382100D04BF3294C7FE3FB783880000038BF00844BACE6947D8802A64BF328E59421FF307C7F1B78897F0078280B000040820198807F00504BB25F51907F00307C7C1B78281C000041820180817C0000816B00307D6903A64E800421546B063F41820168897C0214280B00074182015C7F83E3784BB2B7AD546B063F418200187FE3FB78388000004BACE381546B063F4182013839600001997F00713BDF00C03BA0000339600000916100A4897F0073280B000540820124817F00BC396BFFFF917F00BC2C0B000040810100387F0084389C00544BEEEA3D389F00844BFFFC19386100503C808270388478E84BEFF865817F00B8A87F00207C635A145463043E907F00B87C0358404080001439600000917F00C0917F0110917F01604BFFFBB9386100504BF000C53D608201C02B8D90386100504BF00075E87F0068388100504BA9D439897F001F3D4000017F8A5B96817E00242C0BFFFF41820040916100A4387F0084388100503CA0827038A578F44BEFF6F14BFFFC092C0300004182001C817E0028396BFFFF917E00282C0B0000418100084BFFFBB57F83E3784BFFFB39386100504BF000853BDE005037BDFFFF4181FFA03960FFFF917F009C816100A42C0B00004082000C7FE3FB784BFFFCB9382100D04BF3277C817F00BC895F001F7C0B500040800094914100A4813F00B83929FFFF913F00B82C0900004181007C39200014913F00B8394B0001915F00BC1D6B00507FDE5A14396000B4917E002838BE00384BFFFAF5389E00384BFFFAC9887F0073889F007438A000014BAD17057C641B783C6082908063958C38A1005038C0000038E00000390000404BA9D135F87E0048387F0084389E00384BEFEC754BFFFD993BDF00C0817E00242C0BFFFF418200E8916100A4817E0028396BFFFF917E00282C0B000040810014E87E00484BA9D291546B063F4182000C4BFFFA9D480000B8A87F00224BFFFA11397E002C394000037D4903A6C00B0000C1AB000CEC00687AD00B000C396B00044200FFEC387F0084389E00384BEFEBF94BFFFA91389E00384BFFFA01E87E0048388100504BA9D27938610090389F00AC38BE00384BEFEF59386100904BEFEFA9A87F00264BFFF9A93D608200C04B09FCEC420828397E002C39210090394000037D4903A6C00B0000C1A90000EC0000B2EC0D007AD00B0000396B0004392900044200FFE4387E002C4BEFEF5D3BDE005037BDFFFF4181FF084BFFFE40",
+   "max_len": 1816,
+   "original": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "Foverse and Nagrants: start, tick, end (assemble)",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-ring-beams-kind",
+   "type": "be32",
+   "address": "0x821D5720",
+   "value": "0x419A0018",
+   "max_len": 4,
+   "original": "409A0168",
+   "purpose": "821D5610, the cast: the fifth kind goes on as before (beq cr6, 821D5738)",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-ring-beams-cast",
+   "type": "be32",
+   "address": "0x821D5724",
+   "value": "0x48532318",
+   "max_len": 4,
+   "original": "554B063F",
+   "purpose": "the same: any other kind is looked at in our piece, which turns all but the sixth away as before",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-diverse-code",
+   "type": "bytes",
+   "address": "0x82709F40",
+   "value": "C01E0000893F0073280900254C820020FDA0001ED9A10050812100547D2950502C0900054D800020F9410050C8010050FC00069CFC0000184E800020",
+   "max_len": 60,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "Diverse: PP the caster gains during the cast is kept (tools/pspi_technic_diverse.py assemble)",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "technics-diverse-hook",
+   "type": "be32",
+   "address": "0x821D71BC",
+   "value": "0x48532D85",
+   "max_len": 4,
+   "original": "C01E0000",
+   "purpose": "821D7150, the held technic's PP: the number it goes on from",
+   "source": "request 2026-12-26 ('there are some exclusive PSPI photon arts'); tools/pspi_technics_code.py; psu_demo.pe, as Infinity's 08A8E890"
+  },
+  {
+   "id": "arts-disc-code",
+   "type": "bytes",
+   "address": "0x82709610",
+   "value": "818300007D8C582E7D8903A64E8004203D608271396B963891640020396000029964001C4BB881F47D8802A69181FFF8FBE1FFF09421FFA04BB625697C7F1B78281F0000418200A07FE3FB78396000F84BFFFFB17C641B787FE3FB78396000DC4BFFFFA1280300004182007CA163002C280B045C4182004C38A0011D388000013860000D4BB6370D280300004082001438A00062388000013860000D4BB636F57C641B783CA0827138A5970838C0000038E000017FE3FB784BB904594800002838A0011E388000013860000D4BB636C57C641B783D608290806B93C038A000004BB8AE41382100608181FFF87D8803A6EBE1FFF04E8000207D8802A64BF30E799421FF404BB6249D28030000418200C483830014281C0000418200B883BC0014281D0000418200AC7FA3EB78396000D04BFFFED190610050386100504BB817DD7C7B1B783D60829083CB93C0281E0000418200807F64DB787FC3F3784BB23825280300004182006C83E300047F83E378396000244BFFFE8DF8610050386100504BB72281386100504BAC5FB1817E03389161007C7FC3F378396000284BFFFE6590610080396000123940000099410084996100859B61008693E10088386100504BB029793880003C7FC3F3784BB39E75382100C04BF30DF0",
+   "max_len": 472,
+   "original": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the menu's list of photon arts: a pick asks whether the art goes back into its disc",
+   "source": "coordinator 2026-12-26: 'An art back into its disc, as in AOTI: yes'; tools/art_to_disc.py; psu_demo.pe, AOTI PSUC.exe 005404C0, 005303B0"
+  },
+  {
+   "id": "arts-disc-hook",
+   "type": "be32",
+   "address": "0x82292378",
+   "value": "0x484772A9",
+   "max_len": 4,
+   "original": "4BFFF4B1",
+   "purpose": "82292310, the menu's list of photon arts opens",
+   "source": "coordinator 2026-12-26: 'An art back into its disc, as in AOTI: yes'; tools/art_to_disc.py; psu_demo.pe, AOTI PSUC.exe 005404C0, 005303B0"
+  },
+  {
    "id": "boards-kind-823DEF04",
    "type": "be32",
    "address": "0x823DEF04",

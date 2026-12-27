@@ -6,6 +6,7 @@ it until the art gains experience. Added 2026-12-22: one whip art (Vivi Danga, 0
 too, on a Vish (010c0602) and a Hiken (010d0601) from whips.json.
 usage: python -I tools/newartbot.py <account json holding a character> [host]"""
 import base64, json, os, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -66,7 +67,7 @@ for _ in range(40):
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = json.loads(open(path, encoding='utf-8-sig').read())
+saved = json.loads(read_save(path))
 items = saved['Characters'][0]['Items']
 temp = dict(items[0])
 next_id = max(int(i['Id']) for i in items) + 1
@@ -75,7 +76,7 @@ for a in ARTS:
         items.append(dict(temp, Id=next_id, Code=int(code, 16), Count=count, Type=int(code[:2], 16), Equipped=0, PpUsed=0, Name=name, Technics=[]))
         next_id += 1
 saved['Characters'][0]['Arts'] = []
-open(path, 'w', encoding='utf-8').write(json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+write_save(path, json.dumps(saved).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 
 g, bag = login(None)
 until(g, '0236')

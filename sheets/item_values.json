@@ -1137,13 +1137,6 @@
    "source": "item00ValueData.ynr category 1 variant 3 (sell rate 7000/10000); by tools/shop_items.py"
   },
   {
-   "id": "value-01190d03",
-   "item": "01190d03",
-   "price": 20000,
-   "sell": 13999,
-   "source": "item00ValueData.ynr category 1 variant 3 (sell rate 7000/10000); by tools/shop_items.py"
-  },
-  {
    "id": "value-02010000",
    "item": "02010000",
    "price": 300,
@@ -12869,6 +12862,258 @@
    "source": "itemConsumeParam.ynr, the beta's own row; stars and price ours, as Fruit Juice and its like; tools/used_items.py"
   },
   {
+   "id": "value-04010000",
+   "item": "04010000",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04020300",
+   "item": "04020300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04030100",
+   "item": "04030100",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04040300",
+   "item": "04040300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04050000",
+   "item": "04050000",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04060300",
+   "item": "04060300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04070200",
+   "item": "04070200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04080300",
+   "item": "04080300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-04090200",
+   "item": "04090200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040a0200",
+   "item": "040a0200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040b0300",
+   "item": "040b0300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040c0100",
+   "item": "040c0100",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040d0200",
+   "item": "040d0200",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-040d0400",
+   "item": "040d0400",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_arts.json; tools/pspi_arts.py"
+  },
+  {
+   "id": "value-06020400",
+   "item": "06020400",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06030400",
+   "item": "06030400",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06050300",
+   "item": "06050300",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06050700",
+   "item": "06050700",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06060600",
+   "item": "06060600",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06040600",
+   "item": "06040600",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06010400",
+   "item": "06010400",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-06050800",
+   "item": "06050800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_technics.json; tools/pspi_technics.py"
+  },
+  {
+   "id": "value-05010a00",
+   "item": "05010a00",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05050a00",
+   "item": "05050a00",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05040a00",
+   "item": "05040a00",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05080a00",
+   "item": "05080a00",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05010800",
+   "item": "05010800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05020800",
+   "item": "05020800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05030800",
+   "item": "05030800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05040800",
+   "item": "05040800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05050800",
+   "item": "05050800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05060800",
+   "item": "05060800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05070800",
+   "item": "05070800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05080800",
+   "item": "05080800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-05090800",
+   "item": "05090800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
+   "id": "value-050a0800",
+   "item": "050a0800",
+   "price": 25000,
+   "sell": 2499,
+   "source": "pspi_bullets.json; tools/pspi_bullets.py"
+  },
+  {
    "id": "value-01010103",
    "item": "01010103",
    "price": 520000,
@@ -14353,6 +14598,2505 @@
    "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
+   "id": "value-01010001",
+   "item": "01010001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010101",
+   "item": "01010101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010102",
+   "item": "01010102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010300",
+   "item": "01010300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d011d00",
+   "item": "0d011d00",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010302",
+   "item": "01010302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d012900",
+   "item": "0d012900",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010401",
+   "item": "01010401",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d012400",
+   "item": "0d012400",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010501",
+   "item": "01010501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d012500",
+   "item": "0d012500",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010502",
+   "item": "01010502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d012b00",
+   "item": "0d012b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020001",
+   "item": "01020001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020002",
+   "item": "01020002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020101",
+   "item": "01020101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020102",
+   "item": "01020102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020200",
+   "item": "01020200",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020201",
+   "item": "01020201",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020300",
+   "item": "01020300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d012f00",
+   "item": "0d012f00",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020301",
+   "item": "01020301",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d013500",
+   "item": "0d013500",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020400",
+   "item": "01020400",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d013000",
+   "item": "0d013000",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020401",
+   "item": "01020401",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d013600",
+   "item": "0d013600",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020500",
+   "item": "01020500",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d013100",
+   "item": "0d013100",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020501",
+   "item": "01020501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d013700",
+   "item": "0d013700",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030000",
+   "item": "01030000",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030001",
+   "item": "01030001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030002",
+   "item": "01030002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030101",
+   "item": "01030101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030102",
+   "item": "01030102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030200",
+   "item": "01030200",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030300",
+   "item": "01030300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030302",
+   "item": "01030302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d014d00",
+   "item": "0d014d00",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030500",
+   "item": "01030500",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d014300",
+   "item": "0d014300",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030501",
+   "item": "01030501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d014900",
+   "item": "0d014900",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060001",
+   "item": "01060001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060002",
+   "item": "01060002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060101",
+   "item": "01060101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060102",
+   "item": "01060102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060300",
+   "item": "01060300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d015300",
+   "item": "0d015300",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060302",
+   "item": "01060302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d015f00",
+   "item": "0d015f00",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060401",
+   "item": "01060401",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d015a00",
+   "item": "0d015a00",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060501",
+   "item": "01060501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d015b00",
+   "item": "0d015b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060502",
+   "item": "01060502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d016100",
+   "item": "0d016100",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070001",
+   "item": "01070001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070002",
+   "item": "01070002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070101",
+   "item": "01070101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070102",
+   "item": "01070102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070200",
+   "item": "01070200",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070300",
+   "item": "01070300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d016500",
+   "item": "0d016500",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070302",
+   "item": "01070302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070400",
+   "item": "01070400",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d016600",
+   "item": "0d016600",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070500",
+   "item": "01070500",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d016700",
+   "item": "0d016700",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070502",
+   "item": "01070502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d017300",
+   "item": "0d017300",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090101",
+   "item": "01090101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090102",
+   "item": "01090102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090200",
+   "item": "01090200",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090300",
+   "item": "01090300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090302",
+   "item": "01090302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090401",
+   "item": "01090401",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d017e00",
+   "item": "0d017e00",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090501",
+   "item": "01090501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d017f00",
+   "item": "0d017f00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090502",
+   "item": "01090502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d018500",
+   "item": "0d018500",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0001",
+   "item": "010a0001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0002",
+   "item": "010a0002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0101",
+   "item": "010a0101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0102",
+   "item": "010a0102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0200",
+   "item": "010a0200",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0300",
+   "item": "010a0300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0302",
+   "item": "010a0302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0400",
+   "item": "010a0400",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d018a00",
+   "item": "0d018a00",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0500",
+   "item": "010a0500",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d018b00",
+   "item": "0d018b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0502",
+   "item": "010a0502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d019700",
+   "item": "0d019700",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0001",
+   "item": "010e0001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0101",
+   "item": "010e0101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0301",
+   "item": "010e0301",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d027700",
+   "item": "0d027700",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0401",
+   "item": "010e0401",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d027800",
+   "item": "0d027800",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0501",
+   "item": "010e0501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d027900",
+   "item": "0d027900",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0002",
+   "item": "010f0002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0102",
+   "item": "010f0102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100001",
+   "item": "01100001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100101",
+   "item": "01100101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130001",
+   "item": "01130001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130101",
+   "item": "01130101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130102",
+   "item": "01130102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130200",
+   "item": "01130200",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130300",
+   "item": "01130300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d022300",
+   "item": "0d022300",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130302",
+   "item": "01130302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d028300",
+   "item": "0d028300",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130400",
+   "item": "01130400",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d022400",
+   "item": "0d022400",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130501",
+   "item": "01130501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d027f00",
+   "item": "0d027f00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130502",
+   "item": "01130502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d028500",
+   "item": "0d028500",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140101",
+   "item": "01140101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140102",
+   "item": "01140102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140300",
+   "item": "01140300",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d022f00",
+   "item": "0d022f00",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140302",
+   "item": "01140302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d028f00",
+   "item": "0d028f00",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140400",
+   "item": "01140400",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d023000",
+   "item": "0d023000",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140501",
+   "item": "01140501",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d028b00",
+   "item": "0d028b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140502",
+   "item": "01140502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d029100",
+   "item": "0d029100",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170000",
+   "item": "01170000",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170002",
+   "item": "01170002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170102",
+   "item": "01170102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170402",
+   "item": "01170402",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d029600",
+   "item": "0d029600",
+   "price": 8000,
+   "sell": 799,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170502",
+   "item": "01170502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d029700",
+   "item": "0d029700",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180001",
+   "item": "01180001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190000",
+   "item": "01190000",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190001",
+   "item": "01190001",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190002",
+   "item": "01190002",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190101",
+   "item": "01190101",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190102",
+   "item": "01190102",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190302",
+   "item": "01190302",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d031900",
+   "item": "0d031900",
+   "price": 4000,
+   "sell": 399,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190502",
+   "item": "01190502",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d031b00",
+   "item": "0d031b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010503",
+   "item": "01010503",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070300",
+   "item": "0d070300",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010603",
+   "item": "01010603",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070400",
+   "item": "0d070400",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010703",
+   "item": "01010703",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070500",
+   "item": "0d070500",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010803",
+   "item": "01010803",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070600",
+   "item": "0d070600",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010903",
+   "item": "01010903",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070700",
+   "item": "0d070700",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010a03",
+   "item": "01010a03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070800",
+   "item": "0d070800",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01010b03",
+   "item": "01010b03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070900",
+   "item": "0d070900",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020103",
+   "item": "01020103",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070b00",
+   "item": "0d070b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020203",
+   "item": "01020203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070c00",
+   "item": "0d070c00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020303",
+   "item": "01020303",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070d00",
+   "item": "0d070d00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020403",
+   "item": "01020403",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070e00",
+   "item": "0d070e00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020503",
+   "item": "01020503",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d070f00",
+   "item": "0d070f00",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020603",
+   "item": "01020603",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071000",
+   "item": "0d071000",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01020703",
+   "item": "01020703",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071100",
+   "item": "0d071100",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030203",
+   "item": "01030203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071400",
+   "item": "0d071400",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030303",
+   "item": "01030303",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071500",
+   "item": "0d071500",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030403",
+   "item": "01030403",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071600",
+   "item": "0d071600",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030503",
+   "item": "01030503",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071700",
+   "item": "0d071700",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030603",
+   "item": "01030603",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071800",
+   "item": "0d071800",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01030803",
+   "item": "01030803",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071a00",
+   "item": "0d071a00",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01040203",
+   "item": "01040203",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072200",
+   "item": "0d072200",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01040303",
+   "item": "01040303",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072300",
+   "item": "0d072300",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01040403",
+   "item": "01040403",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072400",
+   "item": "0d072400",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01040503",
+   "item": "01040503",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072500",
+   "item": "0d072500",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01050203",
+   "item": "01050203",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071c00",
+   "item": "0d071c00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01050303",
+   "item": "01050303",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071d00",
+   "item": "0d071d00",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01050403",
+   "item": "01050403",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071e00",
+   "item": "0d071e00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01050503",
+   "item": "01050503",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d071f00",
+   "item": "0d071f00",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060403",
+   "item": "01060403",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073200",
+   "item": "0d073200",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060503",
+   "item": "01060503",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072b00",
+   "item": "0d072b00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060603",
+   "item": "01060603",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072c00",
+   "item": "0d072c00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060803",
+   "item": "01060803",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072e00",
+   "item": "0d072e00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060903",
+   "item": "01060903",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d072f00",
+   "item": "0d072f00",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060a03",
+   "item": "01060a03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073000",
+   "item": "0d073000",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01060b03",
+   "item": "01060b03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073100",
+   "item": "0d073100",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070103",
+   "item": "01070103",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073300",
+   "item": "0d073300",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070203",
+   "item": "01070203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073400",
+   "item": "0d073400",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070303",
+   "item": "01070303",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073500",
+   "item": "0d073500",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070403",
+   "item": "01070403",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073600",
+   "item": "0d073600",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070503",
+   "item": "01070503",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073700",
+   "item": "0d073700",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070603",
+   "item": "01070603",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073800",
+   "item": "0d073800",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01070703",
+   "item": "01070703",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073900",
+   "item": "0d073900",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080403",
+   "item": "01080403",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d073f00",
+   "item": "0d073f00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080503",
+   "item": "01080503",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074000",
+   "item": "0d074000",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080603",
+   "item": "01080603",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074100",
+   "item": "0d074100",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01080703",
+   "item": "01080703",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074200",
+   "item": "0d074200",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090403",
+   "item": "01090403",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074e00",
+   "item": "0d074e00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090503",
+   "item": "01090503",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074700",
+   "item": "0d074700",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090603",
+   "item": "01090603",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074800",
+   "item": "0d074800",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090703",
+   "item": "01090703",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074900",
+   "item": "0d074900",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090803",
+   "item": "01090803",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074a00",
+   "item": "0d074a00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090903",
+   "item": "01090903",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074b00",
+   "item": "0d074b00",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090a03",
+   "item": "01090a03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074c00",
+   "item": "0d074c00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01090b03",
+   "item": "01090b03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074d00",
+   "item": "0d074d00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0003",
+   "item": "010a0003",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075a00",
+   "item": "0d075a00",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0103",
+   "item": "010a0103",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d074f00",
+   "item": "0d074f00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0203",
+   "item": "010a0203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075000",
+   "item": "0d075000",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0303",
+   "item": "010a0303",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075100",
+   "item": "0d075100",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0403",
+   "item": "010a0403",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075200",
+   "item": "0d075200",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0503",
+   "item": "010a0503",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075300",
+   "item": "0d075300",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0603",
+   "item": "010a0603",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075400",
+   "item": "0d075400",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010a0703",
+   "item": "010a0703",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075500",
+   "item": "0d075500",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010b0003",
+   "item": "010b0003",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075600",
+   "item": "0d075600",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010b0103",
+   "item": "010b0103",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075700",
+   "item": "0d075700",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010b0203",
+   "item": "010b0203",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075800",
+   "item": "0d075800",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010b0303",
+   "item": "010b0303",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d075900",
+   "item": "0d075900",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0003",
+   "item": "010e0003",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0103",
+   "item": "010e0103",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0203",
+   "item": "010e0203",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0303",
+   "item": "010e0303",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0403",
+   "item": "010e0403",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010e0503",
+   "item": "010e0503",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0003",
+   "item": "010f0003",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0103",
+   "item": "010f0103",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0203",
+   "item": "010f0203",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0303",
+   "item": "010f0303",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-010f0403",
+   "item": "010f0403",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100203",
+   "item": "01100203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100303",
+   "item": "01100303",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100403",
+   "item": "01100403",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100503",
+   "item": "01100503",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01100603",
+   "item": "01100603",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01110203",
+   "item": "01110203",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01110303",
+   "item": "01110303",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01110403",
+   "item": "01110403",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01110503",
+   "item": "01110503",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01120103",
+   "item": "01120103",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01120203",
+   "item": "01120203",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01120303",
+   "item": "01120303",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01120403",
+   "item": "01120403",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130203",
+   "item": "01130203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130303",
+   "item": "01130303",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130403",
+   "item": "01130403",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130503",
+   "item": "01130503",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130603",
+   "item": "01130603",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130703",
+   "item": "01130703",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01130803",
+   "item": "01130803",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140203",
+   "item": "01140203",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140303",
+   "item": "01140303",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140403",
+   "item": "01140403",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140503",
+   "item": "01140503",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140603",
+   "item": "01140603",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140703",
+   "item": "01140703",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01140803",
+   "item": "01140803",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01150003",
+   "item": "01150003",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01150103",
+   "item": "01150103",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01150203",
+   "item": "01150203",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01150303",
+   "item": "01150303",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01160003",
+   "item": "01160003",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01160103",
+   "item": "01160103",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01160203",
+   "item": "01160203",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01160303",
+   "item": "01160303",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170003",
+   "item": "01170003",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170103",
+   "item": "01170103",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170203",
+   "item": "01170203",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170303",
+   "item": "01170303",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170403",
+   "item": "01170403",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01170503",
+   "item": "01170503",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180303",
+   "item": "01180303",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032f00",
+   "item": "0d032f00",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180403",
+   "item": "01180403",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d033000",
+   "item": "0d033000",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180503",
+   "item": "01180503",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d033100",
+   "item": "0d033100",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180603",
+   "item": "01180603",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d033200",
+   "item": "0d033200",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01180703",
+   "item": "01180703",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d033300",
+   "item": "0d033300",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190703",
+   "item": "01190703",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032900",
+   "item": "0d032900",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190803",
+   "item": "01190803",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032a00",
+   "item": "0d032a00",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190903",
+   "item": "01190903",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032b00",
+   "item": "0d032b00",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190a03",
+   "item": "01190a03",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032c00",
+   "item": "0d032c00",
+   "price": 100000,
+   "sell": 9999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190b03",
+   "item": "01190b03",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032d00",
+   "item": "0d032d00",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-01190d03",
+   "item": "01190d03",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "value-0d032800",
+   "item": "0d032800",
+   "price": 11000,
+   "sell": 1099,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
    "id": "value-01190700",
    "item": "01190700",
    "price": 1100000,
@@ -14407,104 +17151,6 @@
    "price": 1100000,
    "sell": 88993,
    "source": "aoti_weapons.json; tools/aoti_weapons.py"
-  },
-  {
-   "id": "value-04010000",
-   "item": "04010000",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04020300",
-   "item": "04020300",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04030100",
-   "item": "04030100",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04040300",
-   "item": "04040300",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04050000",
-   "item": "04050000",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04060300",
-   "item": "04060300",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04070200",
-   "item": "04070200",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04080300",
-   "item": "04080300",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-04090200",
-   "item": "04090200",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-040a0200",
-   "item": "040a0200",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-040b0300",
-   "item": "040b0300",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-040c0100",
-   "item": "040c0100",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-040d0200",
-   "item": "040d0200",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
-  },
-  {
-   "id": "value-040d0400",
-   "item": "040d0400",
-   "price": 25000,
-   "sell": 2499,
-   "source": "pspi_arts.json; tools/pspi_arts.py"
   }
  ]
 }

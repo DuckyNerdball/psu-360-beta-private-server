@@ -305,7 +305,7 @@ namespace PsuServer.Servers
                 s.Conn.Send(SynthSlot.Build(s.Lid, s.Gid, SynthSlotKind, slot, (ushort)(recipe == null ? 0 : Synthesis.SuccessPercent), (ushort)(job?.Count ?? 0), (uint)(job == null ? 0 : job.MinutesLeft),
                     recipe == null ? none : BagFile.ItemBlock(0, OutputOf(recipe, place).Product, 1), 0, 0, 0, new byte[NameBytes]));
                 s.Conn.Send(RoomActReply.Build(s.Lid, s.Gid, (uint)Synthesis.TakeReplyKind, slot, 0));
-                for (ushort m = 0; m < Generated.MagActs.MaterialSlots; m++) s.Conn.Send(MaterialSlot(s, slot, m, recipe, place, new List<BagItem>()));      // what it takes; not what the owner has
+                for (ushort m = 0; m < Generated.MagActs.MaterialSlots; m++) s.Conn.Send(MaterialSlot(s, slot, m, recipe, place, new SharedList<BagItem>()));      // what it takes; not what the owner has
             }
             Log.Info(s.Character.Name + " looks at " + owner.Name + "'s boards: " + boards);
         }

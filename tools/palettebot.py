@@ -4,6 +4,7 @@ The saved palette must lose it, and the next login's bag must show it on no row 
 back: saved on row 2's left hand, mark 2.
 usage: python -I tools/palettebot.py <account json holding a character> [host]"""
 import base64, json, os, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -19,7 +20,7 @@ def saved(ready=lambda a: True):
     for _ in range(40):
         time.sleep(0.25)
         try:
-            acc = json.loads(open(path, encoding='utf-8-sig').read())
+            acc = json.loads(read_save(path))
         except (OSError, ValueError):       # not written yet, or caught mid-write
             continue
         if ready(acc):
@@ -27,7 +28,7 @@ def saved(ready=lambda a: True):
     time.sleep(0.5)
     if acc is None:
         raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-    return json.loads(open(path, encoding='utf-8-sig').read())
+    return json.loads(read_save(path))
 
 
 def rows_of(palette, item):
@@ -57,7 +58,7 @@ ch['Items'].append({'Id': REPEATER_ID, 'Code': REPEATER, 'Count': 1, 'Type': 1, 
 pal = bytearray(b'\xff' * 48 + bytes(24))
 pal[24:28] = struct.pack('<I', REPEATER_ID)                 # row 1, left hand
 ch['Palette'] = base64.b64encode(bytes(pal)).decode()
-open(path, 'w', encoding='utf-8').write(json.dumps(acc).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+write_save(path, json.dumps(acc).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 
 g, bag, _, mark = mark_at_login()
 print('Repeater on the palette at login: mark %d' % mark)

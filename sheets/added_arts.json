@@ -1,0 +1,43 @@
+{
+ "sheet": "added_arts",
+ "about": "the photon arts the beta itself didn't have (added 2026-12-27): AOTI's, the PSP games', their technics and Yak Maga. Dev tool, never shipped. Read from Sega's own ga_ItemParam.nbl (pc_items.original): a skill without rows for its kind, a bullet without them. A game whose files are older than ours has nothing for them, so the server shows one on another player only to a game that took the host's files (ContentShare.Has).",
+ "columns": [
+  "code",
+  "name"
+ ],
+ "rows": [
+  {"code": "04020100", "name": "Ikk Hikk"},
+  {"code": "04040100", "name": "Absolute Dance"},
+  {"code": "04060200", "name": "Cross Hurricane"},
+  {"code": "04070100", "name": "Renga Chujin-shou"},
+  {"code": "04080200", "name": "Chuei Jitotsushin"},
+  {"code": "040b0400", "name": "Bukuu Saien-zan"},
+  {"code": "040c0000", "name": "Vivi Danga"},
+  {"code": "040c0400", "name": "Visshi Grudda"},
+  {"code": "040d0000", "name": "Choutou Kantsu-jin"},
+  {"code": "040d0100", "name": "Chikki Kyoren-jin"},
+  {"code": "05150800", "name": "Yak Maga"},
+  {"code": "04010000", "name": "Grand Crusher"},
+  {"code": "04020300", "name": "Bogga Ranpa"},
+  {"code": "04030100", "name": "Dus Skadd"},
+  {"code": "04040300", "name": "Cyclone Dance"},
+  {"code": "04050000", "name": "Anga Grudda"},
+  {"code": "04060300", "name": "Blade Destruction"},
+  {"code": "04070200", "name": "Soujin Ranbu-sho"},
+  {"code": "04080300", "name": "Sougacho Sekka"},
+  {"code": "04090200", "name": "Infinite Storm"},
+  {"code": "040a0200", "name": "Shisoku Tenkai-zan"},
+  {"code": "040b0300", "name": "Shusou Retsuzan-ga"},
+  {"code": "040c0100", "name": "Vivi Dezza"},
+  {"code": "040d0200", "name": "Retsuzan Souhi-jin"},
+  {"code": "040d0400", "name": "Rekku Chouhi-jin"},
+  {"code": "06020400", "name": "Sabarta"},
+  {"code": "06030400", "name": "Sazonde"},
+  {"code": "06050300", "name": "Grants"},
+  {"code": "06050700", "name": "Damgrants"},
+  {"code": "06060600", "name": "Samegid"},
+  {"code": "06040600", "name": "Diverse"},
+  {"code": "06010400", "name": "Foverse"},
+  {"code": "06050800", "name": "Nagrants"}
+ ]
+}

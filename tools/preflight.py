@@ -333,13 +333,32 @@ if len(infinity_discs['chance']) != 5 or any(not 0 <= c <= 100 for c in infinity
 # the weapons Sega left unused (added 2026-12-26)
 import unit_sources; problems += unit_sources.problems()      # added 2026-12-26: where the units come from that nobody could get
 # the PSP games' photon arts (added 2026-12-26): what is on stands in the other sheets with the same numbers, Clad 6's counter sells exactly these, and only creatures the game has drop them
+import arts_limit as _al      # the game's rows and the server's number say the same (added 2026-12-26)
+_al_have = {(r['id'], int(r['address'], 16), r['value'].upper().replace('0X', '')) for r in load('game_patch.json')['rows'] if r['id'].startswith('arts-limit-')}
+_al_want = {('arts-limit-' + n, a, v.hex().upper() if isinstance(v, bytes) else '%08X' % v) for n, a, v, _, _ in _al.rows()} if _al.number() == _al.MOST else set()
+if _al.number() not in (_al.SEGA, _al.MOST) or _al_have != _al_want: problems.append('arts_limit: 36 or 255, then run tools/arts_limit.py patch')
 _pa = load('pspi_arts.json'); _pa_on = {r['code']: r for r in _pa['rows'] if r['on']}; _pa_src = 'tools/pspi_arts.py'; _pa_arts = {r['code']: r for r in load('photon_arts.json')['rows'] if _pa_src in r['source']}
 if {c: [[t['attack'], t['accuracy'], t['head']] for t in r['tiers']] for c, r in _pa_on.items()} != {c: [[t['attack'], t['accuracy'], t['head']] for t in r['tiers']] for c, r in _pa_arts.items()} \
-        or [r['item'] for r in load('shop_items.json')['rows'] if r['counter'] == _pa['counter']['id']] != [r['code'] for r in _pa['rows'] if r['on']] or any({r['item'] for r in load(f)['rows'] if _pa_src in str(r.get('source'))} != set(_pa_on) for f in ('item_details.json', 'item_values.json', 'item_catalog.json')):
+        or [r['item'] for r in load('shop_items.json')['rows'] if r['counter'] == _pa['counter']['id'] and _pa_src in str(r.get('source'))] != [r['code'] for r in _pa['rows'] if r['on']] or any({r['item'] for r in load(f)['rows'] if _pa_src in str(r.get('source'))} != set(_pa_on) for f in ('item_details.json', 'item_values.json', 'item_catalog.json')):
     problems.append('pspi_arts: the other sheets say something else: run tools/pspi_arts.py sheets')
 if not 0 < _pa['drops']['percent'] <= 100 or set(_pa['drops']['from']) - {r['id'] for r in load('enemies.json')['rows'] if (r.get('row') or 0) >= 1000}: problems.append("pspi_arts / drops: a chance in percent, from Infinity's creatures only")
-for r in _pa['rows']:
-    if any(len(t.split('\n')) > 5 or max(map(len, t.split('\n'))) > 22 for t in r['explain'].values()) or set(r['explain']) != {'AE', 'F', 'G'}: problems.append('pspi_arts / %s / explain: AE, F and G, at most 5 lines of 22 letters' % r['name'])
+import pspi_technics as _pt      # the PSP technics: sheet, the other sheets' rows and the game's rows say the same (added 2026-12-26)
+_pt_on = {r['code']: r for r in _pt.wanted_rows()}; _pt_have = {r['code']: r for r in load('photon_arts.json')['rows'] if _pt.TAG in r['source']}
+if set(_pt_on) != set(_pt_have) or any([(t['attack'], t['status_level']) for t in _pt_on[c]['tiers']] != [(t['attack'], t['accuracy']) for t in _pt_have[c]['tiers']] for c in _pt_on) or any({r['item'] for r in load(f)['rows'] if _pt.TAG in str(r.get('source'))} != set(_pt_on) for f in ('item_details.json', 'item_values.json', 'item_catalog.json', 'shop_items.json')):
+    problems.append('pspi_technics: the other sheets say something else: run tools/pspi_technics.py sheets')
+import pspi_bullets as _pb      # the PSP bullets the same way (added 2026-12-27)
+_pb_on = {r['code']: r for r in _pb.wanted_rows()}; _pb_have = {r['code']: r for r in load('photon_arts.json')['rows'] if _pb.TAG in r['source']}
+if set(_pb_on) != set(_pb_have) or any([(t['attack'], t['head'], t['pairs']) for t in _pb_on[c]['tiers']] != [(t['attack'], t['head'], t['pairs']) for t in _pb_have[c]['tiers']] for c in _pb_on) or any({r['item'] for r in load(f)['rows'] if _pb.TAG in str(r.get('source'))} != {r['disk'] for r in _pb_on.values()} for f in ('item_details.json', 'item_values.json', 'item_catalog.json', 'shop_items.json')):
+    problems.append('pspi_bullets: the other sheets say something else: run tools/pspi_bullets.py sheets')
+for r in _pb.sheet()['rows']:
+    if r['kind'] not in (9, 11) or any(len(t.split('\n')) > 5 or max(map(len, t.split('\n'))) > 22 for t in r['texts'].values()) or set(r['texts']) != {'AE', 'F', 'G'}: problems.append('pspi_bullets / %s: kind 9 or 11; AE, F and G, at most 5 lines of 22 letters' % r['name'])
+for r in _pt.sheet()['rows']:      # a held technic's sound repeats, any other's ends by itself (added 2026-12-27)
+    _b = bytes.fromhex(r['entry']); _held = _b[0] & 0xF == 3 or _b[0] & 0x4F == 0x44
+    if (r['entry'][16:24] in _pt.sheet()['repeating_sounds']) != _held: problems.append('pspi_technics / %s: %s' % (r['name'], 'held, its sound must repeat' if _held else 'started once, its sound would not stop'))
+import pspi_technics_code as _pk
+if {(r['id'], int(r['address'], 16), r['value'].upper().replace('0X', '')) for r in load('game_patch.json')['rows'] if r['id'].startswith('technics-')} != {('technics-' + n, a, v.hex().upper() if isinstance(v, bytes) else '%08X' % v) for n, a, v, _, _ in _pk.rows()}: problems.append('pspi_technics: run tools/pspi_technics.py patch')
+for r in _pa['rows'] + _pt.sheet()['rows']:
+    if any(len(t.split('\n')) > 5 or max(map(len, t.split('\n'))) > 22 for t in r['explain'].values()) or set(r['explain']) != {'AE', 'F', 'G'}: problems.append('PSP arts / %s / explain: AE, F and G, at most 5 lines of 22 letters' % r['name'])
 
 unused_weapons = load('unused_weapons.json')
 _uw = {r['code']: r for r in unused_weapons['rows'] if r['install']}; _uw_boards = {r['board']['code']: r for r in _uw.values() if 'board' in r}
@@ -366,6 +385,8 @@ for r in _aw['boards']:
     if _uw_syn.get(r['code'], {}).get('product') != r['product']: problems.append('aoti_weapons / %s: its recipe: run tools/aoti_weapons.py sheets' % r['name'])
 for r in _aw['shops']:
     if (r['counter'], r['item']) not in _uw_sold: problems.append('aoti_weapons / %s: its shops: run tools/aoti_weapons.py sheets' % r['name'])
+for r in _aw['counter_items']:
+    if any((c['id'], r['item']) not in _uw_sold for c in _aw['counter']): problems.append('aoti_weapons / %s: the Mags counter: run tools/aoti_weapons.py sheets' % r['name'])
 for r in _aw['drops']:
     if (r['from'][5:] not in _aw_moves if r['from'].startswith('boss:') else r['from'] not in _uw_foes) or not 0 < r['percent'] <= 100 or not 1 <= r['level'] <= 200 or r['item'] not in _uw_has['item_details']: problems.append('aoti_weapons / drops: %s from %s' % (r['name'], r['from']))
 for r in infinity_discs['rows']:
@@ -576,10 +597,37 @@ except SystemExit as e:
     problems.append(str(e))
 except Exception as e:
     problems.append('slot_view: the patch does not build (%s)' % e)
+# T-Mags and R-Mags as weapon types (mag_types.json, added 2026-12-26): its rows are checked whether they are in the patch or not
+check_columns(load('mag_types.json'), 'mag_types')
+_mt = load('mag_types.json'); _mt_v = {r['id']: r['value'] for r in _mt['rows']}; _mt_d = {r['item'].lower(): r for r in load('item_details.json')['rows']}
+# nothing generated names a mag by the number that doesn't count: no shop, counter, board, drop or starting bag gives one nobody knows
+_mt_gone = {m['old' if _mt_v['types'] else 'code'] for m in _mt['mags']}
+for _mt_dir in ('server', 'gamelauncher', 'missionimporter', 'itemmanager'):
+    _mt_at = os.path.join(SHEETS, '..', _mt_dir, 'Generated')
+    for _mt_f in sorted(os.listdir(_mt_at)) if os.path.isdir(_mt_at) else []:
+        if _mt_f != 'MagTypes.g.cs' and _mt_f.endswith('.cs'):
+            with open(os.path.join(_mt_at, _mt_f), encoding='utf-8') as _mt_h: _mt_t = _mt_h.read().lower()
+            problems += ['mag_types: %s still names the mag %s, a number that is gone while types is %d (tools/gen.py run?)' % (_mt_f, c, _mt_v['types']) for c in sorted(_mt_gone) if '0x' + c in _mt_t or '"%s"' % c in _mt_t]
+with open(os.path.join(SHEETS, '..', 'server', 'Generated', 'TechnicHits.g.cs'), encoding='utf-8') as _mt_h: _mt_t = _mt_h.read().lower()
+for m in _mt['mags']:      # without a low end a T-Mag would always hit with its highest TP (server/Data/TechnicHits.cs)
+    _mt_c = m['code' if _mt_v['types'] else 'old']
+    if m['code'][2:4] == '1a' and '{ 0x%s, ' % _mt_c not in _mt_t: problems.append('mag_types / %s: technic_hits.json has no low end for it, or gen.py has not run (%s)' % (m['name'], _mt_c))
+if not 1 <= _mt_v.get('rmag_accuracy', 0) <= 100: problems.append('mag_types / rmag_accuracy: 1 to 100')
+if len({m['code'] for m in _mt['mags']} | {m['old'] for m in _mt['mags']}) != 2 * len(_mt['mags']): problems.append('mag_types / mags: a number stands twice')
+for m in _mt['mags']:
+    if m['code'][:4] not in ('011a', '011b') or (m['code'][:4] == '011a') != (m['old'][:4] == '0119') or m['old'][:4] not in ('0119', '0117'): problems.append('mag_types / %s: T-Mags are 011a and were wands (0119), R-Mags 011b and were machineguns (0117)' % m['name'])
+    elif m['old'] not in _mt_d: problems.append('mag_types / %s: item_details has no %s' % (m['name'], m['old']))
+    elif m['code'] in _mt_d: problems.append('mag_types / %s: the other sheets keep the number of today, %s; gen.py turns it' % (m['name'], m['old']))
+    elif any(m.get(k) != _mt_d[m['old']][k] for k in ('detail', 'tail', 'grind_pp', 'grind_atp')) or m['equip'][:30] != _mt_d[m['old']]['equip'][:30] or int(m['equip'][30:], 16) != int(m['code'][4:6], 16): problems.append('mag_types / %s: not the numbers it has as %s: run tools/mag_types.py make and sheets' % (m['name'], m['old']))
+try:
+    import gen, mag_types_patch
+    problems += mag_types_patch.problems(load('mag_types.json'), gen.patch_rows())
+except (SystemExit, KeyError, ValueError) as e:
+    problems.append('mag_types: the patch does not build (%s)' % e)
 # one list of who owns which free place of the game, for every part of the patch (added 2026-12-24)
 try:
     import gen, patch_memory
-    problems += patch_memory.problems(gen.patch_rows(), load('own_types_patch.json')['rows'], load('jukebox.json')) + patch_memory.settings(load)
+    problems += patch_memory.problems([r for r in gen.patch_rows() if not r['id'].startswith('mag-types-')] + mag_types_patch.rows(load('mag_types.json'), 1, 1), load('own_types_patch.json')['rows'], load('jukebox.json')) + patch_memory.settings(load)
 except SystemExit as e:
     problems.append(str(e))
 if {r['id']: r['value'] for r in cb['rows']}.get('kind') in (None, 0, 1, 2, 3, 4):
@@ -870,7 +918,7 @@ if len({r['item'] for r in stacks['rows']}) != len(stacks['rows']):
     problems.append('stack_limits: an item has two rows')
 rules = load('damage_rules.json')
 check_columns(rules, 'damage_rules')
-for need in ('damage_scale', 'evade_factor', 'crit_percent', 'crit_per_luck', 'crit_multiplier', 'enemy_hp_percent', 'enemy_atp_percent', 'art_exp_per_hit', 'sega_enemy_hits', 'ailments_from_enemies', 'ailments_from_players', 'reactions_from_players', 'used_items', 'units_count', 'shields_count', 'shield_element_most'):
+for need in ('damage_scale', 'evade_factor', 'crit_percent', 'crit_per_luck', 'crit_multiplier', 'enemy_hp_percent', 'enemy_atp_percent', 'art_exp_per_hit', 'sega_enemy_hits', 'ailments_from_enemies', 'ailments_from_players', 'reactions_from_players', 'used_items', 'units_count', 'shields_count', 'shield_element_most', 'art_parts_count', 'technics_count', 'partner_arts_count', 'friend_arts', 'technic_boosts', 'support_learns', 'heals_count', 'drains_count', 'bullets_count', 'suv_count'):
     if need not in {r['id'] for r in rules['rows']}:
         problems.append('damage_rules: no row for ' + need)
 # the ailments (ailments.json, added 2026-12-26)

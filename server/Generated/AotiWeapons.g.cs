@@ -7,7 +7,7 @@ namespace PsuServer.Generated
     {
         public static readonly bool On = true;
         /// <summary>The mags and synthesis boards.</summary>
-        public static readonly HashSet<uint> Codes = new HashSet<uint> { 0x01170603, 0x01190603, 0x01190700, 0x0d0a0b00, 0x0d0a2b00, 0x0d0c0800, 0x0d0c0e00 };
+        public static readonly HashSet<uint> Codes = new HashSet<uint> { 0x011a0503, 0x011a0b00, 0x011b0603, 0x0d0a0b00, 0x0d0a2b00, 0x0d0c0800, 0x0d0c0e00 };
         public sealed class Drop { public string From, Name; public uint Code; public double Percent; public int Level; }
         public static readonly Drop[] Drops =
         {
@@ -38,9 +38,10 @@ namespace PsuServer.Generated
             new Drop { From = "boss:dulk-fakis-2", Name = "[B] Granahodora", Code = 0x0d0c0e00, Percent = 10.0, Level = 100 },
             new Drop { From = "chaos-sorcerer", Name = "Psycho Wand", Code = 0x01180203, Percent = 1.0, Level = 100 },
             new Drop { From = "boss:dulk-fakis-2", Name = "Psycho Wand", Code = 0x01180203, Percent = 1.0, Level = 150 },
-            new Drop { From = "delnadian", Name = "Shato", Code = 0x01190603, Percent = 21.0, Level = 1 },
-            new Drop { From = "delnadian", Name = "Shato", Code = 0x01190603, Percent = 24.5, Level = 50 },
-            new Drop { From = "delnadian", Name = "Sonichi", Code = 0x01170603, Percent = 17.5, Level = 1 },
+            new Drop { From = "delnadian", Name = "Shato", Code = 0x011a0503, Percent = 21.0, Level = 1 },
+            new Drop { From = "delnadian", Name = "Shato", Code = 0x011a0503, Percent = 24.5, Level = 50 },
+            new Drop { From = "delnadian", Name = "Sonichi", Code = 0x011b0603, Percent = 17.5, Level = 1 },
+            new Drop { From = "tengohg", Name = "Tengoh Bow", Code = 0x01100103, Percent = 3.0, Level = 1 },
         };
     }
 }

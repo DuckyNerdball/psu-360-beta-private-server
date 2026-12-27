@@ -13,7 +13,7 @@ A = make(1, bag, ['Grand Crusher', 'Cyclone Dance', 'Vivi Dezza'], meseta=100000
 cube(C, 'Clad 6'); C.drain(.3); t = packet(0x1A, 1, 0x40); t[0x30:0x34] = struct.pack('<I', SHOP['shop']); C.send(t); C.until('1A02'); m0 = C.account()['Meseta']
 def shop(P, kind, param, count=0): q = packet(1, 0x0A, 0x3C); q[0x34], q[0x36], q[0x37] = kind, count, count; q[0x38:0x3C] = struct.pack('<I', param); P.send(q); return P.until('010A')[0]
 p = shop(C, 1, SHOP['shop']); L = [(p[0x3C + k * 0x4C + 0x30:0x3C + k * 0x4C + 0x34].hex(), p[0x3C + k * 0x4C:0x3C + k * 0x4C + 0x2E].decode('utf-16-le').split('\0')[0], U(p, 0x3C + k * 0x4C + 0x34)) for k in range(p[0x36])]
-ok("Clad 6's counter lists exactly the %d disks" % len(ON), [(r['code'], r['name'], 25000) for r in ON] == L, L)
+TECH = [r for r in json.load(open(HERE + '/../sheets/pspi_technics.json', encoding='utf-8'))['rows'] if r['on']]; BULL = [{**r, 'code': r['disk']} for r in json.load(open(HERE + '/../sheets/pspi_bullets.json', encoding='utf-8'))['rows'] if r['on']]; ok("Clad 6's counter lists exactly the %d disks" % len(ON + TECH + BULL), [(r['code'], r['name'], 25000) for r in ON + TECH + BULL] == L, L)
 shop(C, 2, 0, 1); C.until('0115'); time.sleep(3.6); ok('one bought for 25000', len(have(C, L[0][0])) == 1 and C.account()['Meseta'] == m0 - 25000, C.account()['Meseta'])
 i = have(C, L[0][0])[0]['Id']; item_action(C, slot(C, i), 8, i); C.until('0105'); time.sleep(3.6); ok('used: %s is known' % L[0][1], any(a['Code'] == int(L[0][0], 16) for a in C.account()['Arts']), C.account()['Arts'])
 C.say('/colony'); C.until('021B'); C.arrive()
@@ -34,5 +34,5 @@ for foe, number in FOE.items():
     while left and k < 400: d, st, word, left = blow(A, number, A.id, bag[0][0]); k += 1
     for p in A.drain(.5): drops += [(foe, p[0x78:0x7C].hex(), p[0x2E:0x5C].decode('utf-16-le').split('\0')[0])] if cmd(p) == '0A02' else []
 ours = [d for d in drops if d[1] in CODES]; psp = {f for f in FOE if f in SHEET['drops']['from']}
-ok("Infinity's creatures drop the disks (chance made a thousand times as big), one each", {d[0] for d in ours} == psp and len(ours) == len(psp), ours); ok('nobody else does', all(d[0] in psp for d in ours) and len(FOE) > len(psp), drops)
+ok("Infinity's creatures drop the disks (chance made a thousand times as big), one each", {d[0] for d in ours} == psp and len(ours) == len(psp), ours); tech = [d for d in drops if d[1] in {r['code'] for r in TECH}]; ok('   and one of their technics each', {d[0] for d in tech} == psp and len(tech) == len(psp), tech); bull = [d for d in drops if d[1] in {r['code'] for r in BULL}]; ok('   and one of their bullets each', {d[0] for d in bull} == psp and len(bull) == len(psp), bull); ok('nobody else does', all(d[0] in psp for d in ours + tech + bull) and len(FOE) > len(psp), drops)
 print('ALL PASS' if all(checks) else '%d BAD of %d' % (checks.count(False), len(checks)))

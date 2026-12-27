@@ -1,6 +1,6 @@
 {
  "sheet": "aoti_weapons",
- "about": "What of AOTI's weapons nobody could get (added 2026-12-26: 'there are weapons from AOTI that are still missing for weapons btw', 'there should be r-mags or t-mags in the aoti files but you never imported them'). tools/aoti_weapons.py says how they get into the game files. mags: AOTI's last three, at free numbers of ours; piece_of: whose part name the model takes (weapons that stay out). boards: AOTI's own recipes. worth: stars and a price for an item that had none. shops: counters whose own AOTI list has the item. drops: on top of a creature's own, each rolled by itself: from: an enemies.json id, or boss:<bosses.json moves>; level: from this level on; whose: Sega's choice or ours. The other 13 of the 22 weapons asked about drop in the missions' own lists already (Sega's table, by level and area). on: 1, sold and dropped; 0, not (server/Data/AotiWeapons.cs): items and bags stay. After a change: gen, server build; of a mag, board or worth: make a new release and go.",
+ "about": "What of AOTI's weapons nobody could get (added 2026-12-26: 'there are weapons from AOTI that are still missing for weapons btw', 'there should be r-mags or t-mags in the aoti files but you never imported them'). tools/aoti_weapons.py says how they get into the game files. mags: AOTI's last three, at free numbers of ours; piece_of: whose part name the model takes (weapons that stay out). boards: AOTI's own recipes. worth: stars and a price for an item that had none. shops: counters whose own AOTI list has the item. drops: on top of a creature's own, each rolled by itself: from: an enemies.json id, or boss:<bosses.json moves>; level: from this level on; whose: Sega's choice or ours. The other 13 of the 22 weapons asked about drop in the missions' own lists already (Sega's table, by level and area). on: 1, sold and dropped; 0, not (server/Data/AotiWeapons.cs): items and bags stay. After a change: gen, server build; of a mag, board or worth: make a new release and go. counter: the Mags counter in the Synthesis Room (between the two desks at the back), a row of sheets/shops.json; counter_items: what it sells, all of it sold elsewhere too, at the same prices: the T-Mags, the boards of T-Mags and R-Mags, what those boards ask for, and the cheapest food for each way a MAG can lean (sheets/mag_feeds.json).",
  "on": 1,
  "mags": [
   {"code": "01190700", "name": "Delpi", "aoti": "011a0b00", "piece_of": "01190303"},
@@ -17,8 +17,8 @@
   {"code": "01180203", "name": "Psycho Wand", "stars": 12, "price": 1100000, "source": "stars: the finished game's (WeaponData.xml); price: what the game asks for a weapon of 12 stars"}
  ],
  "shops": [
-  {"counter": "fan-parum-grm-500", "item": "01190700", "name": "Delpi", "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0"},
-  {"counter": "fan-parum-grm-501", "item": "01190700", "name": "Delpi", "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0"}
+  {"counter": "fan-parum-grm-500", "item": "01190700", "name": "Delpi", "order": 71, "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0"},
+  {"counter": "fan-parum-grm-501", "item": "01190700", "name": "Delpi", "order": 71, "source": "AOTI xf_ItemShopData.afs _00Weapon.nbl 12.ynr group 0"}
  ],
  "drops": [
   {"item": "01020903", "name": "Melan Knuckle", "from": "bil-de-vear", "percent": 1.0, "level": 100, "why": "AOTI: 5% of a box in missions of level 125 and more that no file has; its text: made from a Bil De Melan's arm. The Bil De Melan only plays in missions that are closed here, the Bil De Vear is the same creature's smaller kind", "whose": "ours"},
@@ -50,6 +50,44 @@
   {"item": "01180203", "name": "Psycho Wand", "from": "boss:dulk-fakis-2", "percent": 1.0, "level": 150, "why": "as above", "whose": "ours"},
   {"item": "01190603", "name": "Shato", "from": "delnadian", "percent": 21.0, "level": 1, "why": "AOTI: the Delnadian (itemEnemyDrop, its item row: 30% of the 70% that are items)", "whose": "Sega's"},
   {"item": "01190603", "name": "Shato", "from": "delnadian", "percent": 24.5, "level": 50, "why": "AOTI: from level 50 on half of its items are Shato as well: together 45.5%, as there", "whose": "Sega's"},
-  {"item": "01170603", "name": "Sonichi", "from": "delnadian", "percent": 17.5, "level": 1, "why": "AOTI: the Delnadian (its item row: 50% of the 70% that are items; half of that from level 50 on, 17.5%). Here the lower one at every level", "whose": "Sega's"}
+  {"item": "01170603", "name": "Sonichi", "from": "delnadian", "percent": 17.5, "level": 1, "why": "AOTI: the Delnadian (its item row: 50% of the 70% that are items; half of that from level 50 on, 17.5%). Here the lower one at every level", "whose": "Sega's"},
+  {"item": "01100103", "name": "Tengoh Bow", "from": "tengohg", "percent": 3.0, "level": 1, "why": "the beta's own itemEnemyDrop, kind 46: 30% of the 10% that are items; AOTI took it out", "whose": "Sega's"}
+ ],
+ "counter": [
+  {"id": "mags-counter", "place": "colony-synthesis", "city": "Clyez City", "shop": 661, "name": "Mags (Synthesis Room)", "stage": 12, "group": 3, "category": 10, "menu": 0, "clerk": 5, "model": 107, "pos": [0.0, 0.0, -86.0], "ry": 0.0, "at": [0.0, 0.0, -70.0], "radius": 14.0, "camera": [0.0, 15.0, 14.0, 0.0, 15.0, 0.0, -2.0, 16.0, 10.0, -3.3, 16.0, 0.0], "purpose": "Everything for mags at one counter: T-Mags, boards of T- and R-Mags with their materials, food for a MAG", "source": "the user, 2026-12-26: 'there should be r-mags or t-mags in the aoti files but you never imported them' (the nine were in and nobody found them); the spot is ours: the open floor between the two desks at the back, straight ahead of the door", "heading": [11, 4]}
+ ],
+ "counter_items": [
+  {"item": "01190200", "name": "Pit", "group": "T-Mag"},
+  {"item": "01190300", "name": "Pegi", "group": "T-Mag"},
+  {"item": "01190400", "name": "Dori", "group": "T-Mag"},
+  {"item": "01190500", "name": "Coni", "group": "T-Mag"},
+  {"item": "01190700", "name": "Delpi", "group": "T-Mag"},
+  {"item": "0d0b4a00", "name": "[B] Duke", "group": "R-Mag board"},
+  {"item": "0d0b5000", "name": "[B] Yactdike", "group": "R-Mag board"},
+  {"item": "0d0b5300", "name": "[B] Ebrozike", "group": "R-Mag board"},
+  {"item": "0d0b5400", "name": "[B] Frauduke", "group": "R-Mag board"},
+  {"item": "0d0c1200", "name": "[B] Pit", "group": "T-Mag board"},
+  {"item": "0d0c1800", "name": "[B] Pegi", "group": "T-Mag board"},
+  {"item": "0d0c1b00", "name": "[B] Dori", "group": "T-Mag board"},
+  {"item": "0d0c1c00", "name": "[B] Coni", "group": "T-Mag board"},
+  {"item": "07010300", "name": "Ban-photon", "group": "material"},
+  {"item": "07080000", "name": "Acenaline", "group": "material"},
+  {"item": "07030000", "name": "Meganite", "group": "material"},
+  {"item": "07100000", "name": "Par Wood", "group": "material"},
+  {"item": "07080600", "name": "Kerseline", "group": "material"},
+  {"item": "07030200", "name": "Teranite", "group": "material"},
+  {"item": "07100200", "name": "Par Ebon", "group": "material"},
+  {"item": "07080900", "name": "Junaline", "group": "material"},
+  {"item": "07030300", "name": "Petanite", "group": "material"},
+  {"item": "07100e00", "name": "Par Walna", "group": "material"},
+  {"item": "07080a00", "name": "Merculine", "group": "material"},
+  {"item": "07010100", "name": "El-photon", "group": "material"},
+  {"item": "07060000", "name": "Soural", "group": "material"},
+  {"item": "07060200", "name": "Cyral", "group": "material"},
+  {"item": "07060300", "name": "Ydral", "group": "material"},
+  {"item": "01010002", "name": "Sodad", "group": "food"},
+  {"item": "01130002", "name": "Arb Had", "group": "food"},
+  {"item": "01180001", "name": "Rod", "group": "food"},
+  {"item": "02010000", "name": "Carline", "group": "food"}
  ]
 }

@@ -74,7 +74,7 @@ namespace PsuServer.Data
                     catch (Exception e) { Log.Warn("account " + xuid + " unreadable: " + e.Message); }
                 a = fromDb == null || fromFile != null && fromFile.SaveNumber > fromDb.SaveNumber ? fromFile : fromDb;
             }
-            if (a != null) { a.Xuid = xuid; Stamp(a); }
+            if (a != null) { a.Xuid = xuid; Stamp(a); MagTypes.Bring(a); }
             return a;
         }
 

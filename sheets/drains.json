@@ -1,0 +1,67 @@
+{
+ "sheet": "drains",
+ "about": "What a player's weapon, bullet or technic does to the one who uses it (added 2026-12-27). Written by tools/player_ailments.py from the game's own ga_ItemParam.nbl and AOTI 360's. gives: a share of the health the hit took from the creature comes back; costs: a share of it is lost; stronger: the hit's power grows by the share times the health already lost (not in the beta's program, it is in Sega's PC game of 2010, 0067AFC0). levels: which share, from 1, for the art's levels 1-10, 11-20, 21 and up, or a weapon's one; AOTI's, the beta's in beta_levels (damage_rules drains_count 1: AOTI's, 2: the beta's).",
+ "shares": {
+  "gives": [
+   20,
+   25,
+   30,
+   35,
+   40
+  ],
+  "costs": [
+   25,
+   30,
+   35,
+   40,
+   45
+  ],
+  "stronger": [
+   30,
+   35,
+   40,
+   45,
+   50
+  ]
+ },
+ "beta_shares": {
+  "gives": [
+   50,
+   75,
+   100,
+   100,
+   100
+  ],
+  "costs": [
+   3,
+   5,
+   8,
+   12,
+   15
+  ],
+  "stronger": [
+   15,
+   20,
+   32,
+   45,
+   50
+  ]
+ },
+ "columns": [
+  "kind",
+  "code",
+  "name",
+  "does",
+  "levels",
+  "beta_levels"
+ ],
+ "rows": [
+  {"kind": "weapon", "code": "01010d03", "name": "Chainsawd", "does": "gives", "levels": [2], "beta_levels": [0]},
+  {"kind": "technic", "code": "06050400", "name": "Regrant", "does": "costs", "levels": [1, 2, 3], "beta_levels": [1, 2, 3]},
+  {"kind": "technic", "code": "06060300", "name": "Nosmegid", "does": "stronger", "levels": [2, 3, 4], "beta_levels": [2, 3, 4]},
+  {"kind": "technic", "code": "06060400", "name": "Megiverse", "does": "gives", "levels": [1, 2, 3], "beta_levels": [1, 2, 3]},
+  {"kind": "bullet", "code": "05110700", "name": "Boma Duranga", "does": "costs", "levels": [1, 2, 3], "beta_levels": [0, 0, 0]},
+  {"kind": "bullet", "code": "05150700", "name": "Yak Zagenga", "does": "stronger", "levels": [1, 2, 3], "beta_levels": [1, 1, 2]},
+  {"kind": "bullet", "code": "05160700", "name": "Kyumeisei-shiki", "does": "gives", "levels": [1, 2, 3], "beta_levels": [1, 2, 3]}
+ ]
+}

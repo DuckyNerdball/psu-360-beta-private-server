@@ -5152,6 +5152,51 @@
     2,
     16
    ]
+  },
+  {
+   "id": "mags-counter",
+   "place": "colony-synthesis",
+   "city": "Clyez City",
+   "shop": 661,
+   "name": "Mags (Synthesis Room)",
+   "stage": 12,
+   "group": 3,
+   "category": 10,
+   "menu": 0,
+   "clerk": 5,
+   "model": 107,
+   "pos": [
+    0.0,
+    0.0,
+    -86.0
+   ],
+   "ry": 0.0,
+   "at": [
+    0.0,
+    0.0,
+    -70.0
+   ],
+   "radius": 14.0,
+   "camera": [
+    0.0,
+    15.0,
+    14.0,
+    0.0,
+    15.0,
+    0.0,
+    -2.0,
+    16.0,
+    10.0,
+    -3.3,
+    16.0,
+    0.0
+   ],
+   "purpose": "Everything for mags at one counter: T-Mags, boards of T- and R-Mags with their materials, food for a MAG",
+   "source": "the user, 2026-12-26: 'there should be r-mags or t-mags in the aoti files but you never imported them' (the nine were in and nobody found them); the spot is ours: the open floor between the two desks at the back, straight ahead of the door; tools/aoti_weapons.py",
+   "heading": [
+    11,
+    4
+   ]
   }
  ]
 }

@@ -4,6 +4,7 @@ stack, and keeps a bought weapon over a new login (the bag check once threw shop
 other way (kind 3), drops some and Meseta and checks each drop's answer, picks the drop back up, and sells the rest.
 usage: python -I tools/shopbot.py <account json holding a character> [host]"""
 import base64, json, os, re, time, socket, struct, sys
+from savefile import read_save, write_save
 
 SRC = sys.argv[1]
 HOST = sys.argv[2] if len(sys.argv) > 2 else '127.0.0.1'
@@ -321,8 +322,8 @@ print('%s bought at the shop is still in the bag after logging in again' % kept_
 g.close()
 path = os.path.join(os.environ['MELTY_NET_DIR'], 'accounts', XUID + '.json')
 time.sleep(4)                       # the logout save comes in the background within SaveWriteSeconds (3) and wrote over an edit made after 1 s. Added 2026-12-22.
-saved = open(path, encoding='utf-8-sig').read()       # edited as text: the server's dates don't survive a round trip through json
-open(path, 'w', encoding='utf-8').write(re.sub(r'"Meseta":\d+', '"Meseta":20000', saved))
+saved = read_save(path)       # edited as text: the server's dates don't survive a round trip through json
+write_save(path, re.sub(r'"Meseta":\d+', '"Meseta":20000', saved))
 g = login(create=False)
 to_grm(g)
 print('topped up to 20000 Meseta for the stack and disk checks')

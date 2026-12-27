@@ -25,17 +25,18 @@ namespace PsuServer.Data
         const ushort CommonValue = 1000;
         const int RanksAt = 0x22CC, WeaponFamilies = 0x19;      // what each class may wield, 82213168
         const int ArtCountAt = 1, ArtsAt = 0x24, ArtSize = 8, ArtCodeAt = 4, ArtRowsAt = 0x1A94, ArtRowSize = 0x30;  // what a player owns, 82213168
+        public const int BagArts = 36;      // as many 0A0A carries, and one 0A0B; the others follow in parts (Lobby.SendArts, sheets/arts_limit.json, added 2026-12-26)
         public const int ArtEntryBytes = ArtSize + ArtRowSize;     // one art in 0A0B: the list entry, then its row
-        const int MaxArts = 36, LevelsATier = 10, ArtHeadBytes = 0xC, ArtHeadPpAt = 4, RowExpAt = 4, RowHeadAt = 8, RowPairsAt = 0x14;
+        const int MaxArts = Generated.ArtsLimit.Arts, LevelsATier = 10, ArtHeadBytes = 0xC, ArtHeadPpAt = 4, RowExpAt = 4, RowHeadAt = 8, RowPairsAt = 0x14;
         const uint ArtCodeMask = 0xFFFFFF00;
         const int SkillDisk = DiskItem, BulletDisk = 5, TechnicDisk = 6;     // a disk's type byte: what it teaches (technics: no class here casts, so none yet)
         const int TechKind = 3, TechButtons = 4, TechKinds = 10, TechPairsBytes = 0x1C, TechPpAt = 0x1A, TechTakenElsewhere = 0x40, TechTakenHereKind = 5;     // 823D9638, 823DA838, 823E1310
         const int WeaponArtAt = 0xC, FamilyShift = 16;      // a weapon's tail: family, kind, level of the art set on it (item +0x1C, 821E2520)
+        const int SuvShapesAt = 0x226C;      // 0A0A +2298: the SUV weapons' shapes, right behind the plain shots
         const int BulletsAt = 0x2154, BulletSize = 0x1C, FirstGunFamily = 14, GunFamilies = 10;   // a gun's plain shot: blank, the bullet has no speed (821CCF50)
         const int PaletteMarkAt = 1, ItemPaletteAt = 0xC, PaletteRows = 6, PaletteListBytes = PaletteRows * 4;  // 8222CC38, 823DD158
         const int PpNowAt = 0, PpFullAt = 2, ShotKindAt = 0xA, MeleeKind = 0, GunKind = 1, HandGunKind = 2;   // a weapon's tail
         const int PlainAttack = 2, ArtAttack = 3, LeftHand = 2, ArtStepShift = 4, FirstArtStep = 2, ArtPpAt = 0xC, ShotPpAt = 8;     // 823D9638, 823DA698, 823DA768
-        const uint ArtHit = 0x20000000;     // a hit by an art names the weapon with this bit set
         const int HandAt = 0xB, BothHands = 0;   // a weapon's tail: 0 both hands, 1 right, 2 left (item +0x1B, 823D8A38)
         public const int WeaponType = 1, LineType = 2, ConsumableType = 3, UnitType = 8, DiskItem = 4;
         public const int WeaponItem = WeaponType;
@@ -143,9 +144,14 @@ namespace PsuServer.Data
         }
 
         /// <summary>The character block as the game should see it: its level, XP and meseta are the server's.</summary>
+        const int GaugeAt = LevelAt + 4;
+        /// <summary>0 Human, 1 Newman, 2 CAST, 3 Beast.</summary>
+        public static byte RaceOf(Character c) { return System.Convert.FromBase64String(c.Block)[RaceAt]; }
+
         public static byte[] CharBlock(Character c)
         {
             var b = System.Convert.FromBase64String(c.Block);
+            W.U16(b, GaugeAt, (ushort)c.Gauge);      // the SUV gauge (Suv, added 2026-12-27)
             W.U16(b, LevelAt, (ushort)ShownLevel(c));      // added 2026-12-22: past the cap in use, the cap (the saved numbers stay)
             W.U32(b, ExpAt, (uint)ShownExp(c));
             W.U32(b, MesetaAt, (uint)c.Meseta);
@@ -338,6 +344,7 @@ namespace PsuServer.Data
             if (DetailOf(code) == null) return !NewClass.NoWeapons(job);            // nothing known about it: left as the game decides; a type without weapons holds none (added 2026-12-26)
             var d = DetailData(code);
             int family = (int)(code >> 16 & 0xFF), rank = d[DRank];
+            if (MagTypes.Is(code)) return !NewClass.NoWeapons(job) && (U16(d, DClasses) >> job & 1) != 0;      // T- and R-Mags: AOTI's classes for the type and rank stand in the item itself (added 2026-12-26)
             return family >= 1 && family <= WeaponFamilies && job < Zones.WeaponRanks.Length && (U16(d, DClasses) >> job & 1) != 0 && Zones.WeaponRanks[job][family - 1] >= Math.Max(rank, 1);
         }
 
@@ -399,7 +406,9 @@ namespace PsuServer.Data
             lock (sold) foreach (var code in items) sold.Add(code & VariantMask);
         }
 
-        /// <summary>Everything a character may hold has to come from the starter gear, a loot table, a reward or a shop. Returns what it took away.</summary>
+        /// <summary>Everything a character may hold has to come from the starter gear, a loot table, a reward or a shop. Returns what it took out of the bag. What the server only doesn't know
+        /// (dev/Imported Items.json missing or unreadable at this start, a list switched off) and what finds no room is set aside in the save (Character.Aside) and comes back at the first login that
+        /// knows it (added 2026-12-26: until then it was gone for good).</summary>
         public static List<string> Check(Character c)
         {
             FillIfNew(c);
@@ -420,8 +429,18 @@ namespace PsuServer.Data
             legal.Add(InfinityDiscRows.Item & VariantMask);      // a Mission Disc stays while the discs are switched off (added 2026-12-25)
             var bad = c.Items.Where(i => !legal.Contains((uint)i.Code & VariantMask) || i.Count < 1 || i.Count > MaxStack).ToList();
             foreach (var i in bad) c.Items.Remove(i);
-            if (c.Items.Count > MaxItems) c.Items.RemoveRange(MaxItems, c.Items.Count - MaxItems);
-            return bad.Select(i => i.Name + " x" + i.Count).ToList();
+            var aside = bad.Where(i => i.Count >= 1 && i.Count <= MaxStack).ToList();
+            foreach (var i in c.Aside.Where(i => legal.Contains((uint)i.Code & VariantMask)).ToList())
+            {
+                if (c.Items.Count >= MaxItems) break;
+                c.Aside.Remove(i);
+                if (c.Items.Any(x => x.Id == i.Id)) i.Id = NewId(c);
+                c.Items.Add(i);
+                Log.Info(c.Name + " has " + i.Name + " x" + i.Count + " back in the bag, which had been set aside");
+            }
+            if (c.Items.Count > MaxItems) { aside.AddRange(c.Items.Skip(MaxItems)); c.Items.RemoveRange(MaxItems, c.Items.Count - MaxItems); }
+            foreach (var i in aside) { i.Equipped = 0; c.Aside.Add(i); }
+            return bad.Select(i => i.Name + " x" + i.Count + (aside.Contains(i) ? " (set aside, not lost)" : "")).ToList();
         }
 
         /// <summary>
@@ -458,18 +477,20 @@ namespace PsuServer.Data
             return before - c.Items.Count;
         }
 
-        public static byte[] Data(Character c)
+        /// <param name="own">false: for another player's game, on that player's thread, so nothing of this character is changed: filling a bag, its palette and taking new art levels are for the owner's own bag (added 2026-12-27).</param>
+        public static byte[] Data(Character c, bool own = true)
         {
-            FillIfNew(c);
-            FillPalette(c);                                  // every bag carries a palette with the bag's weapons on it (creator 2026-11-19)
-            c.LevelNews.AddRange(CatchUpLevels(c));         // the bag carries arts and the weapons' art levels together (GainArtExp)
+            if (own) FillIfNew(c);
+            if (own) FillPalette(c);                                  // every bag carries a palette with the bag's weapons on it (creator 2026-11-19)
+            if (own) c.LevelNews.AddRange(CatchUpLevels(c));         // the bag carries arts and the weapons' art levels together (GainArtExp)
             var b = new byte[Bag.DataSize];
-            b[0] = (byte)c.Items.Count;
+            var items = c.Items.Now;      // one look for all of it
+            b[0] = (byte)items.Length;
             W.U16(b, CommonValueAt, CommonValue);
             for (int job = 0; job < Zones.WeaponRanks.Length; job++)
                 for (int weapon = 0; weapon < WeaponFamilies; weapon++)
                     b[RanksAt + job / 2 * WeaponFamilies + weapon] |= (byte)(Zones.WeaponRanks[job][weapon] << (job % 2 * 4));
-            var arts = Known(c);
+            var arts = Known(c).Take(BagArts).ToList();
             b[ArtCountAt] = (byte)arts.Count;
             for (int i = 0; i < arts.Count; i++)
             {
@@ -477,17 +498,18 @@ namespace PsuServer.Data
                 W.Bytes(b, ArtsAt + i * ArtSize, entry, ArtSize);
                 W.Bytes(b, ArtRowsAt + i * ArtRowSize, entry.Skip(ArtSize).ToArray(), ArtRowSize);
             }
-            foreach (var shot in Zones.Bullets)
+            W.Bytes(b, SuvShapesAt, Suv.ShapeRows(), Suv.Shapes * Suv.ShapeSize);      // added 2026-12-27
+            foreach (var shot in Zones.Bullets.Select(BulletRows.Plain))
                 W.Bytes(b, BulletsAt + (shot.Family - FirstGunFamily) * BulletSize, Hex(shot.Row, BulletSize), BulletSize);
             var palette = c.Palette.Length > 0 ? System.Convert.FromBase64String(c.Palette) : new byte[PaletteListBytes * 3];
             for (int row = 0; row < PaletteRows; row++)
             {
                 var code = palette.Skip(PaletteListBytes * 2 + row * 4).Take(4).Aggregate(0u, (v, x) => v << 8 | x);
-                if (c.Items.Any(i => (uint)i.Code == code)) W.U32Be(b, ItemPaletteAt + row * 4, code);
+                if (items.Any(i => (uint)i.Code == code)) W.U32Be(b, ItemPaletteAt + row * 4, code);
             }
-            for (int i = 0; i < c.Items.Count; i++)
+            for (int i = 0; i < items.Length; i++)
             {
-                var item = c.Items[i];
+                var item = items[i];
                 int at = ItemsAt + i * ItemSize, detail = DetailsAt + i * DetailSize;
                 b[at] = (byte)item.Equipped;
                 b[at + PaletteMarkAt] = PaletteMark(palette, (uint)item.Id);
@@ -838,11 +860,11 @@ namespace PsuServer.Data
                 tail[WeaponArtAt + 1] = (byte)art.Kind;
                 tail[WeaponArtAt + 2] = (byte)(UsableLevel(c, known) - 1);
             }
-            else if (IsGun(code)) tail[WeaponArtAt] = (byte)(code >> FamilyShift);     // a gun with no bullet still names its family, kind 0 = plain shot (821E3428 takes nothing outside 14-23)
+            else if (IsGun(code)) tail[WeaponArtAt] = (byte)MagTypes.ShootsAs(code);     // a gun with no bullet still names its family, kind 0 = plain shot (821E3428 takes nothing outside 14-23)
             else if (item != null && tail[ShotKindAt] == TechKind)
-                for (int button = 0; button < item.Technics.Count && button < TechButtons; button++)       // the technics set on it, so they stay set after a trip
+                for (int button = 0; button < TechButtons; button++)       // the technics set on it, so they stay set after a trip
                 {
-                    var technic = TechnicOf(c, item.Technics[button]);
+                    var technic = TechnicOf(c, TechnicAt(item, button));
                     if (technic == null) continue;
                     tail[WeaponArtAt + button * 2] = (byte)TechnicNumber(technic);      // the game's number for it, not its art-list place (added 2026-12-22, TechnicNumber)
                     tail[WeaponArtAt + button * 2 + 1] = (byte)(TechnicLevel(c, technic) - 1);
@@ -850,7 +872,7 @@ namespace PsuServer.Data
             return tail;
         }
 
-        static bool IsGun(uint code) { uint family = code >> FamilyShift & 0xFF; return code >> 24 == WeaponType && family >= FirstGunFamily && family < FirstGunFamily + GunFamilies; }
+        static bool IsGun(uint code) { uint family = (uint)MagTypes.ShootsAs(code); return code >> 24 == WeaponType && family >= FirstGunFamily && family < FirstGunFamily + GunFamilies; }
 
         // A weapon's grind: the high half of item data +0x12 = tail +6 (823DF580; the low half is its rank, 823DF250). How far it can go is detail +0x15 (823E2DD8).
         const int ElementAt = 8, ElementPercentAt = 9, DElementAt = 0xF, DElementPercentAt = 0x10, MaxElementPercent = 100;     // a weapon's element and its % (tail, and the detail the menu shows)
@@ -932,7 +954,7 @@ namespace PsuServer.Data
             {
                 int shot = Hex(DetailOf((uint)right.Code)?.Tail, TailBytes)[ShotKindAt];
                 if (shot == TechKind && (kind == PlainAttack || kind == ArtAttack) && (Hand((uint)right.Code) == BothHands || !gunDrawn))
-                    return TechnicCost(c, right, kind - PlainAttack, out cost);
+                    return TechnicCost(c, right, TechnicButton((uint)right.Code, kind, gunDrawn), out cost);
                 if (Hand((uint)right.Code) == BothHands)
                 {
                     if (shot == GunKind && kind == PlainAttack) return ShotCost(c, right, out cost);
@@ -945,6 +967,7 @@ namespace PsuServer.Data
             // and 0.6.107 took a shot's PP for each (2026-11-11 log: Kuro-Yukkl's Autogun lost PP on 111 moves, Heritic's Handgun too).
             if (left == null || !gunDrawn || (kind != PlainAttack && kind != ArtAttack)) return null;
             int kindOfLeft = Hex(DetailOf((uint)left.Code)?.Tail, TailBytes)[ShotKindAt];
+            if (LeftTMag((uint)left.Code)) return TechnicCost(c, left, TechnicButton((uint)left.Code, kind, gunDrawn), out cost);      // added 2026-12-26
             return kindOfLeft == GunKind || kindOfLeft == HandGunKind ? ShotCost(c, left, out cost) : null;
         }
 
@@ -956,7 +979,7 @@ namespace PsuServer.Data
         static BagItem TechnicCost(Character c, BagItem weapon, int button, out int cost)
         {
             cost = 0;
-            var technic = button < weapon.Technics.Count ? TechnicOf(c, weapon.Technics[button]) : null;
+            var technic = TechnicOf(c, TechnicAt(weapon, button));
             if (technic == null) return null;
             var tier = TierOf(technic, TechnicLevel(c, technic));
             byte flags = Hex(tier.Head, ArtHeadBytes)[0];
@@ -977,6 +1000,9 @@ namespace PsuServer.Data
             var known = c == null ? null : Known(c);
             return known != null && index >= 0 && index < known.Count ? ArtOf(known[index].Code) : null;
         }
+
+        /// <summary>What is set on a weapon's button, 0 nothing; in one look at its list, which its owner may replace meanwhile (added 2026-12-27).</summary>
+        static int TechnicAt(BagItem weapon, int button) { var on = weapon.Technics; return button >= 0 && button < on.Count ? on[button] : 0; }
 
         /// <summary>
         /// The technic a rod's or wand's button holds (BagItem.Technics): a technic the character knows, by its art code (from 2026-12-22), or by its
@@ -1019,15 +1045,23 @@ namespace PsuServer.Data
         {
             bool changed = false;
             foreach (var weapon in c.Items.Where(i => i.Type == WeaponType && i.Technics.Count > 0 && i.Technics.Any(v => v > 0 && v <= 0xFFFF) && Hex(DetailOf((uint)i.Code)?.Tail, TailBytes)[ShotKindAt] == TechKind))
-                for (int button = 0; button < weapon.Technics.Count; button++)
-                {
-                    int v = weapon.Technics[button];
-                    if (v <= 0 || v > 0xFFFF) continue;
-                    var technic = TechnicOf(c, v);
-                    weapon.Technics[button] = technic == null ? 0 : (int)(technic.Code & ArtCodeMask);
-                    changed = true;
-                }
+            {
+                weapon.Technics = weapon.Technics.Select(v => v <= 0 || v > 0xFFFF ? v : TechnicOf(c, v) is Zones.PhotonArt technic ? (int)(technic.Code & ArtCodeMask) : 0).ToList();
+                changed = true;
+            }
             return changed;
+        }
+
+        /// <summary>The level a technic works at for this character: their own, held to their type's highest (TechnicHits, added 2026-12-26).</summary>
+        internal static int LevelOfTechnic(Character c, Zones.PhotonArt technic) { return TechnicLevel(c, technic); }
+
+        /// <summary>What a technic's row says at a level: how many at once, how often in 1/30 s, its power (added 2026-12-26).</summary>
+        public static (int Targets, int Every, int Power) TechnicRow(Zones.PhotonArt technic, int level)
+        {
+            const int TargetsAt = 0xE, EveryAt = 0xF;      // the data's +1A and +1B, less its first 0xC bytes
+            var tier = TierOf(technic, level);
+            var pairs = Hex(tier.Pairs, TechPairsBytes);
+            return (pairs[TargetsAt], pairs[EveryAt], tier.Attack + tier.AttackGrowth * ((level - 1) % LevelsATier));
         }
 
         static int TechnicLevel(Character c, Zones.PhotonArt technic)
@@ -1046,28 +1080,146 @@ namespace PsuServer.Data
         public static Zones.PhotonArt SetTechnic(Character c, BagItem weapon, int button, int index)
         {
             if (weapon == null || weapon.Type != WeaponType || button < 0 || button >= TechButtons) return null;
+            button = LinkButton(weapon, button);
             var art = ArtAt(c, index);
             if (Hex(DetailOf((uint)weapon.Code)?.Tail, TailBytes)[ShotKindAt] == TechKind)
             {
                 var technic = art != null && art.Technic ? art : null;
-                while (weapon.Technics.Count <= button) weapon.Technics.Add(0);
-                weapon.Technics[button] = technic == null ? 0 : (int)(technic.Code & ArtCodeMask);      // by code (added 2026-12-22)
+                var set = weapon.Technics.ToList();      // a new list in the old one's place, never the old one changed: others' threads read it (added 2026-12-27)
+                while (set.Count <= button) set.Add(0);
+                set[button] = technic == null ? 0 : (int)(technic.Code & ArtCodeMask);      // by code (added 2026-12-22)
+                weapon.Technics = set;
                 return technic;
             }
+            if (MagTypes.Is((uint)weapon.Code)) return null;      // an R-Mag takes no bullet; one linked while it was a machinegun stays with it (added 2026-12-26)
             bool fits = art != null && !art.Technic && art.Family == ((uint)weapon.Code >> FamilyShift & 0xFF);
-            weapon.Technics.Clear();
-            if (fits) weapon.Technics.Add((int)(art.Code & ArtCodeMask));
+            weapon.Technics = fits ? new List<int> { (int)(art.Code & ArtCodeMask) } : new List<int>();
             return fits ? art : null;
         }
 
-        /// <summary>The technic a cast is (the button of PpSpender's rule: attack = button 1, art = button 2), or null for anything else.</summary>
+        /// <summary>
+        /// Which of a technic weapon's technics an attack casts, counted from 0 (823D9638, the player's own game: 821E4B38): the attack button 0, the art button 1; a rod with its second pair drawn, the
+        /// flag that means the left hand's weapon for one-handed ones (C2S 0104), 2 and 3. Until 2026-12-26 a rod's third and fourth cost, hit and healed as its first and second (the user: "Yes, fix it").
+        /// </summary>
+        /// <summary>The button a computer partner's cast comes from: as a player's (added 2026-12-27).</summary>
+        public static int PartnerButton(uint weapon, int kind, bool secondDrawn) => TechnicButton(weapon, kind, secondDrawn);
+        static int TechnicButton(uint weapon, int kind, bool secondDrawn) => kind - PlainAttack + (secondDrawn && (Hand(weapon) == BothHands || LeftTMag(weapon)) ? 2 : 0);
+
+        /// <summary>A T-Mag held in the left hand (sheets/mag_types.json left_hand, added 2026-12-26): the only left hand weapon that casts. It holds its technics on buttons 3 and 4, beside a wand's 1 and 2
+        /// (AOTI's rule, PSUC.exe 004DE100: the button is the action + 2 x the hand - 2). Never true while left_hand is 0.</summary>
+        internal static bool LeftTMag(uint weapon) => MagTypes.Left && MagTypes.Is(weapon) && Hand(weapon) == LeftHand && ShotKind(weapon) == TechKind;
+
+        /// <summary>The button a technic is set on: a left hand T-Mag's two are 2 and 3, whichever way the game's window counts them.</summary>
+        internal static int LinkButton(BagItem weapon, int button) => button >= 0 && button < 2 && LeftTMag((uint)weapon.Code) ? button + 2 : button;
+
+        /// <summary>
+        /// Every T-Mag in the hand that counts now (added 2026-12-26: left_hand moves them from the right hand to the left and back): its technics on buttons 3 and 4 there and on 1 and 2 here, its place on the
+        /// palette in the list of that hand, and off (not away) when something else is in that hand. It goes by what the save says, so doing it again changes nothing. What was done, for the log.
+        /// </summary>
+        public static List<string> TMagHands(Character c)
+        {
+            var did = new List<string>();
+            var mags = c.Items.Where(i => i.Type == WeaponType && MagTypes.IsTMag((uint)i.Code)).ToList();
+            if (mags.Count == 0) return did;
+            byte[] palette = string.IsNullOrEmpty(c.Palette) ? null : System.Convert.FromBase64String(c.Palette);
+            bool moved = false;
+            foreach (var m in mags)
+            {
+                bool left = LeftTMag((uint)m.Code);
+                int done = did.Count;
+                int from = left ? 0 : 2, to = 2 - from;
+                int At(int b) => b < m.Technics.Count ? m.Technics[b] : 0;
+                if ((At(from) != 0 || At(from + 1) != 0) && At(to) == 0 && At(to + 1) == 0)
+                {
+                    int one = At(from), two = At(from + 1);
+                    m.Technics = left ? new List<int> { 0, 0, one, two } : new List<int> { one, two };
+                    did.Add(m.Name + "'s technics on buttons " + (left ? "3 and 4" : "1 and 2"));
+                }
+                if (palette != null && palette.Length >= PaletteListBytes * 2)
+                {
+                    int list = left ? 1 : 0;
+                    uint On(int l, int row) => R.U32(palette, l * PaletteListBytes + row * 4);
+                    bool Free(int l, int row) => On(l, row) == 0xFFFFFFFF || On(l, row) == 0;
+                    for (int row = 0; row < PaletteRows; row++)
+                    {
+                        if (On(1 - list, row) != (uint)m.Id) continue;
+                        int other = row;      // a gun or a blade that stands there stays, and the T-Mag takes a free row
+                        if (!Free(list, row)) other = Enumerable.Range(0, PaletteRows).Where(r => Free(0, r) && Free(1, r)).DefaultIfEmpty(-1).First();
+                        W.U32(palette, (1 - list) * PaletteListBytes + row * 4, 0xFFFFFFFF);
+                        if (other >= 0) W.U32(palette, list * PaletteListBytes + other * 4, (uint)m.Id);
+                        did.Add(m.Name + (other >= 0 ? " in the " + (left ? "left" : "right") + " list of the palette, row " + (other + 1) : " off the palette, which has no free row"));
+                        moved = true;
+                    }
+                }
+                // in the right hand only one that came from the left just now: a save the switch never touched stays as it is
+                if (m.Equipped != 0 && (left || did.Count > done) && c.Items.Any(i => i != m && i.Equipped != 0 && i.Type == WeaponType && Replaces(m, i)))
+                {
+                    m.Equipped = 0;
+                    did.Add(m.Name + " put away, the " + (left ? "left" : "right") + " hand holds something else");
+                }
+            }
+            if (moved) c.Palette = System.Convert.ToBase64String(palette);
+            return did;
+        }
+
+        /// <summary>
+        /// Whose TP a landed technic heals with: the left hand's T-Mag when the hit names it, null (the right hand's weapon, as always) when it names another. Two casts can be under way, so the hit's own
+        /// weapon counts before the last cast's (last), which decides only for a hit that names none. Always null while left_hand is 0.
+        /// </summary>
+        public static BagItem HealsWith(Character c, uint weaponId, BagItem last)
+        {
+            if (!MagTypes.Left) return null;
+            var named = HitWeapon(c, weaponId);
+            return named == null ? last : LeftTMag((uint)named.Code) ? named : null;
+        }
+
+        /// <summary>The weapon a hit names, null when it names none (or a thing that is no weapon). The bits above its number say which step of an art it was.</summary>
+        static BagItem HitWeapon(Character c, uint weaponId)
+        {
+            const uint Named = 0x1FFFFFFF;
+            return weaponId == 0 || weaponId == uint.MaxValue ? null : c.Items.FirstOrDefault(i => (uint)i.Id == (weaponId & Named) && i.Type == WeaponType);
+        }
+
+        /// <summary>The left hand T-Mag a cast comes from, null when it is not one's.</summary>
+        public static BagItem CastsLeft(Character c, int kind, bool gunDrawn)
+        {
+            if (!MagTypes.Left || !gunDrawn || kind != PlainAttack && kind != ArtAttack) return null;
+            if (c.Items.Any(i => i.Equipped != 0 && i.Type == WeaponType && Hand((uint)i.Code) == BothHands)) return null;
+            return c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType && LeftTMag((uint)i.Code));
+        }
+
+        /// <summary>
+        /// The technic weapon a hit names, null when it names none or another kind. The game makes the word with 823ABA90: the item's id, at most 1FFFFFFF, and in the three bits above it the button of the
+        /// technic (821D6E78, the byte it was cast with: 821E5210, 821E4B38), so a rod's third and fourth come as 40000000 and 60000000 + id (added 2026-12-26: those two never learned).
+        /// </summary>
+        static BagItem TechnicNamed(Character c, uint word)
+        {
+            const uint Named = 0x1FFFFFFF;
+            var weapon = word == 0 || word == uint.MaxValue ? null : c.Items.FirstOrDefault(i => (uint)i.Id == (word & Named) && i.Type == WeaponType);
+            return weapon != null && ShotKind((uint)weapon.Code) == TechKind ? weapon : null;
+        }
+
+        /// <summary>The technic a cast is (the button of PpSpender's rule: attack = button 1, art = button 2, a rod's second pair 3 and 4), or null for anything else.</summary>
         public static Zones.PhotonArt Casting(Character c, int kind, bool gunDrawn)
         {
             var right = c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType && Hand((uint)i.Code) != LeftHand);
+            if (CastsLeft(c, kind, gunDrawn) is BagItem mag) { int at = TechnicButton((uint)mag.Code, kind, gunDrawn); return TechnicOf(c, TechnicAt(mag, at)); }      // added 2026-12-26
             if (right == null || Hex(DetailOf((uint)right.Code)?.Tail, TailBytes)[ShotKindAt] != TechKind) return null;
             if (kind != PlainAttack && kind != ArtAttack || Hand((uint)right.Code) != BothHands && gunDrawn) return null;
-            int button = kind - PlainAttack;
-            return button < right.Technics.Count ? TechnicOf(c, right.Technics[button]) : null;
+            int button = TechnicButton((uint)right.Code, kind, gunDrawn);
+            return TechnicOf(c, TechnicAt(right, button));
+        }
+
+        /// <summary>
+        /// The technic a hit is, by what the hit itself names (added 2026-12-26): the weapon and, above its id, the button it was cast with, 0 to 3 as TechnicButton counts them (TechnicNamed). So a technic that goes on
+        /// hitting is known for what it is after the player has cast another, changed the weapon or put it away. Only one that is set on that button and that they know; otherwise lastCast.
+        /// </summary>
+        public static Zones.PhotonArt HitTechnic(Character c, uint word, Zones.PhotonArt lastCast)
+        {
+            const int ButtonAt = 29;
+            var weapon = TechnicNamed(c, word);
+            int button = (int)(word >> ButtonAt);
+            return (weapon != null && button < TechButtons ? TechnicOf(c, TechnicAt(weapon, button)) : null) ?? lastCast;
         }
 
         /// <summary>
@@ -1075,11 +1227,11 @@ namespace PsuServer.Data
         /// (their stats' seventh value, which grows fastest for a Force) and the casting weapon's, times the technic's power at its level (its tier
         /// row's first u16: 101% for Resta, 151% for Giresta at level 1). 0 for any other technic.
         /// </summary>
-        public static int TechnicHeal(Character c, Zones.PhotonArt technic, int level = 0)      // level: a computer partner's, from their weapon; 0 = what the player knows (added 2026-12-24)
+        public static int TechnicHeal(Character c, Zones.PhotonArt technic, int level = 0, BagItem by = null)      // level: a computer partner's, from their weapon; 0 = what the player knows (added 2026-12-24)
         {
             const int StatTp = 6, PowerAt = 6, Percent = 100;
             if (c == null || technic == null || !technic.Technic || technic.Family != HealFamily || (technic.Kind != RestaKind && technic.Kind != GirestaKind)) return 0;
-            var weapon = c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType && Hand((uint)i.Code) != LeftHand);
+            var weapon = by ?? c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType && Hand((uint)i.Code) != LeftHand);      // by: the left hand's T-Mag the cast came from (CastsLeft), null for every other cast (added 2026-12-26)
             int tp = NumbersOf(c).Stats[StatTp] + R.U16(DetailData((uint)(weapon?.Code ?? 0)), PowerAt) + (level > 0 ? 0 : Shields.HealTp(c, weapon));      // the shield's, the units' and the set's TP, for a player's own (added 2026-12-26: "Yes, like Sega")
             return Math.Max(1, tp * R.U16(ArtRow(technic, level > 0 ? level : TechnicLevel(c, technic)), 0) / Percent);
         }
@@ -1111,7 +1263,7 @@ namespace PsuServer.Data
                 cost = Hex(TierOf(bullet, UsableLevel(c, known)).Head, ArtHeadBytes)[ArtHeadPpAt];
                 return weapon;
             }
-            var shot = Zones.Bullets.FirstOrDefault(b => b.Family == ((uint)weapon.Code >> FamilyShift & 0xFF));
+            var shot = MagTypes.Shot((uint)weapon.Code);
             if (shot == null) return null;
             cost = Hex(shot.Row, BulletSize)[ShotPpAt];
             return weapon;
@@ -1137,13 +1289,19 @@ namespace PsuServer.Data
 
         /// <summary>The art the player linked to this weapon (0105 action 3), kept on that one item (BagItem.Technics), or null: a weapon never
         /// picks up an art by itself (added 2026-12-04: "it should not be auto equiping Photon arts for any weapon"). A gun with none fires plain shots.</summary>
+        /// <summary>The skill art or bullet on a blade or gun, and the level it works at (added 2026-12-27, for the others' games).</summary>
+        public static Zones.PhotonArt ArtOn(Character c, BagItem weapon) { var set = SetOn(c, (uint)weapon.Code, weapon); return set == null ? null : ArtOf(set.Code); }
+        public static int ArtLevel(Character c, BagItem weapon) { var set = SetOn(c, (uint)weapon.Code, weapon); return set == null ? 0 : UsableLevel(c, set); }
+
         static KnownArt SetOn(Character c, uint weaponCode, BagItem weapon = null)
         {
+            if (weapon?.KitArt != null) return weapon.KitArt;      // a computer partner's (added 2026-12-27)
             uint family = weaponCode >> FamilyShift & 0xFF;
             var known = Known(c);
-            if (weapon != null && weapon.Technics.Count == 1 && weapon.Technics[0] > 0xFFFF && Hex(DetailOf(weaponCode)?.Tail, TailBytes)[ShotKindAt] != TechKind)
+            var on = weapon?.Technics;      // one look: it may be another player's, linked anew at this moment (SetTechnic; 2026-12-27)
+            if (on != null && on.Count == 1 && on[0] > 0xFFFF && Hex(DetailOf(weaponCode)?.Tail, TailBytes)[ShotKindAt] != TechKind)
             {
-                var linked = known.FirstOrDefault(k => (uint)(k.Code & ArtCodeMask) == (uint)weapon.Technics[0]);      // the art the game linked (0105 action 3)
+                var linked = known.FirstOrDefault(k => (uint)(k.Code & ArtCodeMask) == (uint)on[0]);      // the art the game linked (0105 action 3)
                 if (linked != null && ArtOf(linked.Code).Family == family) return linked;
             }
             return null;
@@ -1158,9 +1316,9 @@ namespace PsuServer.Data
         }
 
         /// <summary>The level an art works at: its own, held to the top level. An art past the top keeps its own level for a class with a higher cap.</summary>
-        public static int UsableLevel(Character c, KnownArt k) { return Math.Max(1, Math.Min(k.Level, TopLevel(c, ArtOf(k.Code)))); }
+        public static int UsableLevel(Character c, KnownArt k) { return k.FromKit ? k.Level : Math.Max(1, Math.Min(k.Level, TopLevel(c, ArtOf(k.Code)))); }
 
-        static Zones.ArtTier TierOf(Zones.PhotonArt art, int level) { return art.Tiers[Math.Min((level - 1) / LevelsATier, art.Tiers.Length - 1)]; }
+        static Zones.ArtTier TierOf(Zones.PhotonArt art, int level) { var tiers = BulletRows.Tiers(art); return tiers[Math.Min((level - 1) / LevelsATier, tiers.Length - 1)]; }
 
         /// <summary>The total experience that finishes a level (from 1), the way 823DFC28 adds it up: each level of a tier needs exp + exp_step x 10 x its place in the tier.</summary>
         public static long ExpToFinish(Zones.PhotonArt art, int level)
@@ -1187,6 +1345,8 @@ namespace PsuServer.Data
             return to <= from ? 100 : (int)Math.Max(0, Math.Min(100, (k.Exp - from) * 100 / (to - from)));
         }
 
+        const int HeadElementAt = 6, LastElement = 6;      // a bullet's row: its element, the element's percent and how it grows
+
         /// <summary>The 0x30 bytes of an art at a level (823E1AA8): attack % and accuracy % from re-psupedia's bands (the game's base and growth where it has none), the experience that ends the level, the tier's head and pairs.</summary>
         internal static byte[] ArtRow(Zones.PhotonArt art, int level)
         {
@@ -1197,6 +1357,9 @@ namespace PsuServer.Data
             W.U16(b, 2, (ushort)Math.Max(0, Math.Min(0x7FFF, Grown(row.WikiAccuracy, step) ?? row.AccuracyGrowth * step + row.Accuracy)));
             W.U32(b, RowExpAt, (uint)ExpToFinish(art, level));
             W.Bytes(b, RowHeadAt, Hex(row.Head, ArtHeadBytes), ArtHeadBytes);
+            // the seventh bullet of every gun (Yak Zagenga, Killer Shot, Kyumeisei-shiki ...) has element 7 in the beta, and the game draws no flash and no trail for it (821C9610: 0 to 6 only); AOTI's rows have 0
+            // there, no element, and nothing after it either (added 2026-12-27)
+            if (art.Bullet && b[RowHeadAt + HeadElementAt] > LastElement) for (int i = 0; i < 3; i++) b[RowHeadAt + HeadElementAt + i] = 0;
             W.Bytes(b, RowPairsAt, Hex(row.Pairs, row.Pairs.Length / 2), row.Pairs.Length / 2);     // a technic's are 0x1C bytes, to the row's end (823E08A8)
             return b;
         }
@@ -1244,7 +1407,7 @@ namespace PsuServer.Data
         /// <summary>The art a disk teaches (photon_arts' disk column), or null.</summary>
         public static Zones.PhotonArt DiskArt(uint diskCode) { return Zones.PhotonArts.FirstOrDefault(a => a.Disk == (diskCode & ArtCodeMask)); }
 
-        /// <summary>The arts a character knows past the 36 the game has room for: learned before 2026-12-26, when nothing stopped it, or given up for another since. They stay in the save, level and all; the game doesn't see them.</summary>
+        /// <summary>The arts a character knows past those the game has room for (sheets/arts_limit.json): learned before 2026-12-26, when nothing stopped it, or given up for another since. They stay in the save, level and all; the game doesn't see them.</summary>
         public static List<KnownArt> PastRoom(Character c) { FillArts(c); return c.Arts.Where(k => ArtOf(k.Code) != null).Skip(MaxArts).ToList(); }
 
         /// <summary>Whether an art is on a weapon in the bag. The game says of such a one: "Currently linked photon arts cannot be replaced."</summary>
@@ -1254,16 +1417,16 @@ namespace PsuServer.Data
         public static KnownArt Learn(Character c, uint diskCode) { return Learn(c, diskCode, MaxArts, out _, out _); }
 
         /// <summary>
-        /// The same with the place the game names (added 2026-12-26). The game has room for 36 arts (the bag's list). With all taken it asks by itself "Cannot learn any more new photon arts. Replace
-        /// existing photon art?" (8227B2C0), lets the player pick one and sends its place, 0 to 35, with the disk (82279918); otherwise 36. gaveUp: the art that makes way; full: no place named, or one
+        /// The same with the place the game names (added 2026-12-26). The game has room for 255 arts, 36 as Sega had it (sheets/arts_limit.json). With all taken it asks by itself "Cannot learn any more new photon arts. Replace
+        /// existing photon art?" (8227B2C0), lets the player pick one and sends its place with the disk (82279918); otherwise 36, which says nothing while there is room. gaveUp: the art that makes way; full: no place named, or one
         /// whose art is linked: nothing is learned, the disk stays.
         /// </summary>
-        public static KnownArt Learn(Character c, uint diskCode, int place, out KnownArt gaveUp, out string full)
+        public static KnownArt Learn(Character c, uint diskCode, int place, out KnownArt gaveUp, out string full, int discLevel = 0)
         {
             gaveUp = null; full = null;
             var art = IsDisk(diskCode) ? DiskArt(diskCode) : null;
             if (art == null) return null;
-            int level = Math.Min(art.MaxLevel, (int)(diskCode & 0xFF) + 1);
+            int level = Math.Min(art.MaxLevel, Math.Max(discLevel, (int)(diskCode & 0xFF) + 1));      // discLevel: a disc a learned art went back into (added 2026-12-27)
             var list = Known(c);
             var known = list.FirstOrDefault(k => ArtOf(k.Code) == art);
             if (known != null && known.Level >= level) return null;
@@ -1303,7 +1466,7 @@ namespace PsuServer.Data
         public static KnownArt GainArtExp(Character c, uint weaponId, int amount, bool canLevel, Zones.PhotonArt cast, out bool leveled, out bool ready)
         {
             leveled = ready = false;
-            var weapon = c.Items.FirstOrDefault(i => (uint)i.Id == (weaponId & ~ArtHit) && i.Type == WeaponType);
+            var weapon = ArtParts.WeaponOf(c, weaponId) ?? TechnicNamed(c, weaponId);
             if (weapon == null || amount <= 0) return null;
             KnownArt known;
             if (Hex(DetailOf((uint)weapon.Code)?.Tail, TailBytes)[ShotKindAt] == TechKind)
@@ -1311,9 +1474,9 @@ namespace PsuServer.Data
             else
             {
                 known = SetOn(c, (uint)weapon.Code, weapon);
-                if (known != null && !ArtOf(known.Code).Bullet && (weaponId & ArtHit) == 0) return null;
+                if (known != null && !ArtOf(known.Code).Bullet && ArtParts.PartOf(weaponId) == 0) return null;
             }
-            if (known == null) return null;
+            if (known == null || known.FromKit) return null;
             var art = ArtOf(known.Code);
             int top = TopLevel(c, art);
             long most = ExpToFinish(art, top);
@@ -1373,6 +1536,31 @@ namespace PsuServer.Data
             details[code] = new Zones.ItemDetail { Code = code, Detail = detail, Tail = tail, Equip = equip, GrindPp = grindPp ?? was?.GrindPp, GrindAtp = grindAtp ?? was?.GrindAtp, PpSeconds = was?.PpSeconds ?? 0 };
         }
 
+        /// <summary>The item a saved entry means (added 2026-12-26, one rule for every place that reads one): its number in the server's own list or among the imported ones, with the name it has there
+        /// if the entry gives one; else, for a number that is known or none at all, the first of that name (a host's own entry); else its number alone. nameWins: a name that fits nobody's number is what the host wrote, the number is left
+        /// over. null: nothing is known by it, and then the entry must be kept as it is, never written away.</summary>
+        public static Shops.CatalogItem ItemOf(string name, uint code, bool nameWins = false)
+        {
+            bool same(string n) => string.Equals(n, name, StringComparison.OrdinalIgnoreCase);
+            name = name ?? "";
+            string imported = code == 0 ? null : ImportedName(code);
+            var own = code == 0 ? null : Shops.Catalog.FirstOrDefault(x => x.Code == code);
+            if (own != null && (name == "" || same(own.Name))) return own;
+            if (imported != null && (name == "" || same(imported))) return new Shops.CatalogItem { Code = code, Name = imported };
+            if (code != 0 && own == null && imported == null && !nameWins) return null;      // a number nobody knows at the moment is not another item of the same name
+            if (name != "")
+            {
+                if (imported != null && !nameWins) own = own ?? new Shops.CatalogItem { Code = code, Name = imported };
+                var named = Shops.Catalog.FirstOrDefault(x => same(x.Name));
+                if (named != null) return named;
+                lock (BagFile.imported) foreach (var i in BagFile.imported) if (same(i.Value)) return new Shops.CatalogItem { Code = i.Key, Name = i.Value };
+            }
+            return nameWins && name != "" ? null : own;
+        }
+
+        /// <summary>An item's name in the server's own list, else among the imported ones, else nothing.</summary>
+        public static string NameOf(uint code) => Shops.Catalog.FirstOrDefault(x => x.Code == code)?.Name ?? ImportedName(code) ?? "";
+
         public static string ImportedName(uint code) { lock (imported) return imported.TryGetValue(code, out var n) ? n : null; }
 
         /// <summary>Imported R-Mags (Imported Items.json rows with magWait; added 2026-12-10): FillPalette never puts one alone in a row, as the
@@ -1387,7 +1575,7 @@ namespace PsuServer.Data
             return d;
         }
 
-        static byte[] Hex(string text, int size)
+        internal static byte[] Hex(string text, int size)
         {
             var b = new byte[size];
             for (int i = 0; text != null && i < size; i++) b[i] = System.Convert.ToByte(text.Substring(i * 2, 2), 16);
@@ -1406,6 +1594,13 @@ namespace PsuServer.Data
             var b = (code >> 24 == UnitType ? Units.Detail(code) : null) ?? Hex(DetailOf(code)?.Detail, DetailBytes);      // units: added 2026-12-26
             W.U32(b, 0, (uint)SellPrice(code));
             NewClass.Shields(code, b);      // added 2026-12-26
+            return b;
+        }
+        /// <summary>The same for one item of a player's: a synthesized weapon or shield shows its own element (as FullDetail). null: any of its kind. Added 2026-12-27.</summary>
+        public static byte[] DetailData(uint code, BagItem thing)
+        {
+            var b = DetailData(code);
+            if (thing != null && thing.Element > 0) { b[DElementAt] = (byte)thing.Element; b[DElementPercentAt] = (byte)Math.Min(MaxElementPercent, thing.ElementPercent); }
             return b;
         }
         public static byte[] EquipData(uint code) { return Hex(DetailOf(code)?.Equip, EquipBytes); }
@@ -1508,7 +1703,8 @@ namespace PsuServer.Data
         {
             FillIfNew(c);
             var b = new byte[BagIds.IdsSize];
-            for (int i = 0; i < c.Items.Count; i++) W.U32(b, i * 4, (uint)c.Items[i].Id);
+            var items = c.Items.Now;
+            for (int i = 0; i < items.Length; i++) W.U32(b, i * 4, (uint)items[i].Id);
             return b;
         }
 
@@ -1519,6 +1715,31 @@ namespace PsuServer.Data
             var b = ItemBlock((uint)item.Id, (uint)item.Code, item.Count, c);
             W.Bytes(b, TailAt, Tail((uint)item.Code, item.PpUsed, c, item), TailBytes);
             return b;
+        }
+
+        /// <summary>An item on the floor, for everyone who sees it: grind, element and PP as it lies there, no art (which one is linked depends on who holds it). Added 2026-12-27.</summary>
+        public static byte[] LyingBlock(BagItem item)
+        {
+            var bare = item.Copy(item.Count);
+            bare.Technics.Clear();
+            var b = ItemBlock((uint)item.Id, (uint)item.Code, item.Count);
+            W.Bytes(b, TailAt, Tail((uint)item.Code, item.PpUsed, null, bare), TailBytes);
+            return b;
+        }
+
+        /// <summary>
+        /// Something from the floor into the bag (added 2026-12-27). thing: what a player had put down, with its own grind, element, technics and the rest: a weapon, shield, unit or disc comes as it was, in a place
+        /// of its own; what stacks has nothing of its own and goes onto its stack. null: loot.
+        /// </summary>
+        public static bool AddThing(Character c, uint id, uint code, string name, int count, BagItem thing, out BagItem into)
+        {
+            if (!Add(c, id, code, name, count, out into)) return false;
+            if (thing == null || StackMax(code) > 1) return true;
+            var whole = thing.Copy(count);
+            whole.Id = into.Id;
+            c.Items[c.Items.IndexOf(into)] = whole;
+            into = whole;
+            return true;
         }
 
         /// <summary>The palette rows an item sits on, one bit a row (the bag's palette mark).</summary>
@@ -1535,6 +1756,14 @@ namespace PsuServer.Data
         }
 
         /// <summary>An item arrives: on an existing stack when it can, under its own id otherwise (for a medicine only when it has none yet). Returns false when there's no room.</summary>
+        public static bool Fits(Character c, uint code, int count)      // whether Add would take it (added 2026-12-26)
+        {
+            int limit = StackMax(code);
+            if (count > limit) return false;
+            if (limit > 1 && c.Items.Any(i => i.Code == code && i.Count + count <= limit)) return true;
+            return (limit <= 1 || NewStack(code) || !c.Items.Any(i => i.Code == code)) && c.Items.Count < MaxItems - Lent(c);
+        }
+
         public static bool Add(Character c, uint id, uint code, string name, int count, out BagItem into)
         {
             int type = (int)(code >> 24);
@@ -1559,20 +1788,21 @@ namespace PsuServer.Data
             const int AttackAt = 6, AccuracyAt = 8, DefenceAt = 6, EvasionAt = 0xA;
             const int StatAtp = 0, StatDfp = 1, StatAta = 2, StatEvp = 3, StatSta = 4, StatLuck = 5, StatMst = 7, MentalAt = 8, Percent = 100;
             var row = NumbersOf(c);
-            var artWeapon = c.Items.FirstOrDefault(i => (weaponId & ArtHit) != 0 && (uint)i.Id == (weaponId & ~ArtHit) && i.Type == WeaponType);
-            var weapon = artWeapon ?? c.Items.FirstOrDefault(i => (uint)i.Id == weaponId && i.Type == WeaponType) ?? c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType);
+            int part = ArtParts.PartOf(weaponId);      // which part of a skill art, 0 for none (added 2026-12-26: the second and third counted as plain blows)
+            var artWeapon = part == 0 ? null : ArtParts.WeaponOf(c, weaponId);
+            var weapon = artWeapon ?? c.Items.FirstOrDefault(i => (uint)i.Id == weaponId && i.Type == WeaponType) ?? TechnicNamed(c, weaponId) ?? c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == WeaponType);
             var line = c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == LineType);
             var w = DetailData((uint)(weapon?.Code ?? 0));
             var l = DetailData((uint)(line?.Code ?? 0));
-            var shot = Zones.Bullets.FirstOrDefault(x => x.Family == (int)((uint)(weapon?.Code ?? 0) >> 16 & 0xFF) && weapon.Type == WeaponType);
+            var shot = weapon == null || weapon.Type != WeaponType ? null : MagTypes.Shot((uint)weapon.Code);
             var set = weapon == null ? null : SetOn(c, (uint)weapon.Code, weapon);
             var known = artWeapon != null || set != null && ArtOf(set.Code).Bullet ? set : null;      // a skill on an art hit; a bullet on every shot of its gun
             var artRow = known == null ? null : ArtRow(ArtOf(known.Code), UsableLevel(c, known));
             var units = Units.Of(c);      // the units in the line shield, beside the stat they add to (added 2026-12-26)
             var gear = Shields.Of(c, weaponId == 0 ? null : weapon);      // the shield's own and the set's, in the same place (added 2026-12-26)
             bool technics = weapon != null && ShotKind((uint)weapon.Code) == TechKind, guarded = weaponId == 0 && (units.Element != 0 || gear.Worn);
-            int? artAttack = artRow == null ? (int?)null : R.U16(artRow, 0), artAccuracy = artRow == null ? (int?)null : R.U16(artRow, 2);
-            return new Combat.Stats { Atp = (row.Stats[StatAtp] + R.U16(w, AttackAt) + (weapon == null ? 0 : GrindAtp(weapon)) + (technics ? units.Tp + gear.Tp : units.Atp + gear.Atp)) * (artAttack ?? shot?.AttackPercent ?? Percent) / Percent,
+            int? artAttack = artRow == null ? (int?)null : artWeapon == null ? R.U16(artRow, 0) : ArtParts.Attack(weapon, ArtOf(known.Code), UsableLevel(c, known), part, R.U16(artRow, 0)), artAccuracy = artRow == null ? (int?)null : R.U16(artRow, 2);
+            var stats = new Combat.Stats { Atp = (row.Stats[StatAtp] + R.U16(w, AttackAt) + (weapon == null ? 0 : GrindAtp(weapon)) + (technics ? units.Tp + gear.Tp : units.Atp + gear.Atp)) * (artAttack ?? shot?.AttackPercent ?? Percent) / Percent,
                 Ata = (row.Stats[StatAta] + R.U16(w, AccuracyAt) + units.Ata + gear.Ata) * (artAccuracy ?? shot?.AccuracyPercent ?? Percent) / Percent,
                 Dfp = Math.Max(0, row.Stats[StatDfp] + R.U16(l, DefenceAt) + units.Dfp + gear.Dfp), Evp = Math.Max(0, row.Stats[StatEvp] + R.U16(l, EvasionAt) + units.Evp + gear.Evp), Luck = row.Stats[StatLuck] + units.Luck + gear.Luck,
                 Mst = Math.Max(0, row.Stats[StatMst] + R.U16(l, MentalAt) + units.Mst + gear.Mst), Sta = row.Stats[StatSta] + units.Sta + gear.Sta,      // against a creature's technics and ailments (added 2026-12-26); Sega's adds shield and units to the STA too (823D5F04)
@@ -1581,6 +1811,8 @@ namespace PsuServer.Data
                 // - but the one who is hit has the shield's, its percent and a body unit's together (823A9290; with shields_count 0 only with such a unit)
                 Element = guarded ? ElementByte(line) : weaponId == 0 || weapon == null ? 0 : ElementByte(weapon),
                 ElementPercent = guarded ? Math.Min(Shields.ElementMost >= 100 ? 127 : Shields.ElementMost, ElementPercent(line) + units.Element) : weaponId == 0 || weapon == null ? 0 : ElementPercent(weapon) };
+            if (weaponId != 0 && shot != null) BulletRows.Mark(stats, artRow == null ? null : ArtOf(known.Code), artRow == null ? 1 : UsableLevel(c, known), shot);      // a shot's own element and flags (added 2026-12-27)
+            return stats;
         }
 
         /// <summary>
@@ -1589,27 +1821,33 @@ namespace PsuServer.Data
         /// </summary>
         public static Zones.PlayerAilment AilmentOf(Character c, uint weaponId, Zones.PhotonArt cast, int castLevel, out int artLevel)
         {
+            Zones.PlayerAilment row;
+            return Zones.PlayerAilments.TryGetValue(GivingOf(c, weaponId, cast, castLevel, out artLevel), out row) ? row : null;
+        }
+
+        /// <summary>The weapon, bullet or technic whose row says what a hit gives (AilmentOf, Drains), 0 for none.</summary>
+        public static uint GivingOf(Character c, uint weaponId, Zones.PhotonArt cast, int castLevel, out int artLevel)
+        {
             const uint Named = 0x1FFFFFFF;      // the bits above say which step of an art it was
             artLevel = 1;
             var weapon = weaponId == uint.MaxValue ? null : c.Items.FirstOrDefault(i => (uint)i.Id == (weaponId & Named) && i.Type == WeaponType);
-            if (weapon == null) return null;
+            if (weapon == null) return 0;
             uint code = (uint)weapon.Code;
             byte kind = ShotKind(code);
             if (kind == TechKind)
             {
-                if (cast == null || !cast.Technic) return null;
+                if (cast == null || !cast.Technic) return 0;
                 code = cast.Code;
                 artLevel = castLevel > 0 ? castLevel : TechnicLevel(c, cast);
             }
             else if (kind != MeleeKind)
             {
                 var set = SetOn(c, code, weapon);
-                if (set == null || !ArtOf(set.Code).Bullet) return null;      // a plain shot gives nothing
+                if (set == null || !ArtOf(set.Code).Bullet) return 0;      // a plain shot gives nothing
                 code = (uint)set.Code & ArtCodeMask;
                 artLevel = UsableLevel(c, set);
             }
-            Zones.PlayerAilment row;
-            return Zones.PlayerAilments.TryGetValue(code, out row) ? row : null;
+            return code;
         }
 
         /// <summary>
@@ -1636,7 +1874,7 @@ namespace PsuServer.Data
                 var set = SetOn(c, code, weapon);
                 bool shot = set != null && ArtOf(set.Code).Bullet;
                 if (shot) artLevel = UsableLevel(c, set);
-                code = shot ? (uint)set.Code & ArtCodeMask : PlainShot | code & 0xFF0000;
+                code = shot ? (uint)set.Code & ArtCodeMask : PlainShot | (uint)MagTypes.ShootsAs(code) << 16;
             }
             return ReactionRow(code, artLevel, beta);
         }
@@ -1644,11 +1882,17 @@ namespace PsuServer.Data
         /// <summary>The reaction of a bullet's, a technic's, a trap's or a plain shot's own row at an art level, as an attack's flags have it; 0: a flinch and no more.</summary>
         public static uint ReactionRow(uint code, int artLevel, bool beta)
         {
-            const int Twitches = 1, Falls = 3, Launched = 4, Thrown = 5;      // 823ABAC8
             int[][] row;
             if (!Zones.PlayerReactions.TryGetValue(code, out row)) return 0;
             var does = row[beta ? 1 : 0];
-            switch (does[Math.Max(0, Math.Min((artLevel - 1) / LevelsATier, does.Length - 1))])
+            return ReactionFlags(does[Math.Max(0, Math.Min((artLevel - 1) / LevelsATier, does.Length - 1))]);
+        }
+
+        /// <summary>The number of a row's reaction as an attack's flags have it (823ABAC8).</summary>
+        public static uint ReactionFlags(int number)
+        {
+            const int Twitches = 1, Falls = 3, Launched = 4, Thrown = 5;
+            switch (number)
             {
                 case Twitches: return 0x10;
                 case Falls: return 0x20;

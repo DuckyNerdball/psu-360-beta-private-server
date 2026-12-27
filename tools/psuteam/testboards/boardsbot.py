@@ -43,7 +43,7 @@ def finish(slot):
                     for i, b in enumerate(bs):
                         if b.get('job') == job: m.cmd(B_DB + '-Mags', [('update', coll), ('updates', [{'q': {'_id': d['_id']}, 'u': {'$set': {'boards.%d.job' % i: new}}}])]); done += 1
         if done != 1: fail('the synthesis is not in the database (%d)' % done)
-    path = os.path.join(DATA, 'accounts', A.xuid + '.json'); s = open(path, encoding='utf-8-sig').read(); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s); open(path, 'w', encoding='utf-8').write(s.replace(job, new)); login(A, False); A.drain(.4)
+    path = os.path.join(DATA, 'accounts', A.xuid + '.json'); s = read_save(path); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s); write_save(path, s.replace(job, new)); login(A, False); A.drain(.4)
 
 
 def take(slot, code): mag(7, many=slot, n=0); mag(13, code, n=0, many=1); time.sleep(3.8); return have(A, '%08x' % code)
@@ -68,8 +68,8 @@ elif MODE == 'after':
     cancel(2); jobs, boards, held = now(); ok('the beta\'s own board, cancelled: all it took', not jobs[2] and boards[2] == B_OWN and held == total({B_PHOTON: 14}, B_NEED(B_OWN)), held)
     begin(3); jobs, boards, again_ = now(); ok('the board that lay there does not begin with photons alone, and keeps', not jobs[3] and boards[3] == B_LIES and again_ == held, (jobs[3], again_))
     need = B_NEED(B_LIES); extra = total({k: v * 2 for k, v in need.items() if k != B_PHOTON}, {k: 1 for k in need if k != B_PHOTON}); names = {int(m['item'], 16): m['name'] for r in RECIPE.values() for m in r['materials']}
-    A.g.close(); time.sleep(4); path = os.path.join(DATA, 'accounts', A.xuid + '.json'); s = open(path, encoding='utf-8-sig').read(); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s); goods = [(0x7100 + i, c, n, names[c]) for i, (c, n) in enumerate(sorted(extra.items()))] + [(0x7200, int(B_LAST, 16), 1, RECIPE[B_LAST]['board_name']), (0x7201, B_PHOTON, 7, 'Ban-photon')]
-    open(path, 'w', encoding='utf-8').write(re.sub(r'"Items":\[', lambda m: '"Items":[' + ','.join(item_line(*b) for b in goods) + ',', s, count=1)); login(A, False)
+    A.g.close(); time.sleep(4); path = os.path.join(DATA, 'accounts', A.xuid + '.json'); s = read_save(path); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s); goods = [(0x7100 + i, c, n, names[c]) for i, (c, n) in enumerate(sorted(extra.items()))] + [(0x7200, int(B_LAST, 16), 1, RECIPE[B_LAST]['board_name']), (0x7201, B_PHOTON, 7, 'Ban-photon')]
+    write_save(path, re.sub(r'"Items":\[', lambda m: '"Items":[' + ','.join(item_line(*b) for b in goods) + ',', s, count=1)); login(A, False)
     for i, code, n, nm in goods: mag(2 if code >> 24 == 0x0D else 0, code, i, n=0xFFFF if code >> 24 == 0x0D else n)
     start = now()[2]; begin(3); jobs, boards, held = now(); less = {k: start[k] - held.get(k, 0) for k in start if start[k] != held.get(k, 0)}; ok('with AOTI\'s four it begins, and takes those: ' + ', '.join('%d %s' % (v, names[k]) for k, v in need.items()), jobs[3] and less == need, (jobs[3], less, start))
     cancel(3); held = now()[2]; ok('   cancelled: all four back', held == start, (held, start)); begin(3); finish(3); x = take(3, B_PRODUCT(B_LIES)); jobs, boards, held = now(); ok('   begun again and finished: %s is in the bag' % RECIPE[B_LIES]['product_name'], len(x) == 1 and not jobs[3] and boards[3] is None and total(held, need) == start, (x, held))

@@ -46,6 +46,27 @@ namespace PsuServer.Data
         [ThreadStatic] static JavaScriptSerializer serializer;
         static JavaScriptSerializer Serializer() => serializer ?? (serializer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue });
 
+        /// <summary>
+        /// A save the server was stopped in: File.Replace takes the old file away before the new one has its name, so for a moment there is only the .json.tmp. It is the player's newest save, whole, and gets its
+        /// name here, before anything reads the accounts; one that was still being written is no account and stays where it is. Added 2026-12-26: found by killing the server while it wrote.
+        /// </summary>
+        void FinishSavedFiles()
+        {
+            foreach (var tmp in Directory.GetFiles(dir, "*.json.tmp"))
+            {
+                string p = tmp.Substring(0, tmp.Length - ".tmp".Length);
+                if (File.Exists(p)) continue;
+                try
+                {
+                    var a = Serializer().Deserialize<Account>(File.ReadAllText(tmp));
+                    if (a == null || a.Xuid != Path.GetFileNameWithoutExtension(p)) continue;
+                    File.Move(tmp, p);
+                    Log.Warn("account " + a.Xuid + ": the server was stopped while it wrote this save; it has its name again");
+                }
+                catch (Exception e) { Log.Warn(Path.GetFileName(tmp) + " is no whole save, left as it is: " + e.Message); }
+            }
+        }
+
         /// <summary>This server's own secret the copies are signed with (save_rules.json key-file), made once in its data folder.</summary>
         void LoadKey(string dataDir)
         {
@@ -80,7 +101,7 @@ namespace PsuServer.Data
             a.SaveNumber = n;
             Stamp(a);
             RoomsSaved(a);      // the shop search and the visitor lists show this from now on (RoomVisits.cs, added 2026-12-25)
-            var snap = new Snapshot { Xuid = a.Xuid, Number = n, Body = Serializer().Serialize(a), At = DateTime.UtcNow };
+            var snap = new Snapshot { Xuid = a.Xuid, Number = n, Body = BodyOf(a), At = DateTime.UtcNow };
             bool sim = IsSim(a.Xuid);
             lock (saves)
             {
@@ -93,6 +114,14 @@ namespace PsuServer.Data
                     writer.Start();
                 }
             }
+        }
+
+        /// <summary>The account as text. A party's reward or a visit is saved on another player's thread, and their own may be changing it at that moment ("Collection was modified"): read again then (added 2026-12-27).</summary>
+        static string BodyOf(Account a)
+        {
+            for (int tries = 0; ; tries++)
+                try { return Serializer().Serialize(a); }
+                catch (InvalidOperationException) when (tries < 20) { Thread.Sleep(tries < 5 ? 0 : 1); }
         }
 
         /// <summary>A save not written yet (the newest there is), as a fresh account.</summary>
@@ -260,13 +289,46 @@ namespace PsuServer.Data
 
         void Write(Snapshot s, Dictionary<string, Snapshot> due)
         {
-            bool ok = WriteNow(s.Xuid, s.Body);
+            bool ok = WriteNow(s.Xuid, s.Body, s.Number);
             lock (saves)
             {
                 if (!ok) return;            // stays waiting; the next pass tries again
                 if (due.TryGetValue(s.Xuid, out var d) && d == s) due.Remove(s.Xuid);
                 if (!written.TryGetValue(s.Xuid, out var w) || w < s.Number) written[s.Xuid] = s.Number;
             }
+        }
+
+        readonly Dictionary<string, long> onFile = new Dictionary<string, long>();      // xuid -> the number of the save its json file holds; its lock is held for the file alone, never while MongoDB is asked
+
+        /// <summary>An account's json file; one that holds a newer save already stays (SaveToFile, added 2026-12-27). number 0: whatever is there.</summary>
+        void WriteSaveFile(string xuid, long number, string body)
+        {
+            lock (onFile)
+            {
+                if (number > 0 && onFile.TryGetValue(xuid, out var there) && there > number) return;
+                WriteFile(PathFor(xuid), body);
+                if (number > 0) onFile[xuid] = number;
+            }
+        }
+
+        /// <summary>
+        /// A save that must not wait (added 2026-12-27): in the queue like any other, and its json file at once, on the caller's thread. The writer does file and MongoDB in turn for everyone, so while MongoDB is
+        /// slow to answer nothing waiting reaches the disk, and a server stopped then forgets it. At the next login the file's newer save counts. False: the file couldn't be written, the queue still has it.
+        /// </summary>
+        public bool SaveToFile(Account a)
+        {
+            for (int tries = 0; ; tries++)
+                try { Save(a); break; }
+                catch (InvalidOperationException e)      // its bag changed on another connection's thread while it was read
+                {
+                    if (tries == 4) { Log.Warn("saves: " + a.Xuid + "'s save couldn't be made: " + e.Message); return false; }
+                    Thread.Sleep(5);
+                }
+            Snapshot s;
+            lock (saves) (IsSim(a.Xuid) ? dueSim : dueReal).TryGetValue(a.Xuid, out s);
+            if (s == null) return true;      // the writer was faster
+            try { WriteSaveFile(s.Xuid, s.Number, NewestShops(s.Xuid, s.Body)); return true; }
+            catch (Exception e) { Log.Warn("saves: " + a.Xuid + "'s file couldn't be written at once: " + e.Message); return false; }
         }
 
         void NoteWriteFailed(string what)
@@ -328,6 +390,7 @@ namespace PsuServer.Data
                 long newest;
                 lock (saves)
                 {
+                    lock (onFile) onFile.Remove(xuid);
                     dueReal.Remove(xuid); dueSim.Remove(xuid); latest.Remove(xuid); written.Remove(xuid); offered.Remove(xuid);
                     newest = lastNumber;
                 }

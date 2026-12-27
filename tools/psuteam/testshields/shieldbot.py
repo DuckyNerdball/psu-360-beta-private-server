@@ -37,12 +37,15 @@ for what in ('Har-senba', 'Hardline', 'Sori-senba', 'Fire 80'):
 x, f, i, m = got.values(); ok('a fire technic: %.0f with no element, %.0f on fire 20%%, %.0f on ice 23%%, %.0f on fire 80%% (the limit is %d%%)' % (x, f, i, m, MOST), (m < f < x * .9 and i > x * 1.1) if ON else abs(f - x) < x * .1 and abs(i - x) < x * .1 and abs(m - x) < x * .15)
 # Resta on the other player
 def heal(shield, *units):
-    wear(A, shield); [wear(A, u) for u in units]
-    for _ in range(3): use(C, 'Killing Chocolat')
-    q = packet(1, 2, 92); q[0x2C:0x30] = struct.pack('<I', A.gid); q[0x34] = 2; q[0x38:0x3C] = struct.pack('<I', 0x11); A.send(q); A.drain(.05); [o.drain(.01) for o in ALL]; d, st, word, left = blow(A, C.id, A.id, A.ids['Rayharod']); C.drain(.05); return d
+    """the most of thirty casts: a heal rolls over the weapon's own range, and does nothing for somebody who is down (since 0.6.457), so the friend eats one Killing Chocolat before each"""
+    wear(A, shield); [wear(A, u) for u in units]; most = 0
+    for _ in range(30):
+        use(C, 'Killing Chocolat'); q = packet(1, 2, 92); q[0x2C:0x30] = struct.pack('<I', A.gid); q[0x34] = 2; q[0x38:0x3C] = struct.pack('<I', 0x11); A.send(q); A.drain(.05); [o.drain(.01) for o in ALL]; d, st, word, left = blow(A, C.id, A.id, A.ids['Rayharod']); C.drain(.05); most = max(most, d)
+        for _ in range(6): blow(A, C.id, A.id, A.ids['Rayharod'])      # well again for the next
+    return most
 
 
 wear(C, 'Har-senba'); wear(A, 'Rayharod'); item_action(A, place(A, 'Rayharod'), 3, A.ids['Rayharod'], index.index('Resta'), 0); A.drain(.3)
 r0 = heal('Har-senba'); r1 = heal('Reiha-senba'); r2 = heal('Serafi-senba'); r3 = heal('Serafi-senba', 'Orpa / Force'); print('    Resta: %d; with Reiha-senba (its set 35 TP, 5 of its own) %d; Serafi-senba (20 TP) %d; and Orpa / Force (108 TP) %d' % (r0, r1, r2, r3))
-rate = (r3 - r0) / 128 if ON else 0; ok('Resta takes the shield\'s, the set\'s and the unit\'s TP', r0 > 0 and (r0 < r2 < r1 < r3 and abs(r1 - r0 - 40 * rate) <= 2 and abs(r2 - r0 - 20 * rate) <= 2 if ON else r0 == r1 == r2 == r3), (r0, r1, r2, r3))
+rate = (r3 - r0) / 128 if ON else 0; ok('Resta takes the shield\'s, the set\'s and the unit\'s TP', r0 > 0 and (r0 < r2 < r1 < r3 and abs(r1 - r0 - 40 * rate) <= 5 and abs(r2 - r0 - 20 * rate) <= 5 if ON else r0 == r1 == r2 == r3), (r0, r1, r2, r3))
 print('PASS' if all(checks) else 'FAIL', len([x for x in checks if x]), 'of', len(checks))

@@ -15,7 +15,7 @@ namespace PsuServer.Servers
         public const byte AnswerYes = 1;        // C2S 100C +0x3C: Yes (82279190) writes 1, No (82279248) 2
         public const byte AnswerDeclined = 0;   // any other code: text 0x191
         public readonly List<Session> Members = new List<Session>();
-        public readonly string Id = "party-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+        public readonly string Id = "party-" + Storage.NextInstance();      // two parties formed in one millisecond had one record between them
         public readonly DateTime Formed = DateTime.UtcNow;
         readonly object gate = new object();
 
@@ -65,7 +65,7 @@ namespace PsuServer.Servers
         public static int Size(List<Session> members) => members.Count + MagOwners(members).Count + members.Sum(m => m.Partners.Count);      // and the story partners they invited (added 2026-12-24)
 
         /// <summary>The members a player's game should be told about: their party, or themselves alone.</summary>
-        public static List<Session> Of(Session s) { return s.Party != null && s.Party.Count > 1 ? s.Party.All() : new List<Session> { s }; }
+        public static List<Session> Of(Session s) { return s.Party?.All() is List<Session> all && all.Count > 1 ? all : new List<Session> { s }; }      // one look: the party may end meanwhile (2026-12-27)
 
         /// <summary>1005 then 1006 12 to every member: the whole list again, with each one's own slot.</summary>
         public static void SendAll(List<Session> members)

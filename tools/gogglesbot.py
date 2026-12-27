@@ -3,6 +3,7 @@ on their palette row; a palette saved without them, a sale (both ways), a drop a
 it on a free row; a full bag gets the goggles once a place is free.
 usage: python -I tools/gogglesbot.py <account json holding a character> [host]   (json storage only)"""
 import base64, json, os, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'palettebot.py'), encoding='utf-8').read()
@@ -48,7 +49,7 @@ def leave(g):
 
 
 def write(a):
-    open(path, 'w', encoding='utf-8').write(json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
+    write_save(path, json.dumps(a).replace('"/Date(', '"\\/Date(').replace(')/"', ')\\/"'))
 
 
 account = json.load(open(SRC, encoding='utf-8'))

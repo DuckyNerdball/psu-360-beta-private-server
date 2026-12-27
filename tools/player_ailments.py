@@ -9,13 +9,14 @@ spec = importlib.util.spec_from_file_location('nbl', os.path.join(HERE, 'nbl.py'
 BITS = [0, 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x1000000, 0x2000000, 0x4000000, 0x2000, 0x1000, 0x80000, 0x4000, 0x100000, 0x8000, 0x200000, 0x10000, 0x400000,
         0x20000, 0x2000000, 0x802000, 0x8000000, 0x10000000]      # 8203B280
 KNOCKS = {'05150800'}      # whose row's reaction (+9: 823ABAC8) goes to the creature too: only those asked for (Yak Maga, 2026-12-26); for all others it is as it was
-GIVEN = 0x7C7FF      # what a creature can have: burning to instant death, a stat down; the rest is for the caster, not in yet
+GIVEN = 0x7C7FF      # what a creature can have: burning to instant death, a stat down; the rest is for the caster
+DRAINS = {0x1000000: 'gives', 0x2000000: 'costs', 0x4000000: 'stronger'}      # sheets/drains.json (added 2026-12-27): 823A6780, and the last one 0067AFC0 of the PC game of 2010
 load = lambda n: json.load(open(os.path.join(SHEETS, n + '.json'), encoding='utf-8'))['rows']
 
 
 def files(folder):
     """{name: its bytes, every pointer made a place in the file}"""
-    a = N.read(os.path.join(folder, 'ga_ItemParam.nbl')); out = {}
+    a = N.read(folder if os.path.isfile(folder) else os.path.join(folder, 'ga_ItemParam.nbl')); out = {}
     for f in a['files']:
         d = bytearray(a['body'][f['pos']:f['pos'] + f['size']])
         for p in a['ptrs']:
@@ -43,11 +44,11 @@ def bullet(F, family, kind):
 
 def technic(F, family, kind, aoti):
     d = one(F, 'itemTechParam_%02d' % family); r = u(d, 8); tiers, t = u(d, r), u(d, r + (0x10 if aoti else 0xC))
-    empty = next((k for k in range(u(one(BETA, 'itemTechParam_%02d' % family), u(one(BETA, 'itemTechParam_%02d' % family), 8) + 4)) if beta_empty(family, k)), 99); k = kind - (1 if aoti and kind > empty else 0)
+    empty = next((k for k in range(u(one(SEGA, 'itemTechParam_%02d' % family), u(one(SEGA, 'itemTechParam_%02d' % family), 8) + 4)) if beta_empty(family, k)), 99); k = kind - (1 if aoti and kind > empty else 0)
     return [(d[x + 0x18], d[x + 0x19], d[x + 0xF] & 1) for x in (t + (k * tiers + j) * 0x20 for j in range(3))]
 
 
-def beta_empty(family, k): d = one(BETA, 'itemTechParam_%02d' % family); x = u(d, u(d, 8) + 0xC) + k * 3 * 0x20; return d[x + 0xC:x + 0xF] == b'\0\x64' + d[x + 0xE:x + 0xF] and d[x + 0x18] == 0 and d[x + 0x13] == (0xC if d[x + 0x13] == 0xC else 0x12)
+def beta_empty(family, k): d = one(SEGA, 'itemTechParam_%02d' % family); x = u(d, u(d, 8) + 0xC) + k * 3 * 0x20; return d[x + 0xC:x + 0xF] == b'\0\x64' + d[x + 0xE:x + 0xF] and d[x + 0x18] == 0 and d[x + 0x13] == (0xC if d[x + 0x13] == 0xC else 0x12)
 
 
 def trap(F, code, aoti):
@@ -56,12 +57,17 @@ def trap(F, code, aoti):
     x = 0x1C + (0x14 * 11 if code[1] == 2 else 0) + code[2] * 0x14; return d[x + 0xE], d[x + 0xF], 1
 
 
-BETA, AOTI = files(sys.argv[1]), files(sys.argv[2]); names = {r['item']: r['name'] for r in load('item_catalog')}; ail = {int(r['bit'], 16): r['id'] for r in load('ailments')}; rows, other = [], []
+sys.path.insert(0, HERE); import pc_items      # noqa: E402
+BETA, AOTI, SEGA = files(sys.argv[1]), files(sys.argv[2]), files(pc_items.original(pc_items.PARAM))      # SEGA: the beta's own, whose empty places for technics the installed one has filled (the PSP games', 2026-12-26)
+names = {r['item']: r['name'] for r in load('item_catalog')}; ail = {int(r['bit'], 16): r['id'] for r in load('ailments')}; rows, other, drains = [], [], []
 def add(kind, code, name, was, now, reaction=0):
     now = now or was
     if not any(x[0] for x in was + now): return
     bits = {BITS[x[0]] for x in now if x[0]} or {BITS[x[0]] for x in was if x[0]}; assert len(bits) == 1 and all(x[0] in (0, y[0]) or not y[0] for x, y in zip(was, now)), (name, was, now); bit = bits.pop()
-    if not bit & GIVEN: other.append(name); return
+    if not bit & GIVEN:
+        other.append(name)
+        if bit in DRAINS: drains.append(collections.OrderedDict([('kind', kind), ('code', code), ('name', name), ('does', DRAINS[bit]), ('levels', [x[1] for x in now]), ('beta_levels', [x[1] for x in was])]))
+        return
     rows.append(collections.OrderedDict([('kind', kind), ('code', code), ('name', name), ('status', ail[bit]), ('bit', '%X' % bit), ('levels', [x[1] for x in now]), ('beta_levels', [x[1] for x in was]), ('always', int(any(x[2] for x in now)))] + ([('reaction', reaction)] if reaction else [])))
 IMPORTED = os.path.join('E:/Emulators/Xbox 360/Xenia PSU Private EMU/dev', 'Imported Items.json')      # the items tools/pc_items.py brought in are items too (added 2026-12-26: until then their traps had no row here)
 in_catalog = {r['item'] for r in load('item_catalog')}; imported = [r for r in json.load(open(IMPORTED, encoding='utf-8')) if r['item'] not in in_catalog]; names.update({r['item']: r['name'] for r in imported})
@@ -72,7 +78,7 @@ for r in load('item_catalog') + imported:
 for r in load('photon_arts'):
     c = bytes.fromhex(r['code'])
     if r['category'] == 'bullet': add('bullet', r['code'], r['name'], bullet(BETA, r['family'], r['kind']), bullet(AOTI, r['family'], r['kind']), int(r['tiers'][0]['head'][18:20], 16) if r['code'] in KNOCKS else 0)
-    if r['category'] == 'technic': add('technic', r['code'], r['name'], technic(BETA, r['family'], r['kind'], 0), technic(AOTI, r['family'], r['kind'], 1))
+    if r['category'] == 'technic': add('technic', r['code'], r['name'], technic(SEGA if 'pspi_technics' not in r['source'] else BETA, r['family'], r['kind'], 0), technic(AOTI if 'pspi_technics' not in r['source'] else BETA, r['family'], r['kind'], 'pspi_technics' not in r['source']))
 d = BETA['itemLineUnitParam.ynr']; g = u(d, 8) + 0x10; units = []      # body units: +9, +0xA, +0xB pick what never takes on the wearer (823A7A30: 8203B22C, 8203B21C, 8203B210)
 for i in range(u(d, g)):
     x = d[u(d, g + 4) + i * 0xC:][:0xC]; m = sum(b for at, bits in ((9, (1, 2, 4, 8, 0x10)), (10, (0x20, 0x40, 0x80, 0x100)), (11, (0x400, 0xF80000, 0x7C000))) for j, b in enumerate(bits) if x[at] >> j & 1); c = '0803%02x00' % i
@@ -85,3 +91,11 @@ sheet = collections.OrderedDict([('sheet', 'player_ailments'), ('about', __doc__
 with open(os.path.join(SHEETS, 'player_ailments.json'), 'w', encoding='utf-8', newline='\n') as o:
     o.write(json.dumps({k: v for k, v in sheet.items() if k != 'rows'}, indent=1, ensure_ascii=False)[:-2] + ',\n "rows": [\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in rows) + '\n ]\n}\n')
 print(collections.Counter(r['kind'] for r in rows), 'left out:', other)
+# what drains (added 2026-12-27): the shares are the common table's +C, three rows of five levels
+def shares(F): d = F['itemCommonParam.ynr']; r = u(d, 8) + 0xC; return {w: list(d[r + 5 * i:r + 5 * i + 5]) for i, w in enumerate(DRAINS.values())}
+sheet = collections.OrderedDict([('sheet', 'drains'), ('about', 'What a player\'s weapon, bullet or technic does to the one who uses it (added 2026-12-27). Written by tools/player_ailments.py from the game\'s own ga_ItemParam.nbl and AOTI 360\'s. '
+    'gives: a share of the health the hit took from the creature comes back; costs: a share of it is lost; stronger: the hit\'s power grows by the share times the health already lost (not in the beta\'s program, it is in Sega\'s PC game of 2010, 0067AFC0). '
+    'levels: which share, from 1, for the art\'s levels 1-10, 11-20, 21 and up, or a weapon\'s one; AOTI\'s, the beta\'s in beta_levels (damage_rules drains_count 1: AOTI\'s, 2: the beta\'s).'),
+    ('shares', shares(AOTI)), ('beta_shares', shares(SEGA)), ('columns', ['kind', 'code', 'name', 'does', 'levels', 'beta_levels']), ('rows', drains)])
+with open(os.path.join(SHEETS, 'drains.json'), 'w', encoding='utf-8', newline='\n') as o:
+    o.write(json.dumps({k: v for k, v in sheet.items() if k != 'rows'}, indent=1, ensure_ascii=False)[:-2] + ',\n "rows": [\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in drains) + '\n ]\n}\n')

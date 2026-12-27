@@ -63,6 +63,24 @@ STARS = {'Ice Sword Lum': 10, 'Ice Sword Pi': 10, 'Ice Sword Mil': 10}      # no
 BOARDS = {'Ice Sword Lum': '0d070100', 'Tyrant Spada': '0d01bb00', 'Ryo-Creasabra': '0d01de00', 'Twin Crea Dagger': '0d01e000', 'Creasabra': '0d01e400', 'Crea-zashi': '0d01e700', 'Twin Real H.gun G': '0d02ae00'}          # the board is named otherwise ('[B] Ice Sword', '[B] Night From Hell': twin blades, 12 stars, GRM)
 # under working titles: 'Ryo-Crenata', 'TwinCrea Dagger', 'Crenata', 'Crenazashi', of the same kind, stars and maker, each between the other Crea boards
 RENAME = {b: {'AE': '[B] ' + n, 'F': n + ' [B]', 'G': '[B] ' + n} for b, n in (('0d01bb00', 'Tyrant Spada'), ('0d01de00', 'Ryo-Creasabra'), ('0d01e000', 'Twin Crea Dagger'), ('0d01e400', 'Creasabra'), ('0d01e700', 'Crea-zashi'))}
+# Kubara's copies ('...c'): in most types Sega's model list stands one or more places off from the names (the name Misakic has a bear's paw). A copy is its original's shape in grey, so each name takes
+# the model with its original's points (E:/psu-work/aotiweapons/kubara.py: at most 0.7% of its size apart, the next one 0.9% and more); the last five by what is left, their text and the order of Sega's boards.
+# The game takes a weapon's model by the number in its row's byte 2, not by the weapon's own (821DF0F8); Sega's Dagger of Serafi and Tengoh Bow use that. So a copy's row names the model's number and
+# itemWeaponList stays Sega's (`places`); only where tools/pc_items.py put another model there does the copy get a free place of its own.
+MODEL_OF = {'Nuckluc': '01020703', 'Neacluc': '01020603', 'Gudda Nuckluc': '01020103', 'Gudda Brebac': '01020203', 'Gudda Skelac': '01020303', 'Gudda Honc': '01020403', 'Gudda Iggac':
+            '01020503', 'Spearc': '01030803', 'Spinatac': '01030703', 'Mukpearc': '01030203', 'Mugungric': '01030303', 'Mugunrukuc': '01030403', 'Muktengekic': '01030503', 'Mugunburgac':
+            '01030603', 'Double Sabic': '01040103', 'Sweet Deathic': '01040203', 'Double Agitoc': '01040303', 'Ragan-Ragac': '01040403', 'Ank Deddac': '01050203', 'Ank Zagzac':
+            '01050303', 'Ank Butic': '01050403', 'Twin Sabic': '01060403', 'Deathdancec': '01060503', 'Two-Headed Ragnuc': '01060603', 'Grand Crosc': '01060703', 'Tyrant Spadac':
+            '01060803', 'Ryo-Sabrac': '01060903', 'Al Sevac': '01060a03', 'Twin Daggac': '01070503', 'Ryo-Dagac': '01070003', 'Shintsuki-zashic': '01070103', 'Gizaha-zashic': '01070203',
+            'Togeha-zashic': '01070303', 'Tamagiri-zashic': '01070403', 'Al Dagac': '01070603', 'Sabic': '01090403', 'Jitseec': '01090503', 'Crimsic': '01090603', 'Blackheartic':
+            '01090703', 'Apocalypsic': '01090803', 'Sabrac': '01090903', 'Sevarac': '01090a03', 'Daggac': '010a0503', 'Dagan-zashic': '010a0003', 'Asami-zashic': '010a0103',
+            'Deva-zashic': '010a0203', 'Shiraha-zashic': '010a0303', 'Deraga-zashic': '010a0403', 'Daga Dagac': '010a0603', 'Misakic': '010b0403', 'Daiga-Misakic': '010b0503',
+            'Zanshu-Misakic': '010b0603', 'Ohga-Misakic': '010b0703', 'Alteric': '01100103', 'Hanmateric': '01100203', 'Hirokteric': '01100303', 'Rikauteric': '01100403', 'Nasuyoteric':
+            '01100503', 'Rodoc': '01180703', 'Granarodoc': '01180303', 'Halarodoc': '01180403', 'Kazarodoc': '01180503', 'Okarodoc': '01180603', 'Cometarac': '01190903', 'Uranusarac':
+            '01190a03', 'Tesbrac': '01190b03', 'Bajurac': '01190c03', 'Aksuc': '01050103', 'Del Jagnus': '01060b03', 'Deljabaner': '01090b03', 'Halp Serafi': '010a0703', 'Wandrac':
+            '01190803'}
+SPELLED = {'Al Sevara': 'Al Savera', 'Derdira': 'Derdia', 'Nafli-zashi': 'Nafli-zasho', 'Double Sabic': 'Double Sabric', 'Twin Sabic': 'Twin Sabric', 'Tyrant Spadac': 'Turang Spadac', 'Daga Dagac': 'Dagac Dagac',
+           'Ohga-Misakic': 'Ogha Misakic', 'Bulletmastric': 'Bulletmasteric', 'Battlestoppric': 'Battlestoperic', 'Cubo Tumac': 'Cubo Timac'}      # what the finished game's table calls them
 PART = {'Pumpkinhead': '07071b00', 'Ice Sword Lum': '07071d00', 'Drill Knuckles': '07071e00', 'Frying Pan': '07072000', 'Bouquet': '07072100', 'Twin Bouquets': '07072100', 'Twin Kitty Claw': '07072300',
         'Song for Death': '07072600', 'Gaozoran Rod': '07071800', 'Hand Spear': '07070100', 'Magical Wand': '07072d00',
         'Agito Repca': '07071c00', 'Frying Pan Set': '07072000', 'Kohibumiteri': '07072700', 'Hand Spear S': '07070100', 'Real Hand Gun G': '07070100', 'Twin Real H.gun G': '07070100'}      # Kubara boards take one special part, as the beta's do
@@ -185,6 +203,11 @@ def recipe_of(name, code, stars, board, element, part):
     return dict(photon=photon, photons=stars, materials=rest, any_element=t < 14 and not element, rate=99 if r == 1 else 90 if t < 14 else 80)
 
 
+# A weapon whose model and text stand in Sega's lists under a number that has no name, only a filler row. The number its name has belongs to a mag (01190603 is Shato in every save from before AOTI's own
+# mag numbers, and again when that switch is off: server/Data/MagTypes.cs), so it takes the nameless one (added 2026-12-27).
+NAMELESS = {'Wandoc': '01190d03'}
+
+
 def add(names, batch=1):
     """The sheet's rows for these names."""
     import unused_numbers as N
@@ -205,11 +228,11 @@ def add(names, batch=1):
     stock = collections.defaultdict(list); [stock[r['item']].append(r['counter']) for r in load('shop_items.json') if TAG not in r.get('source', '')]
     for name in names:
         if any(r['name'] == name for r in s['rows']): print(name, 'is in the sheet already'); continue
-        code = next((c for c in codes.get(name, []) if g.row(c) is None), None)
+        code = NAMELESS.get(name) or next((c for c in codes.get(name, []) if g.row(c) is None), None)
         if code is None: print('no unused weapon is called', name); continue
-        t, m = kind_of(code), maker_of(code); net = num.net.get((t, N.key(name))); stars = STARS.get(name) or min(net['stars'], 12) if net or name in STARS else None
+        t, m = kind_of(code), maker_of(code); net = num.net.get((t, N.key(SPELLED.get(name, name)))); src = MODEL_OF.get(name, code); stars = STARS.get(name) or min(net['stars'], 12) if net or name in STARS else None
         if stars is None: print(name, 'has no stars online: give it some in STARS'); continue
-        r = N.rank(stars); numbers, own = num.of(t, m, stars, net); at = lst.root() + (((t - 1) * 4 + m) * 15 + number_of(code)) * 4; slot = lst.u16(at)
+        r = N.rank(stars); numbers, own = num.of(t, m, stars, net); at = lst.root() + (((t - 1) * 4 + m) * 15 + number_of(src)) * 4; slot = lst.u16(at)
         files = [f['name'] for f in nbl.part(afs[slot])['files']]; board = BOARDS.get(name) or boards.get(name); el = ELEMENT.get(name); part = PART.get(name)
         row = collections.OrderedDict(code=code, name=name, type=TYPES[t], maker=MAKERS[m], rank=RANKS[r], stars=stars, install=True,
             online={'stars': net['stars'], 'pp': net['pp'], 'atp': net['atp'], 'ata': net['ata'], 'need': net['need']} if net else None, numbers=numbers, own=own, stronger=num.stronger(t, r, numbers),
@@ -217,6 +240,9 @@ def add(names, batch=1):
             shops=stock[SOLD_LIKE[m, r]] if r < 3 and m < 3 else [])
         if board: row['board'] = dict(code=board, price=(KUBARA_BOARDS if m == 3 else {}).get(stars, BOARD_PRICES[stars]), shops=stock[BOARD_LIKE[m]] if r < 4 else [], **recipe_of(name, code, stars, board, el, part))
         if batch > 1: row['batch'] = batch
+        if name in NAMELESS: row['nameless'] = True
+        if src != code: row['model_of'] = src
+        if name in SPELLED: row['online_name'] = SPELLED[name]
         s['rows'].append(row); print(code, name, RANKS[r], stars, 'stars', numbers, 'board', board)
     s['rows'].sort(key=lambda r: r['code']); write_sheet(s)
 
@@ -286,12 +312,15 @@ def make(folder, batch=1):
     num = N.Numbers(data, {r['code'] for r in sheet()['rows']}); rank = {v: k for k, v in RANKS.items()}; say = board_words(g) if batch > 1 else None
     lst = P.by_name(P.read_nbl(os.path.join(first, P.PARAM)), 'itemWeaponList'); datas, names = C.afs_read(open(os.path.join(first, AFS), 'rb').read()); now, _ = C.afs_read(g.raw[AFS])
     os.makedirs(os.path.join(folder, 'models'), exist_ok=True); [os.remove(os.path.join(folder, 'models', f)) for f in os.listdir(os.path.join(folder, 'models'))]
-    out = []
+    out = []; where = places(g)
     for r in rows:
         c = r['code']; t = kind_of(c); like = num.like(t, rank[r['rank']]); row = weapon_row(r, like)
-        at = lst.root() + (((t - 1) * 4 + maker_of(c)) * 15 + number_of(c)) * 4; slot, piece = lst.u16(at), lst.u16(at + 2)
+        at = lst.root() + (((t - 1) * 4 + maker_of(c)) * 15 + number_of(r.get('model_of', c))) * 4; slot, piece = lst.u16(at), lst.u16(at + 2); pl = where[c]; row = row[:2] + bytes([number_of(pl)]) + row[3:]
         o = {'code': c, 'name': r['name'], 'sheet': r, 'row': row.hex(), 'was': [slot, piece], 'server': details(g.table(t), row)}
-        if g.model(c) != (slot, piece) or now[slot] != datas[slot]:
+        if pl != c: o['place'] = pl
+        if r.get('nameless'): o['over'] = {'row': g.row(c).hex(), 'stars': g.common.get(c), 'price': P.value_get(g.values, c)[0], 'names': {l: g.text(l, c) or '' for l in LANGS}}
+        if g.model(pl) != (slot, piece): f, a = g.list_at(pl); o['list_was'] = bytes(f.d[a:a + 4]).hex()
+        if g.model(pl) != (slot, piece) or now[slot] != datas[slot]:
             f = 'UW_%s.nbl' % c; open(os.path.join(folder, 'models', f), 'wb').write(datas[slot]); o['model'] = {'file': f, 'sum': C.sha(datas[slot]), 'piece': piece, 'sega': C.afs_name(names[slot])}
         b = r.get('board')
         if b:
@@ -306,6 +335,25 @@ def make(folder, batch=1):
         out.append(o)
     json.dump(out, open(os.path.join(folder, 'weapons.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(len(out), 'weapons,', sum('board' in o for o in out), 'boards,', sum('model' in o for o in out), "of Sega's models to bring back, in", folder)
+
+
+def places(g):
+    """{weapon: the code whose place in itemWeaponList its row names} for the whole sheet: its own; a copy's is the one that has its model, or, where that is gone, one no weapon's row names."""
+    import unused_numbers as N
+    first = os.path.join(P.DATA, P.BACKUP); lst = P.by_name(P.read_nbl(os.path.join(first, P.PARAM)), 'itemWeaponList'); datas, now = C.afs_read(open(os.path.join(first, AFS), 'rb').read())[0], C.afs_read(g.raw[AFS])[0]
+    rows = sheet()['rows']; own = {r['code'] for r in rows}; used = {(c[2:4], c[6:], b[2]) for c, b in N.rows(g.param).items() if c not in own} | {(r['code'][2:4], r['code'][6:], number_of(r['code'])) for r in rows if 'model_of' not in r}
+    out, late = {r['code']: r['code'] for r in rows if 'model_of' not in r}, []
+    for r in rows:
+        if 'model_of' not in r: continue
+        c = r['code']; at = lst.root() + (((kind_of(c) - 1) * 4 + maker_of(c)) * 15 + number_of(r['model_of'])) * 4; want = lst.u16(at), lst.u16(at + 2); code = lambda k: c[:4] + '%02x' % k + c[6:]
+        k = next((k for k in range(15) if g.model(code(k)) == want), None)
+        if k is None or now[want[0]] != datas[want[0]]: late.append((c, code)); continue
+        out[c] = code(k); used.add((c[2:4], c[6:], k))
+    for c, code in late:
+        k = next((k for k in [number_of(c), *range(14, -1, -1)] if (c[2:4], c[6:], k) not in used), None)
+        if k is None: raise SystemExit('no free place in itemWeaponList for %s' % c)
+        out[c] = code(k); used.add((c[2:4], c[6:], k))
+    return out
 
 
 def board_words(g):
@@ -349,6 +397,7 @@ def lacks(folder, want, game):
     if miss: out.append('the GAME PATCH installed is not one these files fit: it must let the game load %d weapon models (rows weapon-models-*, missing at %s)' % (MODEL_ROOM, ', '.join(miss)))
     exe = os.path.join(game, 'psu-private-server', 'PSUPrivateServer.exe'); b = open(exe, 'rb').read() if os.path.exists(exe) else b''
     unknown = [o['name'] for o in want if b' ' + struct.pack('<I', int(o['code'], 16)) not in b]      # ldc.i4 <code>: its row in the server's own lists
+    unknown += [o['name'] for o in want if 'over' in o and o['name'].encode('utf-16-le') not in b]      # its number was an item before, only without a name
     if unknown: out.append('the SERVER installed does not know %d of the %d weapons: %s' % (len(unknown), len(want), ', '.join(unknown[:6]) + (' ...' if len(unknown) > 6 else '')))
     return out
 
@@ -376,7 +425,7 @@ def put(g, want, st):
     datas, names = C.afs_read(g.raw[AFS]); slots = {C.afs_name(r): i for i, r in enumerate(names)}; grown = False
     if len(datas) < MODELS: raise SystemExit('%s has %d entries, not the %d this builds on; nothing changed' % (AFS, len(datas), MODELS))
     for o in want:
-        c, m = o['code'], o.get('model'); entry = tuple(o['was'])
+        c, m = o['code'], o.get('model'); entry = tuple(o['was']); pl = o.get('place', c)
         if m:
             if m['file'] not in slots:
                 if len(datas) >= MODEL_ROOM: raise SystemExit('no room for %s: %d models are the most; nothing changed' % (o['name'], MODEL_ROOM))
@@ -384,10 +433,11 @@ def put(g, want, st):
                 rep.append('%s %s: its own model back, entry %d' % (c, o['name'], slots[m['file']]))
             elif datas[slots[m['file']]] != m['bytes']: raise SystemExit(m['file'] + ' is in the game already and is another model; nothing changed')
             entry = (slots[m['file']], m['piece'])
-        if g.model(c) != entry:
-            f, a = g.list_at(c); old = bytes(f.d[a:a + 4]).hex()
-            if old != 'ffffffff' and old != own.get('list ' + c, [None, None])[1]: raise SystemExit('itemWeaponList has %s for %s (%s): another tool took the number; nothing changed' % (old, c, o['name']))
-            f.set16(a, entry[0]); f.set16(a + 2, entry[1]); own['list ' + c] = [own.get('list ' + c, [old])[0], bytes(f.d[a:a + 4]).hex()]
+        if g.model(pl) != entry:
+            f, a = g.list_at(pl); old = bytes(f.d[a:a + 4]).hex()
+            if old not in ('ffffffff', o.get('list_was')) and old != own.get('list ' + pl, [None, None])[1]: raise SystemExit('itemWeaponList has %s for %s (%s): another tool took the number; nothing changed' % (old, pl, o['name']))
+            f.set16(a, entry[0]); f.set16(a + 2, entry[1]); own['list ' + pl] = [own.get('list ' + pl, [old])[0], bytes(f.d[a:a + 4]).hex()]
+        if 'over' in o: put_over(g, o, own, rep)
         # its row
         have, new = g.row(c), bytes.fromhex(o['row'])
         if have is None: P.weapon_add(g.table(kind_of(c)), maker_of(c), number_of(c), new); rep.append('%s %s: row %s' % (c, o['name'], o['row']))
@@ -400,6 +450,22 @@ def put(g, want, st):
     if grown: g.new[AFS] = C.afs_write(g.raw[AFS], datas, names)
     g.finish()
     return rep
+
+
+def put_over(g, o, own, rep):
+    """Sega's filler under a nameless number becomes the weapon: row, stars, price and the name its text lacks. The rest of put finds them right."""
+    c, w = o['code'], o['over']; k = 'over ' + c; row = g.row(c).hex()
+    if k not in own:
+        if row != w['row'] or any((g.text(l, c) or '').strip() for l in LANGS): raise SystemExit('%s is no longer the nameless item it was; nothing changed' % c)
+        own[k] = w
+    if row in (w['row'], own.get('row ' + c)) and row != o['row']: a = g.row_at(c); g.table(kind_of(c)).d[a:a + 0x40] = bytes.fromhex(o['row']); rep.append('%s %s: row, over the nameless one' % (c, o['name']))
+    if g.common.get(c) == w['stars'] != o['sheet']['stars'] - 1: g.common.set(c, o['sheet']['stars'] - 1)
+    if P.value_get(g.values, c)[0] == w['price'] != o['sheet']['price']: value_set(g, c, o['sheet']['price'])
+    for l in LANGS:
+        if (g.text(l, c) or '') != o['name']: g.set_text(l, c, o['name']); rep.append('%s: %r (%s)' % (c, o['name'], l))
+
+
+def value_set(g, c, value): slot, key = P.value_slot(g.values, c); at = g.values.u32(slot + 4); i = next(i for i in range(g.values.u16(slot)) if g.values.u32(at + i * 8) == key); g.values.set32(at + i * 8 + 4, value)
 
 
 def sheet_boards(want): return [{'board': o['board']} for o in want if 'board' in o]
@@ -432,7 +498,7 @@ def put_board(g, o, own, rep, sega, wanted_boards):
     if i >= n: P.groups_add(f, k, {j: new if j == i else bytes([0x14, 5]) for j in range(n, i + 1)}, 2); own.setdefault('itemBoardParam %d' % k, n); own['board row ' + c] = ['1405', b['row']]; rep.append('%s: itemBoardParam group %d to %d rows' % (c, k, i + 1))
     elif g.board_row(c) != new:
         old, (sn, sat) = g.board_row(c), P.groups_rows(sega, k)
-        if old.hex() not in ('1405', (bytes(sega.d[sat + i * 2:sat + i * 2 + 2]).hex() if i < sn else ''), own.get('board row ' + c, ['', ''])[1]): raise SystemExit('itemBoardParam has %s for %s; nothing changed' % (old.hex(), c))
+        if g.common.get(c) not in (None, 0xC0) and old.hex() not in ('1405', (bytes(sega.d[sat + i * 2:sat + i * 2 + 2]).hex() if i < sn else ''), own.get('board row ' + c, ['', ''])[1]): raise SystemExit('itemBoardParam has %s for %s; nothing changed' % (old.hex(), c))
         at = P.groups_rows(f, k)[1]; f.d[at + i * 2:at + i * 2 + 2] = new; own['board row ' + c] = [own.get('board row ' + c, [old.hex()])[0], b['row']]
     # the recipe
     rows, param, out, mats = P.board_rows(g.boards, t), bytes.fromhex(b['param']), bytes.fromhex(b['output']), [bytes.fromhex(m) for m in b['materials']]
@@ -469,7 +535,7 @@ def problems(g, want):
     """What of the weapons is not as it should be in the files read now."""
     bad, (datas, names) = [], C.afs_read(g.raw[AFS])
     for o in want:
-        c = o['code']; slot, piece = g.model(c); m = o.get('model'); row = g.row(c)
+        c = o['code']; slot, piece = g.model(o.get('place', c)); m = o.get('model'); row = g.row(c)
         if row is None or row.hex() != o['row']: bad.append('%s %s: no row' % (c, o['name'])); continue
         if slot >= min(len(datas), MODEL_ROOM) or piece != o['was'][1] or m and datas[slot] != m['bytes'] or not m and slot != o['was'][0]: bad.append('%s %s: not its model (%d, %d)' % (c, o['name'], slot, piece))
         if g.common.get(c) != o['sheet']['stars'] - 1: bad.append('%s: stars' % c)
@@ -487,9 +553,9 @@ def problems(g, want):
 
 def others(g, want):
     """Everything the files say about all the rest: must be the same before and after."""
-    mine = {o['code'] for o in want} | {o['board']['code'] for o in want if 'board' in o}; keys = {int(c, 16) for c in mine}; out = {}
+    listed = {o.get('place', o['code']) for o in want}; mine = {o['code'] for o in want} | {o['board']['code'] for o in want if 'board' in o}; keys = {int(c, 16) for c in mine}; out = {}
     datas, names = C.afs_read(g.raw[AFS]); out['models'] = {C.afs_name(r): C.sha(d) for r, d in zip(names, datas) if not C.afs_name(r).startswith(OURS)}
-    f = P.by_name(g.param, 'itemWeaponList'); r = f.root(); out['list'] = [bytes(f.d[r + k * 4:r + k * 4 + 4]).hex() if '01%02x%02x%02x' % (k // 60 + 1, k % 15, k // 15 % 4) not in mine else '' for k in range((len(f.d) - r) // 4)]
+    f = P.by_name(g.param, 'itemWeaponList'); r = f.root(); out['list'] = [bytes(f.d[r + k * 4:r + k * 4 + 4]).hex() if '01%02x%02x%02x' % (k // 60 + 1, k % 15, k // 15 % 4) not in listed else '' for k in range((len(f.d) - r) // 4)]
     for t in range(1, 26):
         out['type %d' % t] = {c: b.hex() for m in range(4) for n in range(14) for c in ['01%02x%02x%02x' % (t, n, m)] if c not in mine for b in [g.row(c)] if b}
         f = g.table(t); r = f.root(); low = min([f.u32(r + 8 + m * 4) for m in range(4) if f.u32(r + 8 + m * 4)] + [r]); out['type %d combos' % t] = (bytes(f.d[0x10:low]).hex(), f.u32(r + 4), bytes(f.d[r + 0x50:]).hex())
@@ -530,7 +596,12 @@ def take_out(g, st, want):
     rep, own, names = [], st.get('own', {}), {o['code']: o['name'] for o in want}
     for k, v in sorted(own.items(), reverse=True):
         w = k.split()
-        if w[0] == 'row' and (g.row(w[1]) or b'').hex() == v:
+        if w[0] in ('row', 'stars', 'price') and 'over ' + w[1] in own: continue      # goes with over
+        if w[0] == 'over':
+            c = w[1]
+            if g.row(c).hex() != own.get('row ' + c): continue
+            a = g.row_at(c); g.table(kind_of(c)).d[a:a + 0x40] = bytes.fromhex(v['row']); g.common.set(c, v['stars']); value_set(g, c, v['price']); [g.set_text(l, c, v['names'][l]) for l in LANGS]; rep.append('%s: nameless again' % c)
+        elif w[0] == 'row' and (g.row(w[1]) or b'').hex() == v:
             c = w[1]; f = g.table(kind_of(c)); r = f.root(); m = maker_of(c); at = r + 0x18 + m * 0xE; i = f.d[at + number_of(c)]; place = f.u32(r + 8 + m * 4) + i * 0x40; alone = sum(x != 0xFF for x in f.d[at:at + 0xE]) == 1
             f.d[at + number_of(c)] = 0xFF
             for j in range(0xE):
@@ -549,7 +620,9 @@ def take_out(g, st, want):
             f = P.by_name(g.param, 'itemBoardParam'); at = P.groups_rows(f, int(w[2][2:4], 16))[1] + number_of(w[2]) * 2; f.d[at:at + 2] = bytes.fromhex(v[0])
         elif w[0] == 'recipe':
             t, j, param, out, mats = v; f = P.by_name(g.boards, t + 'Param')
-            if P.board_rows(g.boards, t).get(w[1]) != j: continue
+            rows = P.board_rows(g.boards, t)
+            if rows.get(w[1]) != j: continue
+            if param and param[:8] != w[1] and param[:8] in rows: param, out, mats = w[1] + '63', '00' * 0xA4, ['00' * 0x44] * 4      # the board that had this row before us has another by now (a later batch's): it must not stand twice
             if param is None and j == f.u16(0x10) - 1:
                 recipe_write(g.boards, t, j, bytes(5), bytes(0xA4), [bytes(0x44)] * 4); f.set16(0x10, j)
                 for x in ['Output'] + ['Material%d' % k for k in range(1, 5)]:
@@ -642,15 +715,18 @@ def sheets():
     empty = {'detail': '0' * 48, 'tail': '63' + '0' * 38, 'equip': '0' * 32, 'pp_seconds': 0, 'grind_pp': '0' * 20, 'grind_atp': '0' * 20}
     det, val, cat, shop, syn, ail = [], [], [], [], [], []
     names = {r['item']: r['name'] for r in load('item_catalog.json')}; names.update({r['item'].lower(): r['name'] for r in P.read_json(os.path.join(P.DEV, 'Imported Items.json'), [])})
-    order = collections.Counter(); [order.update({r['counter']: max(0, r['order'] + 1 - order[r['counter']])}) for r in load('shop_items.json') if TAG not in r.get('source', '') and 'tools/aoti_weapons.py' not in r.get('source', '') and r['order'] < 1000]
+    where = places(g); order = collections.Counter(); [order.update({r['counter']: max(0, r['order'] + 1 - order[r['counter']])}) for r in load('shop_items.json') if TAG not in r.get('source', '') and 'tools/aoti_weapons.py' not in r.get('source', '') and r['order'] < 1000]
     rate = lambda c: P.value_get(g.values, c)[1]
     def item(c, name, folder, price, d):
         sell = P.sell_of(rate(c), price); src = 'unused_weapons.json; ' + TAG
         det.append({'id': 'item-' + c, 'item': c, **d, 'source': src}); val.append({'id': 'value-' + c, 'item': c, 'price': price, 'sell': sell, 'source': src}); cat.append({'id': 'item-' + c, 'item': c, 'name': name, 'folder': folder, 'price': price, 'sell': sell, 'source': src})
+    taken = {(r['counter'], r['order']) for r in load('shop_items.json') if 'tools/aoti_weapons.py' in r.get('source', '')}      # Delpi stands between batch 1 and the later ones
     def sold(c, name, price, counters):
-        for k in counters: shop.append({'id': '%s-%s' % (k, c), 'counter': k, 'order': order[k], 'item': c, 'name': name, 'price': price, 'source': 'unused_weapons.json; ' + TAG}); order[k] += 1
+        for k in counters:
+            while (k, order[k]) in taken: order[k] += 1
+            shop.append({'id': '%s-%s' % (k, c), 'counter': k, 'order': order[k], 'item': c, 'name': name, 'price': price, 'source': 'unused_weapons.json; ' + TAG}); order[k] += 1
     for r in rows:
-        c = r['code']; t = kind_of(c); row = weapon_row(r, num.like(t, rank[r['rank']])); item(c, r['name'], 'Weapons - ' + TYPES[t], r['price'], details(g.table(t), row)); sold(c, r['name'], r['price'], r['shops'])
+        c = r['code']; t = kind_of(c); row = weapon_row(r, num.like(t, rank[r['rank']])); row = row[:2] + bytes([number_of(where[c])]) + row[3:]; item(c, r['name'], 'Weapons - ' + TYPES[t], r['price'], details(g.table(t), row)); sold(c, r['name'], r['price'], r['shops'])
         if r['status']: ail.append({'kind': 'weapon', 'code': c, 'name': r['name'], 'status': r['status'], 'bit': '%X' % (1 << STATUS[r['status']] - 1), 'levels': [r['status_level']], 'beta_levels': [r['status_level']], 'always': 0})
         b = r.get('board')
         if not b: continue
@@ -667,6 +743,15 @@ def sheets():
         if out.replace('\n', nl) != text:
             with open(path, 'w', encoding='utf-8', newline='') as h: h.write(out.replace('\n', nl))
         print('%s: %d row(s)%s' % (f, len(new), ', %d old ones out' % gone if gone else ''))
+
+    path = os.path.join(P.SHEETS, 'technic_hits.json'); text = open(path, encoding='utf-8').read()      # a rod's or wand's low end (server/Data/TechnicHits.cs); without one it would always hit with its highest TP
+    L, at = text.split('\n'), {json.loads(l.strip().rstrip(','))['code']: i for i, l in enumerate(text.split('\n')) if l.startswith('  {"code": "01')}
+    for r in rows:
+        if kind_of(r['code']) not in (24, 25): continue
+        line = '  ' + json.dumps({'code': r['code'], 'name': r['name'], 'low': r['numbers']['atp_low'], 'high': r['numbers']['atp']}, ensure_ascii=False); i = at.get(r['code'])
+        if i is None: raise SystemExit('technic_hits.json has no line for %s: run tools/technic_hits.py once it is in the game\'s files' % r['name'])
+        L[i] = line + (',' if L[i].endswith(',') else '')
+    if '\n'.join(L) != text: json.loads('\n'.join(L)); print('technic_hits.json: %d line(s)' % sum(x != y for x, y in zip(L, text.split('\n')))); open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
 
 
 def recipe_row(r, name, names):

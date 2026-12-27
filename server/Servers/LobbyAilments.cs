@@ -57,7 +57,7 @@ namespace PsuServer.Servers
             Zones.PlayerAilment row;
             if (trap == 0) trap = (uint)(s.Character.Items.FirstOrDefault(i => (uint)i.Id == weapon && (uint)i.Code >> 24 == TrapItem)?.Code ?? 0);      // gone off after something else was used
             if (trap >> 24 == TrapItem) Zones.PlayerAilments.TryGetValue(trap, out row);
-            else row = trap != 0 ? null : BagFile.AilmentOf(s.Character, weapon, s.Cast != null && (DateTime.UtcNow - s.CastAt).TotalSeconds < CastHitSeconds ? s.Cast : null, s.CastLevel, out artLevel);
+            else row = trap != 0 ? null : BagFile.AilmentOf(s.Character, weapon, HitCast(s, weapon, "ailment"), s.CastLevel, out artLevel);
             if (knocks != 0 && hit.Damage > 0)
             {
                 // every creature that is hurt: what the hit does and the side it came from, as on Sega's server (823AAE58, 823AB280). Whether it falls, flies, only flinches or strikes back stands in the
@@ -65,7 +65,7 @@ namespace PsuServer.Servers
                 const int SentAt = 0x3C;
                 bool beta = knocks == 2;
                 uint flags = trap >> 24 == TrapItem ? BagFile.ReactionRow(trap, 1, beta)
-                    : trap != 0 ? 0 : BagFile.ReactionOf(s.Character, weapon, R.U32(p, at + SentAt), s.Cast != null && (DateTime.UtcNow - s.CastAt).TotalSeconds < CastHitSeconds ? s.Cast : null, s.CastLevel, beta);
+                    : trap != 0 ? 0 : BagFile.ReactionOf(s.Character, weapon, R.U32(p, at + SentAt), HitCast(s, weapon, "reaction"), s.CastLevel, beta);
                 hit.Reaction = EnemyHits.Reaction(flags) | HitFrom(p, at);
                 if ((flags & EnemyHits.ReactionMask) > 0x10) Melty.Pass("creature-knocked");
             }
@@ -117,11 +117,28 @@ namespace PsuServer.Servers
             }
         }
 
-        /// <summary>An item that makes them stronger for a while (823AB0D0, 823AA6D8; added 2026-12-26): always takes, and starts the time anew. Called with the gate held.</summary>
+        /// <summary>A creature's hit that a shield of the player's swallows: nothing of it lands (823AB410; added 2026-12-27).</summary>
+        Combat.Outcome Shielded(Fighter a, Fighter t, Combat.Outcome hit)
+        {
+            if (hit == null || hit.Damage <= 0 || a.Player != null || t.Player == null || t.Ail == null) return hit;
+            lock (gate) if (!t.Ail.Swallows(hit.ByTechnic ? 1 : 0)) return hit;
+            Melty.Pass("technic-shield-hit");
+            return new Combat.Outcome();
+        }
+
+        /// <summary>An item or a technic that makes them stronger for a while (823AB0D0, 823AA6D8; added 2026-12-26): always takes, and starts the time anew. Called with the gate held.</summary>
         uint Strengthened(Fighter t, Combat.Outcome hit)
         {
             if (t.Ail == null) t.Ail = new Ailments.State(Zones.AilmentTable, ImmuneOf(t));
             t.Ail.Immune = ImmuneOf(t);
+            if ((hit.Raises & Ailments.Shields) != 0)      // Dizas, Rentis (added 2026-12-27)
+            {
+                int which = (hit.Raises & Ailments.BlowShield) != 0 ? 0 : 1;
+                if (!t.Ail.Guard(which, hit.AilLevel)) return 0;
+                Log.Info(NameOf(t) + " has a shield against the next " + hit.AilLevel + (which == 0 ? " blows and shots" : " technics"));
+                Melty.Pass("technic-shield");
+                return Took;
+            }
             if (!t.Ail.Raise(hit.Raises, hit.AilLevel, ailTime.ElapsedMilliseconds)) return 0;
             Log.Info(NameOf(t) + " is stronger: " + hit.Raises.ToString("X") + " level " + (hit.AilLevel + 1) + ", " + t.Ail.Word.ToString("X") + " in all");
             Melty.Pass("item-boost");
@@ -217,7 +234,7 @@ namespace PsuServer.Servers
             if (!s.WasAiling) return;
             s.WasAiling = false;
             uint area = s.AreaNb;
-            System.Threading.Tasks.Task.Delay(Math.Max(ZoneStart.HoldMs, ZoneStart.BlockHoldMs) + TellWellMs).ContinueWith(_ =>
+            Guarded.After(Math.Max(ZoneStart.HoldMs, ZoneStart.BlockHoldMs) + TellWellMs, "an ailment told", () =>
             {
                 if (s.AreaNb != area) return;
                 Fighter f;

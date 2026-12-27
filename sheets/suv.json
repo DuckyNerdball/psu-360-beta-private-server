@@ -1,0 +1,196 @@
+{
+ "sheet": "suv",
+ "about": "the SUV units' weapons (added 2026-12-27, 'always sega way'). Written by tools/suv.py; what the fields are stands there. A CAST from level 20 calls it once their gauge holds 10000 (823D6B18). dealt, taken: from this percent of the target's full health on, a hit gives this much; AOTI's, a hit dealt in the beta in beta_dealt. aoti: AOTI's most and least percent of a Buster. partners: computer partners and mag forms that wear one, from AOTI's kits. damage_rules suv_count.",
+ "dealt": [
+  [
+   0,
+   25
+  ],
+  [
+   5,
+   40
+  ],
+  [
+   10,
+   60
+  ],
+  [
+   20,
+   90
+  ],
+  [
+   33,
+   150
+  ],
+  [
+   50,
+   300
+  ]
+ ],
+ "taken": [
+  [
+   0,
+   20
+  ],
+  [
+   5,
+   80
+  ],
+  [
+   10,
+   280
+  ],
+  [
+   20,
+   500
+  ],
+  [
+   33,
+   700
+  ],
+  [
+   50,
+   1000
+  ]
+ ],
+ "beta_dealt": [
+  [
+   0,
+   10
+  ],
+  [
+   5,
+   15
+  ],
+  [
+   10,
+   20
+  ],
+  [
+   20,
+   30
+  ],
+  [
+   33,
+   50
+  ],
+  [
+   50,
+   60
+  ]
+ ],
+ "partners": [
+  {
+   "npc": 4,
+   "kit": "Item_a04_Lucaim",
+   "shield": "02010401",
+   "unit": "08040800"
+  },
+  {
+   "npc": 7,
+   "kit": "Item_a07_Lou",
+   "shield": "02010401",
+   "unit": "08040a00"
+  },
+  {
+   "npc": 16,
+   "kit": "Item_a16_Fullyen",
+   "shield": "02010701",
+   "unit": "08040800"
+  },
+  {
+   "npc": 48,
+   "kit": "Item_p07",
+   "shield": "02010900",
+   "unit": "08040c00"
+  },
+  {
+   "npc": 50,
+   "kit": "Item_p09",
+   "shield": "02010900",
+   "unit": "08042100"
+  },
+  {
+   "npc": 52,
+   "kit": "Item_p11",
+   "shield": "02010900",
+   "unit": "08040c00"
+  },
+  {
+   "npc": 54,
+   "kit": "Item_p13",
+   "shield": "02010900",
+   "unit": "08042200"
+  },
+  {
+   "npc": 56,
+   "kit": "Item_p15",
+   "shield": "02010900",
+   "unit": "08040c00"
+  },
+  {
+   "npc": 58,
+   "kit": "Item_p17",
+   "shield": "02010900",
+   "unit": "08042300"
+  },
+  {
+   "npc": 60,
+   "kit": "Item_p19",
+   "shield": "02010900",
+   "unit": "08040c00"
+  },
+  {
+   "npc": 62,
+   "kit": "Item_p21",
+   "shield": "02010900",
+   "unit": "08042400"
+  },
+  {
+   "npc": 64,
+   "kit": "Item_p23",
+   "shield": "02010900",
+   "unit": "08040c00"
+  },
+  {
+   "npc": 66,
+   "kit": "Item_p25",
+   "shield": "02010900",
+   "unit": "08042500"
+  }
+ ],
+ "columns": [
+  "number",
+  "code",
+  "name",
+  "most",
+  "least",
+  "accuracy",
+  "element",
+  "element_percent",
+  "reaction",
+  "status",
+  "bit",
+  "level",
+  "flags",
+  "angle",
+  "height",
+  "reach",
+  "every",
+  "aoti"
+ ],
+ "rows": [
+  {"number": 1, "code": "08040800", "name": "Hegel Buster", "most": 6.5, "least": 550, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "ATP down", "bit": "4000", "level": 2, "flags": 2, "angle": 5461, "height": 100, "reach": 25, "every": 10, "aoti": [900, 800]},
+  {"number": 2, "code": "08040900", "name": "Rafal Buster", "most": 6.8, "least": 580, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 5, "status": "DFP down", "bit": "8000", "level": 2, "flags": 2, "angle": 5461, "height": 100, "reach": 25, "every": 10, "aoti": [680, 580]},
+  {"number": 3, "code": "08040a00", "name": "Blitz Buster", "most": 7.2, "least": 600, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "stun", "bit": "80", "level": 2, "flags": 2, "angle": 5461, "height": 100, "reach": 20, "every": 20, "aoti": [1000, 900]},
+  {"number": 4, "code": "08040b00", "name": "Grom Buster", "most": 8.5, "least": 730, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 5, "status": "shock", "bit": "8", "level": 2, "flags": 2, "angle": 5461, "height": 100, "reach": 20, "every": 20, "aoti": [850, 730]},
+  {"number": 5, "code": "08040d00", "name": "Meteor Buster", "most": 10.0, "least": 900, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "confusion", "bit": "100", "level": 2, "flags": 6, "angle": 16384, "height": 100, "reach": 7, "every": 15, "aoti": [1000, 900]},
+  {"number": 6, "code": "08040c00", "name": "Sturm Buster", "most": 4.5, "least": 300, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "burn", "bit": "1", "level": 2, "flags": 2, "angle": 32768, "height": 100, "reach": 30, "every": 15, "aoti": [500, 450]},
+  {"number": 7, "code": "08042100", "name": "Hegel Attacker", "most": 7.5, "least": 650, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "ATP down", "bit": "4000", "level": 3, "flags": 1, "angle": 5461, "height": 100, "reach": 25, "every": 10, "aoti": []},
+  {"number": 8, "code": "08042200", "name": "Rafal Attacker", "most": 7.8, "least": 680, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 5, "status": "DFP down", "bit": "8000", "level": 3, "flags": 1, "angle": 5461, "height": 100, "reach": 25, "every": 10, "aoti": []},
+  {"number": 9, "code": "08042300", "name": "Blitz Attacker", "most": 8.2, "least": 700, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "stun", "bit": "80", "level": 3, "flags": 1, "angle": 5461, "height": 100, "reach": 20, "every": 20, "aoti": []},
+  {"number": 10, "code": "08042400", "name": "Grom Attacker", "most": 9.5, "least": 830, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 5, "status": "shock", "bit": "8", "level": 3, "flags": 1, "angle": 5461, "height": 100, "reach": 20, "every": 20, "aoti": []},
+  {"number": 11, "code": "08042500", "name": "Meteor Attacker", "most": 12.0, "least": 1000, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "confusion", "bit": "100", "level": 3, "flags": 5, "angle": 16384, "height": 100, "reach": 7, "every": 15, "aoti": []},
+  {"number": 12, "code": "08042600", "name": "Sturm Attacker", "most": 5.5, "least": 400, "accuracy": 100, "element": 0, "element_percent": 20, "reaction": 4, "status": "burn", "bit": "1", "level": 3, "flags": 1, "angle": 32768, "height": 100, "reach": 30, "every": 15, "aoti": []}
+ ]
+}

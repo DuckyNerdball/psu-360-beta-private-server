@@ -4,6 +4,7 @@ at block 1's enemies (0102 kind 2, then the hit naming the Staff). Each damaging
 Foie reaches level 2 there and then (since 0.6.243, added 2026-12-22), and the city's bag names level 2 on the Staff.
 usage: python -I tools/techbot.py <account json holding a character> [host]"""
 import base64, json, os, re, socket, struct, sys, time
+from savefile import read_save, write_save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'lootbot.py'), encoding='utf-8').read()
@@ -39,11 +40,11 @@ for _ in range(40):                 # saves are written in the background every 
 time.sleep(0.5)
 if not os.path.exists(path):
     raise SystemExit('no account file ' + path + ': run against a test server with json storage (mongo_uri empty)')
-saved = open(path, encoding='utf-8-sig').read()
+saved = read_save(path)
 given = '{"Code":%d,"Name":"Foie","Level":1,"Exp":18}' % int(BULLET, 16)
 saved = saved.replace('"Items":[', '"Items":[{"Id":%d,"Code":%d,"Count":1,"Type":1,"Equipped":0,"PpUsed":0,"Name":"Staff","Technics":[]},' % (STAFF_ID, STAFF), 1)
 saved = re.sub(r'"Arts":\[(\]?)', lambda m: '"Arts":[' + given + (']' if m.group(1) else ','), saved, count=1)
-open(path, 'w', encoding='utf-8').write(saved)
+write_save(path, saved)
 
 g, bag = login(None)
 until(g, '0236')

@@ -16,6 +16,12 @@ How the beta finds an item's explanation (found 2026-12-22):
    the CRI partition table ((count + 0x8E) x 2 bytes); ADXF reads the real count from the AFS header (825D3B48, at most 0x10000) and writes a
    u16 for every entry into that table without checking it, so an AFS with more entries than the count would overrun it. The game patch rows
    items-explain-* (sheets/game_patch.json) give all four CAP; this tool never writes more than CAP entries.
+
+ROOM (written 2026-12-27; count again before you add): with the technics (0.6.453), the mags' types and the PSP bullets in, 4,550 of the 4,608 entries are taken: 58 are left. Do not just raise CAP: a game with an older patch
+registers 4,608 and would read past its table with a longer archive. What can be had instead, no entry added: about 340 entries nobody reads any more, the old places of lists that were moved behind the end:
+   339-450 costumes (groups 5-8), 459-474 costumes (11), 509-554 and 745-832 general items (6, 22), 2226-2238 and 2432-2443 GRM weapons (5, 22), 2758-2769 Yohmei (24), 3070-3081, 3166-3177, 3286-3309, 3346-3357 Kubara (0, 8, 18, 19, 23).
+   A new list there may not BEGIN at one of Sega's original starts (Index.size holds it for the old, short one), and check that no tool's undo comes back to them. Taken already: 211-266 (tools/mag_types.py). Keep off 91-210: tools/pspi_bullets.py
+   has laid the bullets' lists anew in 91-170, and the undo of tools/pspi_technics.py and pspi_bullets.py comes back to 91-210.
  - So entries are never inserted: a group that needs more lines is copied whole to the end of the AFS (old entries, then the new lines) and
    only its u16 in itemExplaneIndex changes. Nothing else moves. A group that already is the last block grows in place.
    A group's size = the next higher first of any list (or the entry count) - its first; the old place of a moved group then reads as part of

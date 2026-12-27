@@ -25,8 +25,22 @@ namespace PsuServer.Data
         public int Element, ElementPercent;      // a synthesized weapon's or line's own element (1-6, sheets/elements.json numbers) and %, 0 = its table's (synthesis.json element_rows)
         public int GrindLimit, CritAtp, CritElement;   // a critical success's mark (grind_rates.json critical_*): the weapon's own limit (0 = its row's), the extra attack and element % its criticals added
         public int Disc;      // a Mission Disc's PSP number + 1, 0 not drawn yet (InfinityDiscs.NumberIn, added 2026-12-25)
+        public int ArtLevel;      // a disc a learned art went back into: the level it had, 0 for a disc as it is sold (Lobby.ReturnArt, added 2026-12-27)
         public string Name = "";
+        internal KnownArt KitArt;      // a computer partner's weapon: the art Sega put on it (PartnerArts, added 2026-12-27); never saved
         public List<int> Technics = new List<int>();    // 0105 action 3: a rod's or wand's technic on each button, by its art code (added 2026-12-22; saves before kept its place in the art list, BagFile.ArtAt, turned into codes as they load: BagFile.LinksByCode), 0 = none; any other weapon: [its linked art's code]
+
+        /// <summary>
+        /// This item, or so many of it, for another place: a shop, a mag, the floor, another bag. Everything it has goes along, also what is added here one day: until 2026-12-27 each of those places listed the
+        /// fields by hand, and the floor kept a weapon's name only, so its grind, element and the rest were gone. Whoever takes it gives it an id; it is worn by nobody.
+        /// </summary>
+        public BagItem Copy(int count)
+        {
+            var c = (BagItem)MemberwiseClone();
+            c.Id = 0; c.Count = count; c.Equipped = 0; c.OffPalette = 0;
+            c.Technics = new List<int>(Technics ?? new List<int>());
+            return c;
+        }
     }
 
     /// <summary>A photon art a character has learned (photon_arts row by Code, the level byte left 0): Level from 1, Exp the total ever gained.</summary>
@@ -36,6 +50,7 @@ namespace PsuServer.Data
         public string Name = "";
         public int Level = 1;
         public long Exp;
+        internal bool FromKit;      // on a partner's weapon, not learned: its own level, no experience (added 2026-12-27)
     }
 
     public sealed class Character
@@ -50,6 +65,7 @@ namespace PsuServer.Data
         public string MagName = "";      // the name given to the mag in the room
         public string MagText = "";      // the game's own 0xF8 bytes about the mag (1319), base64
         public List<int> StoryCards = new List<int>();      // story partner cards (by npc) not in the database's list: all of them without MongoDB, else ones still to be written there (added 2026-12-24)
+        public List<int> CardNews = new List<int>();      // story cards earned (by npc) that the player hasn't been handed and told of yet: noted the moment the story ends, before MongoDB is asked (added 2026-12-27)
         public bool MagCardHeld;         // the player holds their mag's partner card (its card in their list in PSU / mags / 'partner cards'); not saved here, read with the list
         public int MagSong = -1;         // the Jukebox song the room plays (130D kind 0x18), -1 none picked
         public int MagForm;              // the mag's form, 0 to 0x28 (1327 +0x930, S2C 1312)
@@ -59,9 +75,12 @@ namespace PsuServer.Data
         public string[] MagBoardJobs = new string[Generated.MagActs.BoardSlots];     // each slot's synthesis under way: "product count finishUtcTicks" (hex code), null none (synthesis.json timer)
         public string[] MagBoardPaid = new string[Generated.MagActs.BoardSlots];     // what each of those took: "finishUtcTicks code:count,..." (added 2026-12-26), so that a cancelled one gives back just that whatever its recipe is by then
         public int[] MagBoardsUsed = new int[Generated.MagActs.BoardSlots];     // how many times each slot's board has been used (synthesis.json board_byte: its uses; the game's slot +0x27)
-        public List<BagItem> MagStored = new List<BagItem>();     // what the mag keeps (Your Room's storage, 130F); with MongoDB the player's mag file's storage list wins (Storage.MagItems)
+        public SharedList<BagItem> MagStored = new SharedList<BagItem>();     // what the mag keeps (Your Room's storage, 130F); with MongoDB the player's mag file's storage list wins (Storage.MagItems)
         public string MagKey = "";       // whose mag document is whose: "<xuid>:<slot>:<letters>", made with the character; empty: made before 2026-12-25, "<xuid>:<slot>" (Storage.MagHome)
         [System.Web.Script.Serialization.ScriptIgnore] public string Xuid = "", MagFolder = "";      // the account it belongs to; its collection in the mags' database, once found
+        [System.Web.Script.Serialization.ScriptIgnore] public List<Dictionary<string, object>> MagOdd;      // entries of the mag document's storage the server can't name (Storage.StoredEntries), null: not read yet
+        public SharedList<BagItem> Aside = new SharedList<BagItem>();      // things of the bag the server doesn't know at the moment, or that found no room: kept here, back in the bag when they are known (BagFile.Check, added 2026-12-26)
+        [System.Web.Script.Serialization.ScriptIgnore] public int Gauge;      // the SUV gauge, 0 to 10000: never saved, a city empties it (Suv, added 2026-12-27)
         [System.Web.Script.Serialization.ScriptIgnore] public bool View;      // a copy somebody else reads (Storage.MagView): nothing is written from it
         public bool MagDue;              // MongoDB missed a change of this mag: what this save has is newer than the mag document, and goes there before it is read again (Storage.MagCaughtUp; added 2026-12-25)
         public string[] RoomGoods = new string[RoomGoodSlots];     // Your Room's 32 goods slots (C2S 130B, Lobby.RoomGood): "<code hex> <name>" of the good placed there, null or "" empty (added 2026-12-22)
@@ -72,15 +91,15 @@ namespace PsuServer.Data
         public bool RoomShop;            // their shop is open: the room has the shop in front (Sega's Open Shop ticket 0B021900; Close Shop 0B021A00 ends it; added 2026-12-25)
         public int RoomLoads;            // AOTI rooms this player's game started to load since the last one it finished (1328): too many, and they get the beta's own maps (added 2026-12-25)
         public RoomShop Shop;            // what the room has for sale (Storage.ShopOf, RoomShops.cs): here without MongoDB; with it in the player's mag document, "shop" (added 2026-12-25)
-        public List<long> ShopGot = new List<long>();      // numbers of purchases in this save whose note the seller's shop still has (Storage.Buy; added 2026-12-25)
+        public SharedList<long> ShopGot = new SharedList<long>();      // numbers of purchases in this save whose note the seller's shop still has (Storage.Buy; added 2026-12-25)
         public List<RoomVisit> RoomVisitors = new List<RoomVisit>();     // who came to this character's room, newest first (the Vision phone's visitor log, RoomVisits.cs; added 2026-12-25)
         public int RoomVisitorCount;     // how many visits there were in all ('Visitors so far')
         public List<RoomVisit> RoomsVisited = new List<RoomVisit>();     // whose rooms this character went to, newest first ('Recently visited rooms')
         public int RoomLock = -1;        // the room lock's number, 0 to 9999; -1 not locked
         public float X, Y, Z, Dir;
         public Dictionary<string, Spot> Spots = new Dictionary<string, Spot>();  // last spot in each place
-        public List<BagItem> Items = new List<BagItem>();                        // their bag, filled from the starter gear the first time
-        public List<KnownArt> Arts = new List<KnownArt>();                       // photon arts learned, starter ones the first time, the rest from disks
+        public SharedList<BagItem> Items = new SharedList<BagItem>();                        // their bag, filled from the starter gear the first time
+        public SharedList<KnownArt> Arts = new SharedList<KnownArt>();                       // photon arts learned, starter ones the first time, the rest from disks
         public string Palette = "";      // the game's own palette (0109): right, left, item lists, base64
         public long Meseta;
         public int Level = 1;            // worked out from Exp as it grows
@@ -138,13 +157,16 @@ namespace PsuServer.Data
 
         public Storage(Settings s)
         {
+            MagTypes.Settle(s.GameDir);      // before anything knows an item (added 2026-12-26)
             dataDir = s.DataDir;
             dir = Path.Combine(s.DataDir, "accounts");
             Directory.CreateDirectory(dir);
             LoadKey(s.DataDir);
+            FinishSavedFiles();      // added 2026-12-26
             ImportedMissions.DataDir = ContentShare.DataFolder(s.GameDir ?? "");      // before the MongoDB return, so maps and music not in the game are left out without MongoDB too (added 2026-12-22)
             try
             {
+                TurnMagFiles();      // sheets/mag_types.json moved: before anything reads an account (added 2026-12-26)
                 if (string.IsNullOrEmpty(s.MongoUri)) { MissionLayouts.LoadTest(); return; }      // practice servers' saved missions (added 2026-12-23)
                 MongoLite.Said = t => Log.Info(t);
                 var uri = new Uri(s.MongoUri);
@@ -162,6 +184,7 @@ namespace PsuServer.Data
                 catch (Exception e) { Log.Warn("mags: no copy could be kept before the documents get their owners: " + e.Message); }
                 Log.Info("player data: MongoDB " + uri.Host + " database " + s.MongoDb + " collection " + s.MongoCollection);
                 missions = new MongoLite(uri.Host, uri.Port > 0 ? uri.Port : 27017, s.MongoDb + ImportedMissions.Database, s.MongoCollection, 1500);
+                TurnMagDatabases(uri, s.MongoCollection);      // added 2026-12-26
                 LobbyEdits.TakeSheet();
                 try { using (var lobbies = new MongoLite(uri.Host, uri.Port > 0 ? uri.Port : 27017, s.MongoDb + LobbyEdits.Database, s.MongoCollection, 1500)) { LobbyEdits.Load(lobbies); TalkEdits.Load(lobbies); } }     // the Lobby editor's NPCs and counters, before the missions that may list at them
                 catch (Exception e) { Log.Warn("lobbies: the Level Editor's lobby changes were not read (" + e.Message + ")"); }
@@ -238,7 +261,7 @@ namespace PsuServer.Data
                     if (ImportedMissions.OwnDrops.Contains(m.Group)) continue;     // the Mission Importer wrote this mission's drops: they stay exactly as written
                     string list = DropListOf(m);
 
-                    var have = new HashSet<string>(drops.All(list).Select(d => Text(d, "_id")));
+                    var have = new HashSet<string>(drops.All(list).SelectMany(d => new[] { Text(d, "_id"), Text(d, "_id").Length > 8 ? Text(d, "_id").Substring(0, Text(d, "_id").Length - 8) + Code(Text(d, "_id").Substring(Text(d, "_id").Length - 8)).ToString("x8") : "" }));      // a mag's row keeps the id it was made with
                     var add = new List<object>();
                     int moved = 0;
                     foreach (var doc in old.Where(d => Text(d, "mission") == m.Id).Select(DropFieldsFirst))
@@ -356,10 +379,10 @@ namespace PsuServer.Data
             var used = new HashSet<uint>(Zones.Starter.Select(i => i.Code));
             foreach (var counter in Shops.Rows) used.UnionWith(ShopItems(counter).Select(i => i.Code));
             foreach (var m in Counters.Missions)
-                used.UnionWith(drops.All(DropListOf(m)).Select(d => Text(d, "item")).Where(t => t.Length == 8).Select(t => Convert.ToUInt32(t, 16)));
+                used.UnionWith(drops.All(DropListOf(m)).Select(d => Text(d, "item")).Where(t => t.Length == 8).Select(t => MagTypes.Now(Convert.ToUInt32(t, 16))));
             used.UnionWith(Loot.RewardRows().Select(r => r.Code));
             int added = 0, removed = 0;
-            var importedRows = importedItems.Select(x => new Shops.CatalogItem { Code = x.Code, Name = x.Name, Folder = x.Category + " - " + x.Type, Price = x.Price, Sell = x.Sell });
+            var importedRows = importedItems.Where(x => !MagTypes.Is(x.Code)).Select(x => new Shops.CatalogItem { Code = x.Code, Name = x.Name, Folder = x.Category + " - " + x.Type, Price = x.Price, Sell = x.Sell });
             foreach (var folder in Shops.Catalog.Concat(importedRows).GroupBy(i => i.Folder))
             {
                 var have = unused.All(folder.Key);
@@ -403,7 +426,8 @@ namespace PsuServer.Data
                 string S(string k) => r.TryGetValue(k, out var v) && v != null ? Convert.ToString(v) : "";
                 int N(string k) => r.TryGetValue(k, out var v) && v != null ? Convert.ToInt32(v) : 0;
                 if (!uint.TryParse(S("item"), System.Globalization.NumberStyles.HexNumber, null, out uint code) || S("detail").Length != 0x30) continue;
-                BagFile.AddImported(code, S("name"), S("detail"), S("tail"), S("equip"), S("grindPp"), S("grindAtp"), N("price"), N("sell"));
+                if (MagTypes.Gone(code)) continue;      // a mag's other number (sheets/mag_types.json): its row under the one that counts stands here too (added 2026-12-26)
+                BagFile.AddImported(code, S("name"), S("detail"), MagTypes.HandIn(code, S("tail")), S("equip"), S("grindPp"), S("grindAtp"), N("price"), N("sell"));
                 if (r.ContainsKey("magWait")) BagFile.AddRMag(code);      // an R-Mag (added 2026-12-10): never a palette row of its own
                 importedItems.Add((code, S("name"), S("type"), N("price"), N("sell"), S("category").Length > 0 ? S("category") : S("type").StartsWith("Mags") ? "Mags" : "Weapons"));      // mags imported before 0.6.293 have no category
             }
@@ -431,9 +455,11 @@ namespace PsuServer.Data
                 string name = r.TryGetValue("name", out var n) && n != null && Convert.ToString(n).Trim().Length > 0 ? Convert.ToString(n).Trim() : null;
                 int? price = r.TryGetValue("price", out var pr) && pr != null ? Math.Max(0, Convert.ToInt32(pr)) : (int?)null;
                 int? sell = r.TryGetValue("sell", out var se) && se != null ? Math.Max(0, Convert.ToInt32(se)) : (int?)null;
+                bool other = MagTypes.Gone(code);      // an edit made under a mag's other number: its name and prices; the numbers of its row name the model too and stay out (added 2026-12-26)
+                code = MagTypes.Now(code);
                 itemEdits[code] = (name, price, sell);
                 string Hex(string k) => r.TryGetValue(k, out var v) && v != null ? Convert.ToString(v) : null;
-                if ((Hex("detail") ?? "").Length == 0x30)      // stats changed in the game's table by the Item Manager: the server's numbers for them too
+                if (!other && (Hex("detail") ?? "").Length == 0x30)      // stats changed in the game's table by the Item Manager: the server's numbers for them too
                     BagFile.SetDetail(code, Hex("detail"), Hex("tail"), Hex("equip"), Hex("grindPp"), Hex("grindAtp"));
                 foreach (var c in Shops.Catalog.Where(x => x.Code == code)) { if (name != null) c.Name = name; if (price != null) c.Price = price.Value; if (sell != null) c.Sell = sell.Value; }
                 foreach (var v in Shops.Values.Where(x => x.Code == (code & 0xFFFFFF3F))) { if (price != null) v.Price = price.Value; if (sell != null) v.Sell = sell.Value; }
@@ -464,7 +490,7 @@ namespace PsuServer.Data
             {
                 foreach (var list in Counters.Missions.Select(DropListOf).Distinct())
                     foreach (var t in drops.All(list).Select(d => Text(d, "item")).Where(t => t.Length == 8))
-                        if (uint.TryParse(t, System.Globalization.NumberStyles.HexNumber, null, out uint c)) Use(c, "Drops: " + list);
+                        if (uint.TryParse(t, System.Globalization.NumberStyles.HexNumber, null, out uint c)) Use(MagTypes.Now(c), "Drops: " + list);
             }
             else
             {
@@ -474,7 +500,7 @@ namespace PsuServer.Data
             foreach (var r in Loot.RewardRows()) Use(r.Code, "Mission reward");
             var every = new List<string>();
             int order = 0, files = 0;
-            var importedRows = importedItems.Select(x => new Shops.CatalogItem { Code = x.Code, Name = x.Name, Folder = x.Category + " - " + x.Type, Price = x.Price, Sell = x.Sell });      // its own section: Weapons, Clothes, Mags
+            var importedRows = importedItems.Where(x => !MagTypes.Is(x.Code)).Select(x => new Shops.CatalogItem { Code = x.Code, Name = x.Name, Folder = x.Category + " - " + x.Type, Price = x.Price, Sell = x.Sell });      // its own section: Weapons, Clothes, Mags
             foreach (var folder in Shops.Catalog.Concat(importedRows).GroupBy(i => i.Folder))
             {
                 int dash = folder.Key.IndexOf(" - ");
@@ -619,7 +645,7 @@ namespace PsuServer.Data
         static Zones.Drop FromDropDocument(Dictionary<string, object> d, string group, int roll)
         {
             return new Zones.Drop {
-                Group = group, Roll = roll, Code = uint.Parse(Text(d, "item"), System.Globalization.NumberStyles.HexNumber), Name = Text(d, "name"),
+                Group = group, Roll = roll, Code = MagTypes.Now(uint.Parse(Text(d, "item"), System.Globalization.NumberStyles.HexNumber)), Name = Text(d, "name"),
                 Percent = (float)Convert.ToDouble(d["percent"], System.Globalization.CultureInfo.InvariantCulture), Amount = Number(d, "amount", 1), AmountMax = Number(d, "amountMax", 0), Tier = Text(d, "tier") };
         }
 
@@ -686,7 +712,7 @@ namespace PsuServer.Data
         {
             if (IsSim(xuid)) return m.Id + SimInstance + System.Threading.Interlocked.Increment(ref simInstances);
             var loot = MissionLoot(city, m.Id);
-            string id = m.Id + "-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+            string id = m.Id + "-" + NextInstance();
             var doc = new Dictionary<string, object> {
                 { "_id", id }, { "city", city }, { "mission", m.Id }, { "questId", m.Quest }, { "rank", m.Rank }, { "xuid", xuid }, { "character", character },
                 { "state", "started" }, { "started", DateTime.UtcNow },
@@ -702,6 +728,15 @@ namespace PsuServer.Data
                 catch (Exception e) { Log.Warn("MongoDB write failed, the mission runs without a record: " + e.Message); }
             }
             return id;
+        }
+
+        static long lastInstance;
+        /// <summary>The moment, and never the same twice: two parties that started one mission in the same millisecond had one instance between them, one's creatures and drops in the other's (added 2026-12-27).</summary>
+        internal static string NextInstance()
+        {
+            long now = long.Parse(DateTime.UtcNow.ToString("yyyyMMddHHmmssfff")), last;
+            do last = System.Threading.Interlocked.Read(ref lastInstance); while (System.Threading.Interlocked.CompareExchange(ref lastInstance, Math.Max(now, last + 1), last) != last);
+            return Math.Max(now, last + 1).ToString();
         }
 
         static object CopyOfDrop(Zones.Drop d)
@@ -838,7 +873,7 @@ namespace PsuServer.Data
                 if (owner != mine)
                 {
                     if (owner.Length > 0 || d != null && (n > 1 || c.MagKey.Length > 0)) continue;
-                    if (d == null && (c.MagStored.Count > 0 || c.MagMeseta > 0 || c.MagBoards.Any(b => !string.IsNullOrEmpty(b)))) c.MagDue = !c.View;      // MongoDB never had this mag: what the json file has of it goes in
+                    if (d == null && (c.MagStored.Count > 0 || c.MagMeseta > 0 || c.MagForm > 0 || c.MagStats.Any(v => v > 0) || c.MagBoards.Any(b => !string.IsNullOrEmpty(b)))) c.MagDue = !c.View;      // MongoDB never had this mag: what the json file has of it goes in
                     if (c.View || d == null && !claim) return folder;      // nothing there yet, and nothing to put there: not theirs until something is
                     SetMag(folder, new Dictionary<string, object> { { MagOwnerField, mine } });
                     if (n > 1) Log.Info("mags: " + c.Name + " of " + c.Xuid + " has " + magsDatabase + " / " + folder + ": " + first + " is another character's");
@@ -871,7 +906,7 @@ namespace PsuServer.Data
         /// (name, item code, count, grind ...), which a host may change; an entry whose name and code the game doesn't have is left out. The character's own
         /// copy (MagStored) is kept in step and is what counts without MongoDB or when it can't be read.
         /// </summary>
-        public List<BagItem> MagItems(Character c)
+        public SharedList<BagItem> MagItems(Character c)
         {
             List<Dictionary<string, object>> docs = null;
             lock (gate)
@@ -888,20 +923,20 @@ namespace PsuServer.Data
             }
             if (docs == null) return c.MagStored;
             var list = new List<BagItem>();
+            var odd = new List<Dictionary<string, object>>();
             foreach (var d in docs)
             {
                 string name = Str(d, "name").Trim();
                 uint code = Code(Str(d, "item"));
-                var named = name == "" ? null : Shops.Catalog.Where(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
-                string imported = code == 0 ? null : BagFile.ImportedName(code);      // an item only dev/Imported Items.json knows (AOTI's weapons, clothes, mags ...): left out here until 2026-12-26, and gone for good with the next change of the storage
-                var item = named?.FirstOrDefault(x => x.Code == code) ?? (imported != null && (name == "" || string.Equals(imported, name, StringComparison.OrdinalIgnoreCase)) ? new Shops.CatalogItem { Code = code, Name = imported } : named != null && named.Count > 0 ? named[0] : Shops.Catalog.FirstOrDefault(x => code != 0 && x.Code == code));
-                if (item == null) { Log.Warn("mag storage: " + c.Name + " has an item the game doesn't have, left out: " + (name != "" ? name : Str(d, "item"))); continue; }
+                var item = BagFile.ItemOf(name, code);
+                if (item == null) { Log.Warn("mag storage: " + c.Name + " has an item the server can't name, kept but not shown: " + (name != "" ? name : Str(d, "item"))); odd.Add(d); continue; }
+                if (list.Count >= Generated.MagActs.Capacity) { odd.Add(d); continue; }
                 list.Add(new BagItem { Code = item.Code, Name = item.Name, Type = (int)(item.Code >> 24), Count = Math.Max(1, (int)Number(d, "count")),
-                    Disc = (int)Number(d, "disc"), Grind = (int)Number(d, "grind"), GrindLimit = (int)Number(d, "grindLimit"), CritAtp = (int)Number(d, "critAtp"), CritElement = (int)Number(d, "critElement"), Element = (int)Number(d, "element"), ElementPercent = (int)Number(d, "elementPercent"), PpUsed = (int)Number(d, "ppUsed") });
-                if (list.Count >= Generated.MagActs.Capacity) break;
+                    Disc = (int)Number(d, "disc"), ArtLevel = (int)Number(d, "artLevel"), Grind = (int)Number(d, "grind"), GrindLimit = (int)Number(d, "grindLimit"), CritAtp = (int)Number(d, "critAtp"), CritElement = (int)Number(d, "critElement"), Element = (int)Number(d, "element"), ElementPercent = (int)Number(d, "elementPercent"), PpUsed = (int)Number(d, "ppUsed"),
+                    Technics = TechnicsIn(d) });
             }
-            c.MagStored = list;
-            return list;
+            c.MagOdd = odd;
+            return c.MagStored = new SharedList<BagItem>(list);
         }
 
         /// <summary>The Meseta in a character's mag: "meseta" in the mag document, which a host may change; the save's copy without MongoDB.</summary>
@@ -1011,18 +1046,30 @@ namespace PsuServer.Data
         /// <summary>
         /// A story's card given to a player (added 2026-12-24), theirs for good until the server takes it away ('kept forever until the server says to take it away'):
         /// with MongoDB the list in PSU / mags / 'partner cards' is what they have, so a card a host takes out there is gone; without it their save holds it.
-        /// False when they have it already.
+        /// NoteStoryCard has put it into the save; this brings it into the list, and says which cards the player has to be told of: not one they held already.
         /// </summary>
-        public bool GiveStoryCard(Character c, int npc)
+        public List<int> NewStoryCards(Character c) { lock (gate) { WriteStoryCards(c); return c.CardNews; } }
+
+        readonly object storyCards = new object();      // a character's StoryCards and CardNews: never held while MongoDB is asked
+
+        /// <summary>
+        /// The first thing when a story ends (added 2026-12-27): its card goes into the save, and that it is still to be handed out. Asks MongoDB nothing: until then a card was noted only after the arrival at home
+        /// and two questions to MongoDB, so a server stopped in those seconds left no trace of it. False: nothing to note, they hold it (without MongoDB the save says so).
+        /// </summary>
+        public bool NoteStoryCard(Character c, int npc)
         {
-            lock (gate)
+            if (StoryCard(npc) == null) return false;
+            lock (storyCards)
             {
-                if (StoryCard(npc) == null || PartnerCardsOf(c).Any(x => x.Kind == "story" && x.Npc == npc)) return false;
-                c.StoryCards.Add(npc);
-                WriteStoryCards(c);
+                if (c.CardNews.Contains(npc) || c.StoryCards.Contains(npc)) return false;
+                c.StoryCards = c.StoryCards.Concat(new[] { npc }).ToList();
+                c.CardNews = c.CardNews.Concat(new[] { npc }).ToList();
                 return true;
             }
         }
+
+        /// <summary>The player has been told of it, or holds it already.</summary>
+        public void CardTold(Character c, int npc) { lock (storyCards) c.CardNews = c.CardNews.Where(x => x != npc).ToList(); }
 
         /// <summary>The save's story cards into the database's list, and out of the save once they are there; they stay in the save while it can't be written.</summary>
         void WriteStoryCards(Character c)
@@ -1032,11 +1079,13 @@ namespace PsuServer.Data
             {
                 string key = MagHome(c, claim: true);
                 var cards = CardsIn(PartnerCardsDoc(), key).Select(d => (object)d).ToList();
-                foreach (var card in c.StoryCards.Distinct().Select(StoryCard).Where(x => x != null))
-                    if (!cards.OfType<Dictionary<string, object>>().Any(d => Str(d, "kind") == "story" && (int)Number(d, "npc") == card.Npc))
+                var due = c.StoryCards;
+                foreach (var card in due.Distinct().Select(StoryCard).Where(x => x != null))
+                    if (cards.OfType<Dictionary<string, object>>().Any(d => Str(d, "kind") == "story" && (int)Number(d, "npc") == card.Npc)) CardTold(c, card.Npc);      // the story played again: nothing new
+                    else
                         cards.Add(new Dictionary<string, object> { { "name", card.Name }, { "kind", card.Kind }, { "npc", card.Npc }, { "race", (int)card.Race }, { "sex", (int)card.Sex }, { "class", (int)card.Job }, { "comment", card.Comment } });
                 mongo.Upsert(Generated.MagActs.PartnerCardsCollection, Generated.MagActs.PartnerCardsDoc, new Dictionary<string, object> { { "players." + key, cards } }, mainDatabase);
-                c.StoryCards.Clear();
+                lock (storyCards) c.StoryCards = c.StoryCards.Where(x => !due.Contains(x)).ToList();      // one noted meanwhile stays
             }
             catch (Exception e) { Log.Warn("MongoDB write failed, " + c.Name + "'s new partner cards wait in their save: " + e.Message); }
         }
@@ -1172,6 +1221,22 @@ namespace PsuServer.Data
         }
 
         /// <summary>One stored item as its entry in the mag document's storage list.</summary>
+        /// <summary>A mag's storage as its document has it: what the player sees, then the entries the server couldn't name when it read them, just as they were (added 2026-12-26: what
+        /// can't be named stays as it is and is never written away).</summary>
+        List<object> StoredEntries(Character c, SharedList<BagItem> stored) => stored.Select(it => (object)StoredEntry(it)).Concat((c.MagOdd ?? (c.MagOdd = OddInDocument(c))).Select(d => (object)d)).ToList();
+
+        /// <summary>The same entries straight from the document, for a mag that is written before it was read (MagCaughtUp). It asks nothing else, and a read that fails is thrown on, so that
+        /// nothing is written over what couldn't be seen.</summary>
+        List<Dictionary<string, object>> OddInDocument(Character c)
+        {
+            var d = MagDoc(MagHome(c));
+            var all = d != null && d.TryGetValue(Generated.MagActs.StorageField, out var v) && v is List<object> l ? l.OfType<Dictionary<string, object>>().ToList() : new List<Dictionary<string, object>>();
+            var known = all.Where(x => BagFile.ItemOf(Str(x, "name").Trim(), Code(Str(x, "item"))) != null).Take(Generated.MagActs.Capacity).ToList();
+            return all.Where(x => !known.Contains(x) && !(c.MagDue && c.MagStored.Any(i => (uint)i.Code == Code(Str(x, "item"))))).ToList();      // a player's newer copy that has it says how many
+        }
+
+        static List<int> TechnicsIn(Dictionary<string, object> d) => d.TryGetValue("technics", out var t) && t is List<object> l ? l.Select(x => Convert.ToInt32(x)).ToList() : new List<int>();
+
         static Dictionary<string, object> StoredEntry(BagItem it)
         {
             var f = new Dictionary<string, object> { { "name", it.Name }, { "item", ((uint)it.Code).ToString("x8") }, { "count", it.Count } };
@@ -1182,6 +1247,8 @@ namespace PsuServer.Data
             if (it.Element != 0) { f["element"] = it.Element; f["elementPercent"] = it.ElementPercent; }
             if (it.PpUsed != 0) f["ppUsed"] = it.PpUsed;
             if (it.Disc != 0) f["disc"] = it.Disc;
+            if (it.ArtLevel != 0) f["artLevel"] = it.ArtLevel;
+            if (it.Technics != null && it.Technics.Count > 0) f["technics"] = it.Technics.Select(x => (object)x).ToList();      // the mag's storage forgot them with MongoDB (2026-12-27)
             return f;
         }
 
@@ -1242,7 +1309,7 @@ namespace PsuServer.Data
             {
                 if (slots[i] == null) continue;
                 uint code = (uint)(slots[i][4] << 24 | slots[i][5] << 16 | slots[i][6] << 8 | slots[i][7]);
-                list.Add(new Dictionary<string, object> { { "slot", i }, { "name", Shops.Catalog.FirstOrDefault(x => x.Code == code)?.Name ?? "" }, { "item", code.ToString("x8") }, { "block", Convert.ToBase64String(slots[i]) }, { "used", i < c.MagBoardsUsed.Length ? c.MagBoardsUsed[i] : 0 }, { "job", i < c.MagBoardJobs.Length ? c.MagBoardJobs[i] ?? "" : "" }, { "paid", i < c.MagBoardPaid.Length ? c.MagBoardPaid[i] ?? "" : "" } });
+                list.Add(new Dictionary<string, object> { { "slot", i }, { "name", BagFile.NameOf(code) }, { "item", code.ToString("x8") }, { "block", Convert.ToBase64String(slots[i]) }, { "used", i < c.MagBoardsUsed.Length ? c.MagBoardsUsed[i] : 0 }, { "job", i < c.MagBoardJobs.Length ? c.MagBoardJobs[i] ?? "" : "" }, { "paid", i < c.MagBoardPaid.Length ? c.MagBoardPaid[i] ?? "" : "" } });
             }
             return list;
         }
@@ -1271,7 +1338,7 @@ namespace PsuServer.Data
                 if (!c.MagDue) return true;
                 var slots = c.MagBoards.Select(b => string.IsNullOrEmpty(b) ? null : Convert.FromBase64String(b)).ToArray();
                 var f = MagStatusFields(MagLevel(c), c.MagForm, c.MagStats);
-                f[Generated.MagActs.StorageField] = c.MagStored.Select(it => (object)StoredEntry(it)).ToList();
+                f[Generated.MagActs.StorageField] = StoredEntries(c, c.MagStored);
                 f[Generated.MagActs.MesetaField] = c.MagMeseta;
                 f[Generated.MagActs.BoardsField] = BoardEntries(c, slots);
                 SetMag(MagHome(c, claim: true), f);
@@ -1286,7 +1353,7 @@ namespace PsuServer.Data
         public bool MagSettled(Character c) { lock (gate) return c.ShopTry == null || mags == null || MagCaughtUp(c); }
 
         /// <summary>What a save in MongoDB holds of a mag whose own document is behind (MagDue): the copies that otherwise only the json file has.</summary>
-        sealed class LateMag { public List<BagItem> Stored; public long Meseta; public string[] Boards, Jobs, Paid; public int[] Used; }
+        sealed class LateMag { public SharedList<BagItem> Stored; public long Meseta; public string[] Boards, Jobs, Paid; public int[] Used; }
         static string MagLate(Character c) => !c.MagDue ? "" : Serializer().Serialize(new LateMag { Stored = c.MagStored, Meseta = c.MagMeseta, Boards = c.MagBoards, Jobs = c.MagBoardJobs, Paid = c.MagBoardPaid, Used = c.MagBoardsUsed });
         static void TakeLateMag(Character c, Dictionary<string, object> f, string late)
         {
@@ -1299,14 +1366,14 @@ namespace PsuServer.Data
         }
 
         /// <summary>The mag's storage changed: the character's copy, and the mag document's storage list written whole, in order (its Meseta and stats stay).</summary>
-        public void SaveMagItems(Character c, List<BagItem> stored)
+        public void SaveMagItems(Character c, SharedList<BagItem> stored)
         {
             c.MagStored = stored;
             lock (gate)
             {
                 if (mags == null || c.Name.Length == 0) return;
                 if (c.MagDue) { MagCaughtUp(c); return; }
-                try { SetMag(MagHome(c, claim: true), new Dictionary<string, object> { { Generated.MagActs.StorageField, stored.Select(it => (object)StoredEntry(it)).ToList() } }); }
+                try { SetMag(MagHome(c, claim: true), new Dictionary<string, object> { { Generated.MagActs.StorageField, StoredEntries(c, stored) } }); }
                 catch (Exception e) { c.MagDue = true; Log.Warn("MongoDB write failed, " + c.Name + "'s mag storage is kept in their save only: " + e.Message); }
             }
         }
@@ -1424,11 +1491,10 @@ namespace PsuServer.Data
                 string name = Str(d, "name").Trim();
                 uint code = Code(Str(d, "item")), artCode = Code(Str(d, "art"));
                 // the name is what a host edits, so it wins over a code left from before; the code picks among same-named items, or stands alone
-                var named = name == "" ? null : Shops.Catalog.Where(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+                var named = name == "" ? null : BagFile.ItemOf(name, code, true);
                 var namedArt = name == "" ? null : Zones.PhotonArts.FirstOrDefault(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase));
                 // a document with an art code is a learned art (a technic shares its name with its disk); a name alone is an item first
-                var item = artCode != 0 ? null : named != null && named.Count > 0 ? named.FirstOrDefault(c => c.Code == code) ?? named[0]
-                    : namedArt != null ? null : Shops.Catalog.FirstOrDefault(c => code != 0 && c.Code == code);
+                var item = artCode != 0 ? null : named ?? (namedArt != null ? null : BagFile.ItemOf("", code));
                 var art = item != null ? null : namedArt ?? (artCode != 0 ? BagFile.ArtOf(artCode) : null);
                 if (item != null)
                 {
@@ -1453,7 +1519,8 @@ namespace PsuServer.Data
         }
 
         /// <summary>An item or art code as the database holds it: eight hex digits, 0 when it is empty or not one.</summary>
-        static uint Code(string hex)
+        static uint Code(string hex) { return MagTypes.Now(CodeAsStored(hex)); }      // a mag by the number that counts now (added 2026-12-26)
+        static uint CodeAsStored(string hex)
         {
             return uint.TryParse(hex.Trim(), System.Globalization.NumberStyles.HexNumber, null, out uint code) ? code : 0;
         }
@@ -1496,7 +1563,7 @@ namespace PsuServer.Data
                 {
                     // Lists were written once, so items added to the sheet later never reached a host's shops (36 lists were short in 0.6.377). Each item is
                     // offered to a list once, and which ones were is kept (PSU / ShopStock): a row the host then takes out or re-prices stays so. Added 2026-12-23.
-                    var offered = new HashSet<string>(Str(stocked.FirstOrDefault(d => Str(d, "_id") == list) ?? new Dictionary<string, object>(), "items").Split(' '));
+                    var offered = new HashSet<string>(MagTypes.InList(Str(stocked.FirstOrDefault(d => Str(d, "_id") == list) ?? new Dictionary<string, object>(), "items")).Split(' '));
                     var fresh = stock.Where(i => !offered.Contains(i.Code.ToString("x8"))).ToList();
                     if (fresh.Count > 0)
                     {
@@ -1793,7 +1860,7 @@ namespace PsuServer.Data
         static Shops.Item FromShopDocument(Dictionary<string, object> d, string counter)
         {
             return new Shops.Item {
-                Id = Str(d, "_id"), Counter = counter, Order = (int)Num(d, "order"), Code = Convert.ToUInt32(Str(d, "item"), 16), Name = Str(d, "name"), Price = (int)Num(d, "price") };
+                Id = Str(d, "_id"), Counter = counter, Order = (int)Num(d, "order"), Code = MagTypes.Now(Convert.ToUInt32(Str(d, "item"), 16)), Name = Str(d, "name"), Price = (int)Num(d, "price") };
         }
 
         static Dictionary<string, object> ToDocument(Counters.Mission m)
@@ -1907,6 +1974,7 @@ namespace PsuServer.Data
                     if (a != null) Log.Warn("MongoDB was missing a save of " + xuid + "; the server's json file had it");
                     a = fromFile;
                 }
+                else if (a != null && fromFile != null && fromFile.SaveNumber == a.SaveNumber) BringMagCopies(a, fromFile);
             }
             long deleted = AccountRemoval.DeletedAt(dataDir, xuid);     // the Player Account Manager's last deletion: copies made before it don't count
             NoteShops(a);
@@ -1916,20 +1984,36 @@ namespace PsuServer.Data
             if (a.SaveNumber < deleted) a.SaveNumber = deleted;
             Stamp(a);
             TakeNewest(a);      // the shop as the server last wrote it, sales while they were away in it
+            if (MagTypes.Bring(a) is int turned && turned > 0) Log.Info(xuid + ": " + turned + " mag(s) under the numbers that count now");      // whatever was saved, the player's own copy too (added 2026-12-26)
             foreach (var character in a.Characters)
                 if (BagFile.LinksByCode(character)) Log.Info(xuid + " " + character.Name + ": rod and wand technics now kept by art code (were art-list places)");      // added 2026-12-22
             Save(a);
             return a;
         }
 
+        /// <summary>
+        /// The same save's copy of each mag, from the json file: MongoDB's account document has none, and the mag's own document may be gone (a lost or new database). Where that one is there it counts,
+        /// as before; where it isn't, MagHome sees that there is something to put in. Added 2026-12-26: the mag was empty then, and the file's copy was written over.
+        /// </summary>
+        static void BringMagCopies(Account a, Account file)
+        {
+            foreach (var c in a.Characters.Where(x => !x.MagDue))
+            {
+                var f = file.Characters.FirstOrDefault(x => x.Slot == c.Slot && x.Name == c.Name && x.MagKey == c.MagKey);
+                if (f == null) continue;
+                c.MagStored = f.MagStored ?? new SharedList<BagItem>(); c.MagMeseta = f.MagMeseta; c.MagForm = f.MagForm; c.MagStats = f.MagStats ?? new List<int>();
+                c.MagBoards = f.MagBoards ?? c.MagBoards; c.MagBoardJobs = f.MagBoardJobs ?? c.MagBoardJobs; c.MagBoardPaid = f.MagBoardPaid ?? c.MagBoardPaid; c.MagBoardsUsed = f.MagBoardsUsed ?? c.MagBoardsUsed;
+            }
+        }
+
         /// <summary>The launcher's simulated players (sheets/sim_players.json xuid): their missions keep no record, and their saves wait behind real players'.</summary>
         public static bool IsSim(string xuid) => xuid != null && xuid.StartsWith(Systems.SimXuidPrefix, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Writes one save to the json file and MongoDB (the background writer, Saves.cs). False when MongoDB turned it down.</summary>
-        bool WriteNow(string xuid, string body)
+        bool WriteNow(string xuid, string body, long number = 0)
         {
             body = NewestShops(xuid, body);
-            WriteFile(PathFor(xuid), body);
+            WriteSaveFile(xuid, number, body);
             if (mongo == null) return true;
             try { var doc = ToDocument(Serializer().Deserialize<Account>(body)); lock (gate) mongo.Replace(xuid, doc); return true; }
             catch (Exception e) { NoteWriteFailed("MongoDB write failed, the json file has it: " + e.Message); return false; }
@@ -1959,6 +2043,11 @@ namespace PsuServer.Data
             }
         }
 
+        /// <summary>One item of a bag in the account's document, and back.</summary>
+        static Dictionary<string, object> ItemDoc(Character c, BagItem i) => new Dictionary<string, object> { { "id", i.Id }, { "code", i.Code }, { "count", i.Count }, { "type", i.Type }, { "equipped", i.Equipped }, { "ppUsed", i.PpUsed }, { "disc", i.Disc }, { "artLevel", i.ArtLevel }, { "grind", i.Grind }, { "grindLimit", i.GrindLimit }, { "critAtp", i.CritAtp }, { "critElement", i.CritElement }, { "element", i.Element }, { "elementPercent", i.ElementPercent }, { "offPalette", i.OffPalette }, { "name", i.Name }, { "technics", i.Technics.Select(v => (object)v).ToList() }, { "details", BagFile.Describe(i, c) } };
+        static BagItem ItemFrom(Dictionary<string, object> v) => new BagItem { Id = (long)Num(v, "id"), Code = (long)Num(v, "code"), Count = (int)Num(v, "count"), Type = (int)Num(v, "type"), Equipped = (int)Num(v, "equipped"), PpUsed = (int)Num(v, "ppUsed"), Disc = (int)Num(v, "disc"), ArtLevel = (int)Num(v, "artLevel"), Grind = (int)Num(v, "grind"), GrindLimit = (int)Num(v, "grindLimit"), CritAtp = (int)Num(v, "critAtp"), CritElement = (int)Num(v, "critElement"), Element = (int)Num(v, "element"), ElementPercent = (int)Num(v, "elementPercent"), OffPalette = (int)Num(v, "offPalette"), Name = Str(v, "name"),
+                                    Technics = v.TryGetValue("technics", out var tv) && tv is List<object> tl ? tl.Select(x => Convert.ToInt32(x)).ToList() : new List<int>() };
+
         static Dictionary<string, object> ToDocument(Account a)
         {
             var chars = new List<object>();
@@ -1972,9 +2061,9 @@ namespace PsuServer.Data
                     { "x", c.X }, { "y", c.Y }, { "z", c.Z }, { "dir", c.Dir }, { "spots", spots }, { "meseta", c.Meseta }, { "level", c.Level }, { "exp", c.Exp }, { "nextItem", c.NextItem }, { "created", c.Created },
                     { "classPoints", c.ClassPoints.Select(v => (object)v).ToList() }, { "restored", c.Restored.Select(v => (object)v).ToList() }, { "classPending", c.ClassPending },
                     { "typeBefore", c.TypeBefore }, { "heldBefore", (c.HeldBefore ?? new List<long>()).Select(v => (object)v).ToList() },      // Clad 6's own type (added 2026-12-26)
-                    { "storyCards", c.StoryCards.Select(v => (object)v).ToList() },      // partner cards from the stories (added 2026-12-24)
+                    { "storyCards", c.StoryCards.Select(v => (object)v).ToList() }, { "cardNews", c.CardNews.Select(v => (object)v).ToList() },      // partner cards from the stories (added 2026-12-24)
                     { "roomGoods", (c.RoomGoods ?? new string[0]).Select(v => (object)(v ?? "")).ToList() },      // Your Room's goods slots (added 2026-12-22)
-                    { "items", c.Items.Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "code", i.Code }, { "count", i.Count }, { "type", i.Type }, { "equipped", i.Equipped }, { "ppUsed", i.PpUsed }, { "disc", i.Disc }, { "grind", i.Grind }, { "grindLimit", i.GrindLimit }, { "critAtp", i.CritAtp }, { "critElement", i.CritElement }, { "element", i.Element }, { "elementPercent", i.ElementPercent }, { "offPalette", i.OffPalette }, { "name", i.Name }, { "technics", i.Technics.Select(v => (object)v).ToList() }, { "details", BagFile.Describe(i, c) } }).ToList() },
+                    { "items", c.Items.Select(i => (object)ItemDoc(c, i)).ToList() }, { "aside", c.Aside.Select(i => (object)ItemDoc(c, i)).ToList() },
                     { "arts", c.Arts.Select(x => (object)new Dictionary<string, object> { { "code", x.Code }, { "name", x.Name }, { "level", x.Level }, { "exp", x.Exp }, { "percent", BagFile.ArtPercent(c, x) } }).ToList() } });
             }
             return new Dictionary<string, object> {
@@ -2009,6 +2098,7 @@ namespace PsuServer.Data
                                 character.Spots[e.Key] = new Spot { X = (float)Num(v, "x"), Y = (float)Num(v, "y"), Z = (float)Num(v, "z"), Dir = (float)Num(v, "dir") };
                     if (c.TryGetValue("storyCards", out var sc) && sc is List<object> cardsHeld)
                         character.StoryCards.AddRange(cardsHeld.Select(v => Convert.ToInt32(v)));
+                    if (c.TryGetValue("cardNews", out var cn) && cn is List<object> untold) character.CardNews.AddRange(untold.Select(v => Convert.ToInt32(v)));
                     if (c.TryGetValue("shopGot", out var sg) && sg is List<object> got)      // purchases not yet finished off (added 2026-12-25)
                         character.ShopGot.AddRange(got.Select(v => Convert.ToInt64(v)));
                     if (c.TryGetValue("restored", out var rs) && rs is List<object> given)
@@ -2020,8 +2110,8 @@ namespace PsuServer.Data
                     if (c.TryGetValue("items", out var it) && it is List<object> items)
                         foreach (var i in items)
                             if (i is Dictionary<string, object> v)
-                                character.Items.Add(new BagItem { Id = (long)Num(v, "id"), Code = (long)Num(v, "code"), Count = (int)Num(v, "count"), Type = (int)Num(v, "type"), Equipped = (int)Num(v, "equipped"), PpUsed = (int)Num(v, "ppUsed"), Disc = (int)Num(v, "disc"), Grind = (int)Num(v, "grind"), GrindLimit = (int)Num(v, "grindLimit"), CritAtp = (int)Num(v, "critAtp"), CritElement = (int)Num(v, "critElement"), Element = (int)Num(v, "element"), ElementPercent = (int)Num(v, "elementPercent"), OffPalette = (int)Num(v, "offPalette"), Name = Str(v, "name"),
-                                    Technics = v.TryGetValue("technics", out var tv) && tv is List<object> tl ? tl.Select(x => Convert.ToInt32(x)).ToList() : new List<int>() });
+                                character.Items.Add(ItemFrom(v));
+                    if (c.TryGetValue("aside", out var asd) && asd is List<object> aside) character.Aside.AddRange(aside.OfType<Dictionary<string, object>>().Select(ItemFrom));      // added 2026-12-26
                     if (c.TryGetValue("arts", out var ar) && ar is List<object> arts)
                         foreach (var x in arts)
                             if (x is Dictionary<string, object> v)

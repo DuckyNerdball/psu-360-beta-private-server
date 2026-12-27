@@ -187,6 +187,7 @@ namespace PsuServer.Servers
                        .Replace("{in_lobby}", InLobby != null && InLobby(remote) ? "true" : "false")
                        .Replace("{game_patch}", Generated.GamePatch.TomlBase64);
             // after the shared words above, so nothing in a player's save is ever taken for one of them
+            if (route.Id == "content-list" && ContentList != null) Data.ContentShare.Took(remote);
             if (route.Id == "content-list") text = text.Replace("{content_list}", ContentList != null ? ContentList() : "{\"enabled\":false,\"files\":[]}");
             else if (route.Id == "save-copy-get") text = text.Replace("{save_copies}", SaveCopies != null ? SaveCopies(remote) : "{\"copies\":[]}");
             else if (route.Id == "bag-check") text = text.Replace("{bag_put_back}", (BagCheck != null ? BagCheck(body, remote) : 0).ToString());

@@ -1,5 +1,5 @@
 """36 photon arts known, as many as the game has room for (added 2026-12-26). The game itself asks which one to give up and sends its place with the disk (82279918): the new art takes that place. Without a place, or
-with one whose art is linked, nothing is learned, the disk stays and the player is told. An old save with 38 arts loses none and says so. run.sh starts it. usage: fullbot.py <account> <host> <rows file>"""
+with one whose art is linked, nothing is learned, the disk stays and the player is told. An old save with 38 arts loses none and says so. Only with sheets/arts_limit.json on 36 (limitbot.py is the one for 255). run.sh starts it. usage: fullbot.py <account> <host> <rows file>"""
 import os, sys
 sys.argv.append('on'); HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/') + '/../testailments/ailbot.py'; s_ = open(HERE_, encoding='utf-8').read()
 s_ = s_.replace('os.path.abspath(__file__)', repr(HERE_), 1); exec(compile(s_[:s_.index('def make(n):')], 'ailbot', 'exec')); run(s_[s_.index('def note('):s_.index('def fresh(')], 'ailbot')

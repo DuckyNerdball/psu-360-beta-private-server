@@ -6,9 +6,9 @@ exec(compile(s_[:s_.index('def make(n):')], 'ailbot', 'exec'))
 def make(n):
     P = Player(n); login(P, True); P.g.close(); P.tri = 0x7300 + n; P.full = P.hp = None
     for turn in range(6):
-        time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = open(path, encoding='utf-8-sig').read(); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)
+        time.sleep(3 + turn); path = os.path.join(DATA, 'accounts', P.xuid + '.json'); s = read_save(path); s = re.sub(r'"SaveNumber":(\d+)', lambda m: '"SaveNumber":%d' % (int(m[1]) + 100), s)
         s = re.sub(r'"Level":\d+,"Exp":\d+,"NextItem"', '"Level":70,"Exp":%d,"NextItem"' % LEVEL70_EXP, s); s = s.replace('"Items":[', '"Items":[{"Id":%d,"Code":%d,"Count":99,"Type":3,"Equipped":0,"PpUsed":0,"Name":"Trimate"},' % (P.tri, 0x03010200), 1)
-        open(path, 'w', encoding='utf-8').write(s); time.sleep(.5); login(P, False); P.say('/colony'); P.until('021B'); P.arrive(); time.sleep(.5)
+        write_save(path, s); time.sleep(.5); login(P, False); P.say('/colony'); P.until('021B'); P.arrive(); time.sleep(.5)
         if any(x['Id'] == P.tri for x in P.account()['Items']): return P
         P.g.close()
     fail('the Trimates did not reach the character')

@@ -32,6 +32,7 @@ def problems(rows, image):
                 if page(a - 4 * k) != 'code': break
                 p = word(a - 4 * k)
                 if p >> 26 == 14 and p >> 21 & 31 == p >> 16 & 31 == ra: to += sx(p, 16)
+                elif p >> 26 == 14 and p >> 21 & 31 == ra: break      # loaded anew from another register: a pointer, not seen here (added 2026-12-26: a lis further up of the same register is no longer its value)
                 elif p >> 26 == 15 and p >> 21 & 31 == ra and p >> 16 & 31 == 0:
                     to = (((p & 0xFFFF) << 16) + to) & 0xFFFFFFFF
                     if page(to) != 'data': out.append('%s: %08X writes to %08X, which the console does not allow' % (name, a, to))

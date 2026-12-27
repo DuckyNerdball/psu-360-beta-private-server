@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using PsuServer.Data;
@@ -35,7 +36,7 @@ namespace PsuServer.Servers
         readonly byte[] state = new byte[StateBytes];   // the instance's object states as the game sends them: spawns, enemies
         readonly Storage storage;
         readonly Dictionary<uint, Fighter> fighters = new Dictionary<uint, Fighter>();  // a mission's HP, by the game's object id
-        readonly Random dice = new Random();
+        readonly Random dice = new Dice();
         static readonly bool GrindAlwaysFails = Environment.GetEnvironmentVariable("PSU_TEST_GRIND_FAIL") == "1";     // practice servers only (tools/grindbot.py's failure run)
         readonly Dictionary<uint, Ground> ground = new Dictionary<uint, Ground>();      // what lies on the floor, by the id the game knows it by
         Loot.Copy loot = Loot.TakeCopy();               // this instance's own loot tables: a mission's come from its rows in the database
@@ -74,13 +75,16 @@ namespace PsuServer.Servers
             return id;
         }
 
+        /// <summary>Another player's bag as it is now. Their own thread may be putting something in at that moment: whoever bought, picked up or came in at the same instant was thrown out of the server (SharedList, 2026-12-27).</summary>
+        static BagItem[] BagNow(Character c) => c.Items.Now;
+
         /// <summary>Every item id the characters online hold, but this one's (BagFile.TakenElsewhere).</summary>
         public static HashSet<long> IdsHeldBesides(Character c)
         {
             var ids = new HashSet<long>();
             foreach (var o in Online())
                 if (o.Character != null && o.Character != c)
-                    foreach (var i in o.Character.Items.ToList()) ids.Add(i.Id);
+                    foreach (var i in BagNow(o.Character)) ids.Add(i.Id);
             foreach (var o in Online()) if (o.Loan is LentTool lent) ids.Add(lent.Id);      // a lent tool's too, this one's own as well (added 2026-12-25)
             return ids;
         }
@@ -93,8 +97,11 @@ namespace PsuServer.Servers
             this.storage = storage;
             this.music = music;
             Units.Counting = (int)combat.Rule("units_count");
+            ArtParts.Counting = (int)combat.Rule("art_parts_count");
             Shields.Counting = (int)combat.Rule("shields_count");
             Shields.ElementMost = (int)combat.Rule("shield_element_most");
+            Suv.Rule = (int)combat.Rule("suv_count");
+            BulletRows.Rule = (int)combat.Rule("bullets_count");
             questNbl = ZoneFiles.QuestNbl(map.Quest);
             ZoneFiles.LastNamed = null;
             zoneNbl = ZoneFiles.ZoneNbl(map, music: music);
@@ -172,6 +179,10 @@ namespace PsuServer.Servers
             List<Session> others;
             s.Entry = entry < 0 ? map.Entry : entry;
             lock (s.BagLacks) { s.BagLacks.Clear(); s.PutBackHere.Clear(); }      // a new place: what the game holds is checked again from here
+            s.SuvOut = 0;
+            if (map.Kind != ZoneFiles.MissionKind) lock (s.PartnerGauge) s.PartnerGauge.Clear();
+            if (map.Kind != ZoneFiles.MissionKind && s.Character != null) s.Character.Gauge = 0;      // a city or a room empties the SUV gauge (823D7260; added 2026-12-27)
+            s.GunDrawn = false;      // the game builds the player anew in every place, first weapon or pair drawn, and sends no 0104 for it (8222DF10; added 2026-12-26)
             s.Leaving = sameQuest;
             lock (gate)
             {
@@ -216,9 +227,11 @@ namespace PsuServer.Servers
             s.Conn.Send(ZoneInit.Build(lid, gid, lid, (ushort)map.Zone, (ushort)(others.Count + 1), map.Init[0], map.Init[1], map.Init[2], map.Init[3], map.Init[4]));
             if (map.Kind == ZoneFiles.MissionKind) s.Conn.Send(ZoneLeader.Build(lid, gid, others.Count > 0 ? others[0].Lid : lid));
             var partner = MagCall(s);
-            var zone = partner != null ? ZoneFiles.ZoneNbl(map, s.HasPosition ? s.Character : null, gone.Count > 0 ? gone : null, false, music, partner)      // the mag comes by the zone's script
+            HashSet<string> done;
+            lock (gate) done = gone.Count > 0 ? new HashSet<string>(gone) : null;      // others finish creatures and boxes while this one's file is made (added 2026-12-27)
+            var zone = partner != null ? ZoneFiles.ZoneNbl(map, s.HasPosition ? s.Character : null, done, false, music, partner)      // the mag comes by the zone's script
                 : s.Character.ClassPending && map.Kind == "room" ? ZoneFiles.ZoneNbl(map, s.HasPosition ? s.Character : null, null, true, music)     // the Type Counter's door, until a class is picked
-                : s.HasPosition ? ZoneFiles.ZoneNbl(map, s.Character, gone.Count > 0 ? gone : null, false, music) : gone.Count > 0 ? ZoneFiles.ZoneNbl(map, null, gone, false, music)
+                : s.HasPosition ? ZoneFiles.ZoneNbl(map, s.Character, done, false, music) : done != null ? ZoneFiles.ZoneNbl(map, null, done, false, music)
                 : ZoneFiles.HasShops(map.Id) ? ZoneFiles.ZoneNbl(map, null, null, false, music) : zoneNbl;     // shop clerks MongoDB moved show at the next visit
             s.Conn.Send(ZoneFile.Build((uint)zone.Length, zone));
             s.AreaNb++;
@@ -250,14 +263,15 @@ namespace PsuServer.Servers
                 o.Conn.Send(PlayerDetails.Build(o.Lid, gid, o.Gid, PlayerBlock(s)));
                 o.Conn.Send(PlayerSpawn.Build(o.Lid, o.Gid, gid, lid));
                 SendRemoteBag(s, o);
+                if (FriendArts) ShowArts(s, o, false);      // before the equips, which take the links from it (added 2026-12-27)
                 SendEquipped(s, o);
             }
             foreach (var other in others) SendGlow(other, s);      // the auras already here (added 2026-12-26)
-            foreach (var o in others) SendTechnics(s, o);      // this player's rod and wand technics, after their bag and equips (added 2026-12-22)
+            if (!FriendArts) foreach (var o in others) SendTechnics(s, o);      // this player's rod and wand technics, after their bag and equips (added 2026-12-22)
             storage.Save(s.Account);
             ShowMagsTo(s);       // the mags already here, once the load is done (added 2026-12-22)
             ShowSeatsTo(s);      // and who sits where (added 2026-12-24)
-            foreach (var other in others.OrderBy(o => o.Party != null && o.Party == s.Party ? 0 : 1)) SendTechnics(other, s);      // the others' rod and wand technics, as for the mags; the party first, as the game's table holds 5 (TechnicRows; added 2026-12-22)
+            foreach (var other in others.OrderBy(o => o.Party != null && o.Party == s.Party ? 0 : 1)) { if (FriendArts) ShowArts(other, s, true); else SendTechnics(other, s); }      // the others' rod and wand technics, as for the mags; the party first, as the game's table holds 5 (TechnicRows; added 2026-12-22)
             SendCardsTo(s);      // the player's own Partner Cards list (their mag's card first), to them only. 0.6.274 dropped it with the others' refresh and the
             // mag card went (2026-12-05: 'now its not giving partner cards'): the game's 1506 is in QuietCommands, so this is how a player gets the list.
             // The others' lists are not refreshed (1501 wipes the game's card table; it was in every frozen stairs batch, 0.6.274).
@@ -269,7 +283,7 @@ namespace PsuServer.Servers
         {
             uint area = s.AreaNb;
             int hold = laterBlock ? ZoneStart.BlockHoldMs : ZoneStart.HoldMs;     // block to block a second longer (2026-11-16: so no handshakes are missed)
-            System.Threading.Tasks.Task.Delay(hold).ContinueWith(_ => { lock (s) if (s.AreaNb == area) s.Conn.Send(ZoneStart.Build(lid, gid)); });
+            Guarded.After(hold, "zone start", () => { lock (s) if (s.AreaNb == area) s.Conn.Send(ZoneStart.Build(lid, gid)); });
         }
 
         /// <summary>
@@ -330,12 +344,13 @@ namespace PsuServer.Servers
             lock (gate)
             {
                 if (!players.Remove(s)) return;
+                s.SuvOut = 0;
                 WellAgain(s);      // no ailment goes along (added 2026-12-26)
                 foreach (var w in transporterWords.ToList()) OffTransporter(w, s.Lid);      // off any party teleporter here (added 2026-12-12)
                 OffSeats(s);      // and up from the seat they had (added 2026-12-24)
                 magObjects.Remove(s);      // the partner's object went with its owner's place
                 storyMates.Remove(s);      // and the story partners' (added 2026-12-23)
-                synthSlots.Remove(s); synthBatch.Remove(s);      // and the board they picked to synthesize
+                synthSlots.TryRemove(s, out _); synthBatch.TryRemove(s, out _);      // and the board they picked to synthesize
                 if (magPartners.TryGetValue(s, out var gone)) { fighters.Remove(gone.Lid); magPartners.Remove(s); }
                 magLinks.Remove(s); lastMagSwing.Remove(s);      // and her technics and swing clock (added 2026-12-22)
                 foreach (var mv in magViews.Values) mv.ShownTo.Remove(s);      // someone else's mag: shown again if they come back (added 2026-12-22)
@@ -348,7 +363,7 @@ namespace PsuServer.Servers
                 // through an exit: the others' games take them out once their walk is done there (exits.json leave_notice_ms; at once, a game still
                 // showing them below the warp's height froze, 2026-12-05), unless they are back in this place by then
                 uint gid = s.Gid; ushort lid = s.Lid;
-                System.Threading.Tasks.Task.Delay(noticeMs).ContinueWith(_ =>
+                Guarded.After(noticeMs, "a player who left", () =>
                 {
                     List<Session> still;
                     lock (gate) { if (players.Contains(s)) return; still = players.Where(o => others.Contains(o)).ToList(); }
@@ -365,7 +380,7 @@ namespace PsuServer.Servers
         }
 
         sealed class Fighter { public int Hp, MaxHp, DamagePercent = 100, Level, Type = -1; public string Enemy = ""; public bool Rolled; public Zones.Box Box; public Zones.LobbyObject Trap; public Zones.Enemy Row; public Ailments.State Ail; public bool AilTold; public Session Player; }
-        sealed class Ground { public uint Id, Code; public int Count; public string Name; public byte[] Item; public float X, Y, Z; }
+        sealed class Ground { public uint Id, Code; public int Count; public string Name; public byte[] Item; public float X, Y, Z; public BagItem Thing; }      // Thing: what a player put down, with all it has of its own (BagItem.Copy); null for loot and Meseta
 
         Fighter FighterFor(uint id)
         {
@@ -397,7 +412,12 @@ namespace PsuServer.Servers
 
         Combat.Stats StatsOf(Fighter f, uint weapon)
         {
-            if (f.Player != null) return Weakened(f, BagFile.StatsOf(f.Player.Character, weapon));
+            if (f.Player != null)
+            {
+                var own = Weakened(f, BagFile.StatsOf(f.Player.Character, weapon));
+                own.Atp = Drains.Stronger(DrainOf(f, weapon), own.Atp, f.Hp, f.MaxHp);      // Yak Zagenga (added 2026-12-27)
+                return own;
+            }
             var stats = Combat.EnemyStats(combat, f.Row, dice);
             stats.DamagePercent = f.DamagePercent;
             return Weakened(f, stats);
@@ -419,11 +439,13 @@ namespace PsuServer.Servers
             if (count <= 0) return;
             var results = new byte[count * ResultSize];
             var landed = new List<Action>();        // drops land after everyone has heard the hit
+            var gauged = new HashSet<Session>();    // whose SUV gauge it filled (LobbySuv.cs, added 2026-12-27)
+            var drained = new List<byte[]>();       // what the hits gave or cost their owner (LobbyDrains.cs, added 2026-12-27)
             for (int i = 0; i < count; i++)
             {
                 int at = HitsAt + i * HitSize, to = i * ResultSize;
                 uint from = R.U32(p, at + 0xC), target = R.U32(p, at + 0x10);
-                if (SeedHit(s, p, at, results, to, landed)) continue;      // a SEED core or flower, or a hit with a lent tool (added 2026-12-25)
+                if (SeedHit(s, p, at, results, to, landed) || DrawsPp(s, p, at, results, to, landed)) continue;      // a SEED core or flower, or a hit with a lent tool (added 2026-12-25)
                 var t = (TrapNumber(target) ? null : FighterFor(target)) ?? TrapStruck(target, R.F32(p, at + HitPlaceAt), R.F32(p, at + HitPlaceAt + 4), R.F32(p, at + HitPlaceAt + 8));
                 var trap = TrapHit(s, from, t);      // a trap's shot on a player (added 2026-12-24)
                 var a = trap != null ? new Fighter { Hp = 1, MaxHp = 1 } : TrapNumber(from) ? null : FighterFor(from) ?? (t != null && (t.Player == null || healer != null && healer.Lid == from) ? MateFighter(s, from) : null);      // a story partner's hit on an enemy or a box, never on a player (added 2026-12-24)
@@ -438,17 +460,22 @@ namespace PsuServer.Servers
                 bool healing = laid == 0 && used != null && ((uint)used.Id == weapon      // using an item reports a hit naming it, or (seen 0.6.87) one from the player on a player with no weapon
                     || weapon == NoWeapon && t.Player != null && (DateTime.UtcNow - a.Player.UsedAt).TotalSeconds < ItemHitSeconds);
                 // 2026-11-12: Resta and Giresta hurt the player they landed on. A player's hit on a player (a technic cast on them) never hurts:
-                // a healing technic cast in the last few seconds heals, up to their full HP; anything else does nothing.
+                // a healing technic cast in the last few seconds heals, up to their full HP; anything else does nothing. Which technic it is, the hit says, as for damage (HitCast; added 2026-12-26: with two under way the last cast decided).
                 bool friendly = !healing && a.Player != null && t.Player != null;
-                var cast = friendly && a.Player.Cast != null && (DateTime.UtcNow - a.Player.CastAt).TotalSeconds < CastHitSeconds ? a.Player.Cast : null;
-                var hit = healing ? t.Player == null ? new Combat.Outcome() : UsedItems.Use(combat, (uint)used.Code, t.Hp, t.MaxHp, a == t)      // what the item's own row says (UsedItems.cs, 2026-12-26)
+                var cast = friendly ? HitCast(a.Player, weapon, "heal") : null;
+                bool suv = weapon == NoWeapon && a.Player != null && a.Player.SuvOut != 0 && a.Player.Lid == from && laid == 0;      // the SUV weapon that is out names no weapon (823D5AF8; added 2026-12-27)
+                var hit = suv ? t.Row == null || t.Box != null || t.Trap != null || t.Player != null ? new Combat.Outcome { Damage = t.Box != null || t.Trap != null ? 1 : 0 } : Suv.Hit(combat, a.Player.Character, a.Player.SuvOut, StatsOf(t, 0), HitFrom(p, at), dice)
+                    : healing ? t.Player == null ? new Combat.Outcome() : UsedItems.Use(combat, (uint)used.Code, t.Hp, t.MaxHp, a == t)      // what the item's own row says (UsedItems.cs, 2026-12-26)
                     : laid != 0 && t.Box == null && t.Trap == null ? TrapBlow(a.Player, t, laid)
-                    : friendly ? new Combat.Outcome { Healed = Math.Max(0, Math.Min(BagFile.TechnicHeal(a.Player.Character, cast, a.Player.CastLevel), t.MaxHp - t.Hp)) }
-                    : trap ?? (t.Box != null || t.Trap != null ? new Combat.Outcome { Damage = 1 } : EnemyBlow(a, t, weapon, p, at) ?? Combat.Hit(combat, StatsOf(a, weapon), StatsOf(t, 0), dice));
-                if (a.Player != null && t.Player == null) PlayerAilment(a.Player, t, hit, weapon, healing ? (uint)used.Code : laid, p, at);      // their weapon's, bullet's, technic's or trap's status (LobbyAilments.cs, added 2026-12-26)
+                    : friendly ? TechnicBoosts.On(combat, cast, BoostLevel(a.Player, weapon)) ?? HealOf(a, t, cast, weapon) ?? new Combat.Outcome { Healed = Math.Max(0, Math.Min(BagFile.TechnicHeal(a.Player.Character, cast, a.Player.CastLevel, BagFile.HealsWith(a.Player.Character, weapon, a.Player.CastBy)), t.MaxHp - t.Hp)) }
+                    : trap ?? (t.Box != null || t.Trap != null ? new Combat.Outcome { Damage = 1 } : Shielded(a, t, EnemyBlow(a, t, weapon, p, at) ?? TechnicBlow(a, t, weapon) ?? Combat.Hit(combat, StatsOf(a, weapon), StatsOf(t, 0), dice)));
+                if (a.Player != null && t.Player == null && !suv) PlayerAilment(a.Player, t, hit, weapon, healing ? (uint)used.Code : laid, p, at);      // their weapon's, bullet's, technic's or trap's status (LobbyAilments.cs, added 2026-12-26)
                 bool wasUp = t.Hp > 0;
+                int lost = t.Box != null || t.Trap != null ? 0 : Math.Min(t.Hp, hit.Damage);
+                int taken = laid != 0 || t.Player != null || t.Box != null || t.Trap != null ? 0 : Math.Min(t.Hp, hit.Damage);
                 t.Hp = Math.Max(0, t.Hp - hit.Damage) + hit.Healed;
                 if (t.Player != null && wasUp && t.Hp == 0) lock (gate) knockouts++;
+                SuvGauge(a, t, lost, gauged);
                 if (t.Trap != null && wasUp && t.Hp == 0) landed.Add(() => TrapBreaks(s, t.Trap));
                 uint ailed = Ailed(a, t, hit, healing ? (uint)used.Code : 0, cast);      // ailments given, cured, ended by the blow (LobbyAilments.cs, added 2026-12-26)
                 results[to] = 1;
@@ -484,7 +511,8 @@ namespace PsuServer.Servers
                     if (t.Row != null) landed.Add(() => GiveExp(target, t.Row.Exp));
                 }
                 var hitter = a.Player;
-                if (hitter != null && t.Enemy.Length > 0 && hit.Damage > 0) landed.Add(() => ArtExp(hitter, weapon));
+                if (hitter != null && !suv && Teaches(t, hit, ailed, friendly)) landed.Add(() => ArtExp(hitter, weapon));
+                Drain(a, from, weapon, taken, drained);
 
             }
             List<Session> all;
@@ -499,7 +527,9 @@ namespace PsuServer.Servers
                 W.U32(c, 0x2C, (uint)count);
                 Buffer.BlockCopy(results, 0, c, 0x30, results.Length);
                 o.Conn.Send(c);
+                foreach (var d in drained) o.Conn.Send(AttackResult.Build(o.Lid, o.Gid, 1, d));
             }
+            SuvTold(gauged);
             foreach (var land in landed) land();
             ShowKeys();
             if (map.Kind == ZoneFiles.MissionKind && !cleared && LastBlock && AllEnemiesDown()) ClearMission();
@@ -524,14 +554,28 @@ namespace PsuServer.Servers
             return Combat.EnemyHit(combat, a.Row, a.Type, a.Level, number, StatsOf(a, number), StatsOf(t, 0), HitFrom(p, at), t.Ail != null && (t.Ail.Word & Ailments.Helpless) != 0, dice);
         }
 
+        /// <summary>
+        /// The technic behind a hit that names this weapon (added 2026-12-26): a player's by what the hit says (BagFile.HitTechnic), else the one cast in the last seconds. A computer partner and a mag keep their last
+        /// cast: their hits are made here, not by a game that names the button. where: for the log, when the two differ.
+        /// </summary>
+        static Zones.PhotonArt HitCast(Session s, uint weapon, string where)
+        {
+            var last = s.Cast != null && (DateTime.UtcNow - s.CastAt).TotalSeconds < CastHitSeconds ? s.Cast : null;
+            if (s.CastLevel > 0 || IsMagPartnerGid(s.Gid)) return last;
+            var named = BagFile.HitTechnic(s.Character, weapon, last);
+            string differs = named == last ? null : named.Name + ", last cast " + (last?.Name ?? "none");
+            if (differs != null && differs != s.TechnicLogged) Log.Info("technic hit (" + where + "): " + (s.TechnicLogged = differs));      // once for each pair, not for every hit
+            return named;
+        }
+
         /// <summary>An art that damages an enemy gains experience (damage_rules art_exp_per_hit) for the art set on that weapon. The game hears every art again (0A0B); on a level up the whole bag goes again, as the weapon carries the art's level.</summary>
         void ArtExp(Session s, uint weapon)
         {
             bool canLevel = !Zones.ArtLevelReload || !s.BagHeld || s.Lobby != null && s.Lobby.Map.Kind != ZoneFiles.MissionKind && Reload != null;     // grind_rates art_level_reload 0: at once, anywhere (0A0B carries it)
-            var cast = s.Cast != null && (DateTime.UtcNow - s.CastAt).TotalSeconds < CastHitSeconds ? s.Cast : null;
+            var cast = HitCast(s, weapon, "experience");
             var known = BagFile.GainArtExp(s.Character, weapon, (int)combat.Rule("art_exp_per_hit"), canLevel, cast, out bool leveled, out bool ready);
             if (known == null) return;
-            SendArts(s);
+            SendArts(s, BagFile.Known(s.Character).IndexOf(known));
             if (leveled)
             {
                 Say(s, known.Name + " reached level " + known.Level + "!");
@@ -564,13 +608,39 @@ namespace PsuServer.Servers
             s.Lobby?.TechnicsLeveled(s, null);      // a technic in hand that went up with this bag: the others' games get it again (added 2026-12-22)
         }
 
-        /// <summary>0A0B: every art the player knows, with its experience and level, over the bag's list.</summary>
-        public static void SendArts(Session s)
+        /// <summary>
+        /// 0A0B: every art the player knows, with its experience and level, over the bag's list. More than 36 go in parts of 36 (added 2026-12-26): the count word is then count | first place &lt;&lt; 16 |
+        /// all arts &lt;&lt; 24, which the game reads with the patch rows arts-limit-* and leaves alone without them. place: only the part this art stands in.
+        /// </summary>
+        public static void SendArts(Session s, int place = -1)
         {
             var arts = BagFile.Known(s.Character);
+            if (arts.Count > BagFile.BagArts)
+            {
+                for (int from = place < 0 ? 0 : place / BagFile.BagArts * BagFile.BagArts; from < arts.Count; from += BagFile.BagArts) { SendArtPart(s, arts, from); if (place >= 0) break; }
+                return;
+            }
             var tail = new byte[arts.Count * BagFile.ArtEntryBytes];
             for (int i = 0; i < arts.Count; i++) W.Bytes(tail, i * BagFile.ArtEntryBytes, BagFile.ArtEntry(s.Character, arts[i]), BagFile.ArtEntryBytes);
             s.Conn.Send(ArtsUpdate.Build(s.Lid, s.Gid, s.Gid, (uint)arts.Count, tail));
+        }
+
+        /// <summary>One part of a list past 36: always 36 rows long, the empty ones zero, as the game turns that many round whatever the count says (82212B80).</summary>
+        static void SendArtPart(Session s, List<KnownArt> arts, int from)
+        {
+            int count = Math.Min(BagFile.BagArts, arts.Count - from);
+            var tail = new byte[BagFile.BagArts * BagFile.ArtEntryBytes];
+            for (int i = 0; i < count; i++) W.Bytes(tail, i * BagFile.ArtEntryBytes, BagFile.ArtEntry(s.Character, arts[from + i]), BagFile.ArtEntryBytes);
+            s.Conn.Send(ArtsUpdate.Build(s.Lid, s.Gid, s.Gid, (uint)(count | from << 16 | arts.Count << 24), tail));
+        }
+
+        /// <summary>The bag (0A0A) and, right behind it, the arts past the 36 it carries (added 2026-12-26).</summary>
+        public static void SendWholeBag(Session s, ushort lid)
+        {
+            s.ArtsMoved = false;      // the game's list of arts is ours again (added 2026-12-27)
+            s.Conn.Send(Bag.Build(lid, s.Gid, BagFile.Data(s.Character)));
+            var arts = BagFile.Known(s.Character);
+            for (int from = BagFile.BagArts; from < arts.Count; from += BagFile.BagArts) SendArtPart(s, arts, from);
         }
 
         /// <summary>
@@ -964,10 +1034,11 @@ namespace PsuServer.Servers
 
         /// <summary>An item lands on the floor and everyone here sees it. A little scatter keeps several apart.
         /// A player's own drop lands where they put it, and isn't sent to them: their game puts it down itself on the drop's answer.</summary>
-        Ground DropItem(uint code, string name, int count, float x, float y, float z, Session dropper = null)
+        Ground DropItem(uint code, string name, int count, float x, float y, float z, Session dropper = null, BagItem thing = null)
         {
-            var g = new Ground { Id = NextGroundId(), Code = code, Count = count, Name = name };
-            g.Item = BagFile.ItemBlock(g.Id, code, count);
+            var g = new Ground { Id = NextGroundId(), Code = code, Count = count, Name = name, Thing = thing?.Copy(count) };
+            if (g.Thing != null) g.Thing.Id = g.Id;
+            g.Item = g.Thing == null ? BagFile.ItemBlock(g.Id, code, count) : BagFile.LyingBlock(g.Thing);
             if (dropper == null)
             {
                 x += (float)(dice.NextDouble() - 0.5) * Scatter;
@@ -986,8 +1057,11 @@ namespace PsuServer.Servers
 
         void SendGround(Session o, Ground g)
         {
-            o.Conn.Send(GroundItem.Build(o.Lid, o.Gid, (ushort)Map.MapId, g.Name, BagFile.DetailData(g.Code), g.Item, g.X, g.Y, g.Z));
+            o.Conn.Send(GroundItem.Build(o.Lid, o.Gid, (ushort)Map.MapId, g.Name, DetailOf(g), g.Item, g.X, g.Y, g.Z));
         }
+
+        static byte[] DetailOf(Ground g) => BagFile.DetailData(g.Code, g.Thing);
+        static byte[] FullDetailOf(Ground g) => BagFile.FullDetail(g.Code, g.Name, g.Thing?.Element ?? 0, g.Thing?.ElementPercent ?? 0);
 
         /// <summary>A player pressed A on an item: the first to ask gets it, and it goes from everyone's floor.</summary>
         public void PickUp(Session s, byte[] p)
@@ -1000,19 +1074,21 @@ namespace PsuServer.Servers
             lock (gate)
             {
                 if (!ground.TryGetValue(id, out g)) return;
+                ground.Remove(id);      // at once, or two players who reach for it together both have it (2026-12-27; it was taken out only once it was in the bag)
                 all = players.ToList();
             }
             bool money = g.Code >> 24 == MesetaCategory;
             BagItem into = null;
-            if (!money && !BagFile.Add(s.Character, g.Id, g.Code, g.Name, g.Count, out into))
+            if (!money && !BagFile.AddThing(s.Character, g.Id, g.Code, g.Name, g.Count, g.Thing, out into))
             {
-                s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActPick, PickRefused, BagFull, g.Item, BagFile.FullDetail(g.Code, g.Name)));
+                lock (gate) ground[id] = g;
+                s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActPick, PickRefused, BagFull, g.Item, FullDetailOf(g)));
                 return;
             }
-            lock (gate) ground.Remove(id);
+            var mine = g.Thing != null && into.Code == g.Thing.Code && BagFile.StackMax(g.Code) <= 1 ? BagFile.HeldBlock(s.Character, into) : g.Item;      // with the arts and technics the one who takes it knows
             if (money) s.Character.Meseta = Math.Min(s.Character.Meseta + g.Count, BagFile.MaxMeseta);
             foreach (var o in all)
-                o.Conn.Send(ItemPickReply.Build(o.Lid, o.Gid, s.Gid, s.Lid, 0, ActPick, g.Count > 1 ? PickSome : PickOne, 0, g.Item, BagFile.FullDetail(g.Code, g.Name)));
+                o.Conn.Send(ItemPickReply.Build(o.Lid, o.Gid, s.Gid, s.Lid, 0, ActPick, g.Count > 1 ? PickSome : PickOne, 0, o == s ? mine : g.Item, FullDetailOf(g)));
             if (money) SendMoney(s);
             storage.Save(s.Account);
             Log.Info(s.Character.Name + " picked up " + g.Name + " x" + g.Count);
@@ -1273,7 +1349,9 @@ namespace PsuServer.Servers
         {
             var c = s.Character;
             if (c.Items.Count >= BagFile.MaxItems) { Log.Info(c.Name + "'s bag is full, " + left + " " + sold.Name + " not given back"); return; }
-            var back = new BagItem { Id = BagFile.NewId(c), Code = sold.Code, Count = left, Type = sold.Type, Name = sold.Name, Grind = sold.Grind, Element = sold.Element, ElementPercent = sold.ElementPercent, PpUsed = sold.PpUsed, OffPalette = 1 };
+            var back = sold.Copy(left);
+            back.Id = BagFile.NewId(c);
+            back.OffPalette = 1;
             c.Items.Add(back);
             s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActToBag, PickOne, 0, BagFile.ItemBlock((uint)back.Id, (uint)back.Code, left), BagFile.FullDetail((uint)back.Code, back.Name)));
         }
@@ -1306,7 +1384,9 @@ namespace PsuServer.Servers
             lock (gate) all = players.ToList();
             foreach (var o in all)
             {
-                if (!BagFile.GiveExp(o.Character, exp)) { SendMoney(o, enemy); continue; }
+                bool up;
+                lock (o.Character) up = BagFile.GiveExp(o.Character, exp);      // two players' kills at one moment: both count (added 2026-12-27)
+                if (!up) { SendMoney(o, enemy); continue; }
                 int hp = BagFile.NumbersOf(o.Character).Hp;
                 Fighter f;
                 lock (gate) if (fighters.TryGetValue(o.Lid, out f)) { f.Hp = f.MaxHp = hp; BadAilmentsGo(f); }
@@ -1385,7 +1465,7 @@ namespace PsuServer.Servers
                 // the window takes no button until it hears this, so waiting here is the pause after opening and after each item (mag_storage.json ready_delay_ms)
                 var ready = RoomActReply.Build(s.Lid, s.Gid, Generated.MagActs.ReadyKind, 0, 0);
                 if (Generated.MagActs.ReadyDelayMs <= 0) s.Conn.Send(ready);
-                else System.Threading.Tasks.Task.Delay(Generated.MagActs.ReadyDelayMs).ContinueWith(_ => s.Conn.Send(ready));
+                else Guarded.After(Generated.MagActs.ReadyDelayMs, "the storage window", () => s.Conn.Send(ready));
                 if (kind == 0x16) Log.Info(s.Character.Name + " opened the mag's storage: ready (" + storage.MagItems(s.Character).Count + " item(s) in it)");
                 return;
             }
@@ -1542,8 +1622,7 @@ namespace PsuServer.Servers
             if (count >= item.Count) c.Items.Remove(item);
             else item.Count -= count;
             if (onto != null) onto.Count += count;
-            else stored.Add(new BagItem { Code = item.Code, Name = item.Name, Type = item.Type, Count = count, Grind = item.Grind, GrindLimit = item.GrindLimit,
-                CritAtp = item.CritAtp, CritElement = item.CritElement, Element = item.Element, ElementPercent = item.ElementPercent, PpUsed = item.PpUsed, Technics = new List<int>(item.Technics) });
+            else stored.Add(item.Copy(count));
             storage.SaveMagItems(c, stored);
             storage.Save(s.Account);
             TakeOffBag(s, id, count);
@@ -1700,7 +1779,7 @@ namespace PsuServer.Servers
             var name = new byte[NameBytes];
             if (block == null) return name;
             uint code = (uint)(block[4] << 24 | block[5] << 16 | block[6] << 8 | block[7]);
-            var text = System.Text.Encoding.Unicode.GetBytes(Shops.Catalog.FirstOrDefault(x => x.Code == code)?.Name ?? "");
+            var text = System.Text.Encoding.Unicode.GetBytes(BagFile.NameOf(code));
             Buffer.BlockCopy(text, 0, name, 0, Math.Min(text.Length, NameBytes - 2));
             return name;
         }
@@ -1783,9 +1862,9 @@ namespace PsuServer.Servers
             return Synthesis.Recipes.FirstOrDefault(r => r.Board == code);
         }
 
-        readonly Dictionary<Session, int> synthSlots = new Dictionary<Session, int>();      // the board slot each player picked for synthesis (130F kind 6)
-        readonly Dictionary<Session, (int Slot, int Count)> synthBatch = new Dictionary<Session, (int, int)>();      // a make-at-once board's slot and the How many picked (130F kind 12)
-        readonly Dictionary<Session, int> synthPlaces = new Dictionary<Session, int>();      // the choice picked for its [???] slots (130F kind 3), -1 none yet
+        readonly ConcurrentDictionary<Session, int> synthSlots = new ConcurrentDictionary<Session, int>();      // the board slot each player picked for synthesis (130F kind 6)
+        readonly ConcurrentDictionary<Session, (int Slot, int Count)> synthBatch = new ConcurrentDictionary<Session, (int, int)>();      // a make-at-once board's slot and the How many picked (130F kind 12)
+        readonly ConcurrentDictionary<Session, int> synthPlaces = new ConcurrentDictionary<Session, int>();      // the choice picked for its [???] slots (130F kind 3), -1 none yet
 
         /// <summary>The choice a slot's [???] materials use: the one picked for the board being worked on, else -1 (none yet); a board with no [???] slot uses 0.</summary>
         int PlaceOf(Session s, int slot, Synthesis.Recipe r)
@@ -1812,7 +1891,7 @@ namespace PsuServer.Servers
         /// S2C 130E kind 11 for a slot (offline 823D0408, sent with the synthesis data; client 823857B0 +0x19C / +0x1A0, read by Take out, 823862A0): room for its
         /// product in the mag's storage and in the bag. A synthesis not finished yet gets none, so the game won't take it out (online it counts no time itself).
         /// </summary>
-        byte[] TakeRoom(Session s, ushort slot, Synthesis.Recipe recipe, SynthJob job, List<BagItem> stored)
+        byte[] TakeRoom(Session s, ushort slot, Synthesis.Recipe recipe, SynthJob job, SharedList<BagItem> stored)
         {
             var c = s.Character;
             uint product = job?.Product ?? (recipe == null ? 0 : recipe.Product);
@@ -1820,15 +1899,16 @@ namespace PsuServer.Servers
             int max = product == 0 ? 0 : Math.Max(1, BagFile.StackMax(product));
             int inStorage = Held(stored, product), inBag = Has(c, product);
             // how many more of it fit (offline 823E9DD0 / 823E9E48): a new stack where there's a free place, else what the stack it's on still takes
+            bool oneStack = max > 1 && inBag > 0 && !BagFile.NewStack(product);      // a medicine has one stack only (added 2026-12-26: a finished one was lost on a full stack)
             int storageRoom = product == 0 || !ready ? 0 : stored.Count < Generated.MagActs.Capacity ? max : inStorage > 0 ? Math.Max(0, max - inStorage % max) : 0;
-            int bagRoom = product == 0 || !ready ? 0 : c.Items.Count < BagFile.MaxItems ? max : inBag > 0 ? Math.Max(0, max - inBag % max) : 0;
+            int bagRoom = product == 0 || !ready ? 0 : oneStack ? Math.Max(0, max - inBag) : c.Items.Count < BagFile.MaxItems ? max : inBag > 0 ? Math.Max(0, max - inBag % max) : 0;
             var p = RoomActReply.Build(s.Lid, s.Gid, (uint)Synthesis.TakeReplyKind, slot, (uint)storageRoom);
             W.U32(p, 0x40, (uint)bagRoom);
             return p;
         }
 
         /// <summary>S2C 131B kind 1, one material slot (as 823CFE48): its item (the choice), how it is chosen, the count one takes and how many the mag's storage holds.</summary>
-        byte[] MaterialSlot(Session s, ushort slot, ushort m, Synthesis.Recipe recipe, int place, List<BagItem> stored)
+        byte[] MaterialSlot(Session s, ushort slot, ushort m, Synthesis.Recipe recipe, int place, SharedList<BagItem> stored)
         {
             var mat = recipe != null && m < recipe.Materials.Length && recipe.Materials[m].How != 0 ? recipe.Materials[m] : null;
             if (mat == null) return SynthSlot.Build(s.Lid, s.Gid, SynthMaterialKind, slot, m, 0, 0, new byte[BoardBytes], 0, 0, 0, new byte[NameBytes]);
@@ -1851,7 +1931,7 @@ namespace PsuServer.Servers
         }
 
         static int Has(Character c, uint code) { return c.Items.Where(i => (uint)i.Code == code).Sum(i => i.Count); }
-        static int Held(List<BagItem> stored, uint code) { return stored.Where(i => (uint)i.Code == code).Sum(i => i.Count); }
+        static int Held(SharedList<BagItem> stored, uint code) { return stored.Where(i => (uint)i.Code == code).Sum(i => i.Count); }
 
         const int NotEnough = -10, NoRoom = -11, MakeCap = 99;      // the game's 823E9A20: 0xF6, 0xF5, at most 'c'
 
@@ -1938,7 +2018,7 @@ namespace PsuServer.Servers
         /// -10, not enough materials); a weapon, shield or disk board (code[1] 1-4, 7) one at a time; else no more than the board's uses left (synthesis.json
         /// board_byte less the times used) and the room the bag has for the product (none: -11).
         /// </summary>
-        int Makeable(Character c, Synthesis.Recipe r, int slot, List<BagItem> stored, int place = 0)
+        int Makeable(Character c, Synthesis.Recipe r, int slot, SharedList<BagItem> stored, int place = 0)
         {
             int n = MakeCap;
             if (place < 0)      // [???] slots not filled yet: makeable when some choice has enough (823E95D0 with none picked)
@@ -2068,14 +2148,14 @@ namespace PsuServer.Servers
             if (parts.Length != 3 && parts.Length != 5 && parts.Length != 7) return null;      // 0.6.262: product count ticks; 0.6.264 place and board; then element and %
             try
             {
-                return new SynthJob { Product = Convert.ToUInt32(parts[0], 16), Count = int.Parse(parts[1]), Finish = new DateTime(long.Parse(parts[2]), DateTimeKind.Utc),
+                return new SynthJob { Product = MagTypes.Now(Convert.ToUInt32(parts[0], 16)), Count = int.Parse(parts[1]), Finish = new DateTime(long.Parse(parts[2]), DateTimeKind.Utc),
                     Place = parts.Length >= 5 ? int.Parse(parts[3]) : 0, Board = parts.Length >= 5 ? Convert.ToUInt32(parts[4], 16) : 0,
                     Element = parts.Length == 7 ? int.Parse(parts[5]) : 0, ElementPercent = parts.Length == 7 ? int.Parse(parts[6]) : 0 };
             }
             catch (FormatException) { return null; }
         }
 
-        static readonly Random synthRandom = new Random();
+        static readonly Random synthRandom = new Dice();
 
         /// <summary>
         /// The element a product gets (added 2026-12-05: 'setup the elements for the weapons customizable'): its output's ElementTbl row (synthesis.json
@@ -2254,11 +2334,17 @@ namespace PsuServer.Servers
             var stored = storage.MagItems(c);
             int asked = (int)R.U32(p, 0x38);
             if (asked < 1 && synthBatch.TryGetValue(s, out var batch) && batch.Slot == slot) asked = batch.Count;      // the How many the game sent with kind 12
-            synthBatch.Remove(s);
+            synthBatch.TryRemove(s, out _);
             int want = Math.Max(1, asked), can = Makeable(c, recipe, slot, stored, place);
             if (can < want)
             {
                 Log.Info(c.Name + " asked to make " + output.Name + " x" + want + " from slot " + slot + ": can make " + can);
+                return;
+            }
+            var (element, percent) = RollElement(output);
+            if (!discard && !(intoStorage && stored.Count < Generated.MagActs.Capacity) && !RoomInBag(c, output.Product, want, element > 0))
+            {
+                Log.Info(c.Name + " asked to make " + output.Name + " x" + want + " from slot " + slot + ": no room for it, nothing was taken");      // added 2026-12-26
                 return;
             }
             var needs = Needs(recipe, want, place);
@@ -2274,7 +2360,6 @@ namespace PsuServer.Servers
                 }
             }
             string where;
-            var (element, percent) = RollElement(output);
             if (discard) where = "nowhere (discarded)";
             else if (intoStorage && stored.Count < Generated.MagActs.Capacity)
             {
@@ -2323,6 +2408,11 @@ namespace PsuServer.Servers
             if (job == null || recipe == null || job.Product != product) { Log.Info(c.Name + " asked to take out " + product.ToString("x8") + ": nothing finished for it"); return; }
             if (job.MinutesLeft > 0) { Log.Info(c.Name + " asked to take out " + (job.Output?.Name ?? recipe.ProductName) + ": " + job.MinutesLeft + " min to go"); return; }
             var stored = storage.MagItems(c);
+            if (!discard && !(intoStorage && stored.Count < Generated.MagActs.Capacity) && !RoomInBag(c, job.Product, job.Count, job.Element > 0))
+            {
+                Log.Info(c.Name + " asked to take out " + (job.Output?.Name ?? recipe.ProductName) + " x" + job.Count + ": no room for it, it stays in slot " + slot);      // added 2026-12-26: it was gone
+                return;
+            }
             string where;
             if (discard) where = "nowhere (discarded)";
             else if (intoStorage && stored.Count < Generated.MagActs.Capacity)
@@ -2419,6 +2509,8 @@ namespace PsuServer.Servers
                 s.Conn.Send(ShopReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, ShopSellSome, 0, (byte)Math.Min(left, byte.MaxValue), 0, id, new byte[0]));
         }
 
+        static bool RoomInBag(Character c, uint product, int count, bool each) => each ? c.Items.Count + count <= BagFile.MaxItems : BagFile.Fits(c, product, count);      // each: GiveMade's, one place an item
+
         void GiveItem(Session s, uint code, string name, int count)
         {
             uint id = (uint)BagFile.NewId(s.Character);
@@ -2478,6 +2570,7 @@ namespace PsuServer.Servers
             int slot;
             List<Session> others = null;
             MagView view = null;
+            byte[] links = null;
             lock (gate)
             {
                 mate = storyMates.TryGetValue(s, out var mates) ? mates.FirstOrDefault(m => m.Gid == who) : null;
@@ -2487,11 +2580,14 @@ namespace PsuServer.Servers
                 if (item == null || item.Type != BagFile.WeaponType || action != ActEquip && action != ActUnequip) return true;
                 if (action == ActEquip) foreach (var other in mate.Character.Items.Where(i => i.Type == BagFile.WeaponType)) other.Equipped = 0;
                 item.Equipped = action == ActEquip ? 1 : 0;
+                if (!magLinks.TryGetValue(s, out links) || IsMagPartnerGid(who) == false) links = Generated.StoryPartners.People.FirstOrDefault(w => w.Npc == (int)who - 1)?.Links;
                 if (magViews.TryGetValue(s, out view) && view.View.Character == mate.Character) others = view.ShownTo.Where(o => players.Contains(o)).ToList();
             }
             var reply = ItemActionReply.Build(s.Lid, s.Gid, who, mate.Lid, (byte)slot, action, (byte)(item.Code >> 24), 0, (uint)item.Id, action == ActEquip ? BagFile.EquipData((uint)item.Code) : new byte[BagFile.EquipBytes]);
+            bool arts = action == ActEquip && combat.Rule("partner_arts_count") != 0;      // the row before the weapon: the game's table has one weapon a partner (added 2026-12-27)
+            if (arts) SendPartnerArt(s, who, mate.Character, item, links, TechnicOwner.OwnMag);
             s.Conn.Send(reply);      // the short form: the owner's game runs the partner itself (RemoteEquipReply's note; 2026-12-25)
-            if (others != null && action == ActEquip) foreach (var o in others) SendEquipped(view.View, o);
+            if (others != null && action == ActEquip) foreach (var o in others) { if (arts) SendPartnerArt(o, view.View.Gid, mate.Character, item, links, TechnicOwner.OtherMag); SendEquipped(view.View, o); }
             Log.Info(s.Character.Name + "'s partner " + mate.Character.Name + (action == ActEquip ? " takes " : " puts away ") + item.Name);
             Melty.Pass("partner-weapon");
             return true;
@@ -2501,12 +2597,13 @@ namespace PsuServer.Servers
         /// The game asks before it does anything with an item, and acts when it hears the same thing back (offline 823DAFD0).
         /// Equipping tells everyone here, so they see the weapon change too.
         /// </summary>
-        const int LearnPlaces = 0x24;       // the art list's places (82237000: the answer's place at most 0x23)
+        const int LearnPlaces = Generated.ArtsLimit.Arts;       // the art list's places (82237000: the answer's place at most 0x23, 0xFE with more arts, sheets/arts_limit.json)
 
         public void ItemUse(Session s, byte[] p)
         {
             if (PartnerItem(s, p)) return;      // a computer partner's own weapon (added 2026-12-24)
             if (LoanUse(s, p)) return;      // a lent tool (added 2026-12-25)
+            if (ItemAction.Action(p) == ActReturnArt) { ReturnArt(s, p); return; }      // LobbyArtDiscs.cs (added 2026-12-27)
             byte learnKind = 0;
             byte slot = ItemAction.Slot(p), action = ItemAction.Action(p), arg = ItemAction.Arg(p);
             uint id = ItemAction.ItemId(p);
@@ -2552,6 +2649,7 @@ namespace PsuServer.Servers
                     }
                 case ActSetTechnic:
                     {
+                        if (s.ArtsMoved) { Log.Info(s.Character.Name + " links an art while the list is on its way anew; nothing done"); return; }      // the game's places are the old ones (LobbyArtDiscs.cs, added 2026-12-27)
                         var art = BagFile.SetTechnic(s.Character, item, ItemAction.Arg2(p), arg);
                         if (art != null && art.Technic) Log.Info(s.Character.Name + " set " + art.Name + " on " + item.Name + ", button " + (ItemAction.Arg2(p) + 1));
                         else if (art != null) Log.Info(s.Character.Name + " linked " + art.Name + " to " + item.Name);
@@ -2565,7 +2663,7 @@ namespace PsuServer.Servers
                     if ((uint)item.Code >> ChargeShift == PhotonCharge) Recharge(s, ItemAction.Arg2(p));
                     bool disk = BagFile.IsDisk((uint)item.Code);
                     int knewBefore = disk ? BagFile.Known(s.Character).Count : 0;
-                    if (disk) learned = BagFile.Learn(s.Character, (uint)item.Code, arg, out gaveUp, out noRoom);      // arg: the place of the art to give up, when all 36 are taken (added 2026-12-26)
+                    if (disk) learned = BagFile.Learn(s.Character, (uint)item.Code, arg, out gaveUp, out noRoom, item.ArtLevel);      // arg: the place of the art to give up, when all 36 are taken (added 2026-12-26)
                     if (learned != null && !Zones.LearnReloadAfter && action == ActUse && item.Count == 1)
                     {
                         var known = BagFile.Known(s.Character);
@@ -2597,8 +2695,11 @@ namespace PsuServer.Servers
             lock (gate) all = players.ToList();
             var data = action == ActEquip ? Units.Shown(s.Character, item) ?? BagFile.EquipData((uint)item.Code) : new byte[BagFile.EquipBytes];      // armour: all of it together (added 2026-12-26)
             byte arg2 = learnedHere ? learnKind : (byte)(ItemAction.Arg2(p) | thrownOut);      // the units a new shield has no place for (added 2026-12-26)
+            if (action == ActSetTechnic && item != null) arg2 = (byte)BagFile.LinkButton(item, arg2);      // a left hand T-Mag's buttons are 3 and 4 (added 2026-12-26)
             bool technicWeapon = (action == ActSetTechnic || action == ActEquip) && item != null && item.Type == BagFile.WeaponType && BagFile.ShotKind((uint)item.Code) == MagTechKind;      // added 2026-12-22
-            if (technicWeapon && action == ActSetTechnic)
+            if (FriendArts && (action == ActSetTechnic || action == ActEquip) && item != null && item.Type == BagFile.WeaponType && item.Equipped != 0)
+                foreach (var o in all) ShowArts(s, o, false, item);      // before the echo below: the others' games take the link with it (added 2026-12-27)
+            else if (technicWeapon && action == ActSetTechnic && !FriendArts)
                 foreach (var o in all) if (o != s) SendTechnics(s, o, item);      // before the echo: the others' games take the new link from it (822372B0; added 2026-12-22)
             if (action == ActEquip && item.Type == BagFile.LineType && Units.Counting != 0) { TellShield(all, s, item, slot, arg, arg2, id, data); all.Clear(); }      // LobbyUnits.cs (added 2026-12-26)
             foreach (var o in all)
@@ -2607,11 +2708,11 @@ namespace PsuServer.Servers
                 if (action == ActEquip && o != s) reply = RemoteEquipReply(reply, (uint)item.Code);
                 o.Conn.Send(reply);
             }
-            if (technicWeapon && (action == ActEquip || item.Equipped == 0))
+            if (technicWeapon && !FriendArts && (action == ActEquip || item.Equipped == 0))
                 foreach (var o in all) if (o != s) SendTechnics(s, o);      // the rod or wand in hand is what they cast with (added 2026-12-22)
             if (learnedHere)
             {
-                SendArts(s);        // every art's row and experience over the game's list, the new one included (0A0B)
+                SendArts(s, arg);        // every art's row and experience over the game's list, the new one included (0A0B)
                 Log.Info(s.Character.Name + " learned " + learned.Name + " at level " + learned.Level + " (in place " + arg + ", no reload)");
                 Melty.Pass("art-learned");
                 Melty.Pass("art-learned-no-reload");
@@ -2679,11 +2780,13 @@ namespace PsuServer.Servers
         /// <summary>The game tells the server each attack as it starts. An art or a shot takes PP from the weapon, and the game shows what the server says is left (8224C478).</summary>
         public void PlayerAction(Session s, byte[] p)
         {
+            var acting = SuvWho(s, R.U32(p, ActionWhoAt));      // the player, or a partner their game runs
+            if (acting != null) SuvNextAction(acting, global::PsuServer.Generated.PlayerAction.Kind(p));      // added 2026-12-27
             if (s.Gid != R.U32(p, ActionWhoAt) && IsStoryMate(s, R.U32(p, ActionWhoAt))) { MateSwing(s, p); return; }      // a story partner's swing costs the player no PP; it hurts since 2026-12-24
             if (IsMagPartnerGid(R.U32(p, ActionWhoAt)) && s.Gid != R.U32(p, ActionWhoAt)) { MagSwing(s, p); RelayMag(s, p); return; }      // the others see her attack as hers (added 2026-12-22)      // the mag partner's own attack, not the owner's
             var weapon = BagFile.PpSpender(s.Character, global::PsuServer.Generated.PlayerAction.Kind(p), (int)global::PsuServer.Generated.PlayerAction.Step(p), s.GunDrawn, out int cost);
             var cast = BagFile.Casting(s.Character, global::PsuServer.Generated.PlayerAction.Kind(p), s.GunDrawn);
-            if (cast != null) { s.Cast = cast; s.CastAt = DateTime.UtcNow; }
+            if (cast != null) { s.Cast = cast; s.CastAt = DateTime.UtcNow; s.CastBy = BagFile.CastsLeft(s.Character, global::PsuServer.Generated.PlayerAction.Kind(p), s.GunDrawn); }
             if (weapon != null && cost > 0)
             {
                 cost = Units.PpCost(s.Character, weapon, cost);      // a unit's share (added 2026-12-26)
@@ -2697,6 +2800,7 @@ namespace PsuServer.Servers
 
         public void PlayerStance(Session s, byte[] p)
         {
+            PartnerStance(s, p);
             if (RelayMag(s, p)) return;      // the mag's stance is hers, not her owner's gun (added 2026-12-22)
             s.GunDrawn = (global::PsuServer.Generated.PlayerStance.Flags(p) & GunDrawnBit) != 0;
             Relay(s, p);
@@ -2710,6 +2814,7 @@ namespace PsuServer.Servers
             var me = FighterFor(s.Lid);
             if (me != null && me.Hp <= 0) return;
             UnitsWatch(s);
+            if ((DateTime.UtcNow - s.PpDrawnAt).TotalSeconds < DrawnSeconds) return;      // while Diverse is held only what it draws counts, as in Infinity (added 2026-12-26)
             int back = Units.Of(s.Character).PpBack * tickSeconds / PpBackSeconds;      // a unit's, on top (823DA4F0; added 2026-12-26)
             bool changed = false;
             foreach (var weapon in s.Character.Items.Where(i => i.Equipped != 0 && i.Type == BagFile.WeaponItem && i.PpUsed > 0).ToList())
@@ -2748,9 +2853,9 @@ namespace PsuServer.Servers
 
         static void SendRemoteBag(Session owner, Session receiver)
         {
-            var data = BagFile.Data(owner.Character);
+            var data = BagFile.Data(owner.Character, own: false);
             receiver.Conn.Send(RemoteBag.Build(receiver.Lid, owner.Gid, receiver.Gid,
-                (byte)owner.Character.Items.Count, R.Bytes(data, 0x144, 60 * 0x24)));
+                data[0], R.Bytes(data, 0x144, 60 * 0x24)));
         }
 
         // The remote handler copies the item code at +0x3C and reads visuals at +0x40.
@@ -2774,10 +2879,11 @@ namespace PsuServer.Servers
 
         static void SendEquipped(Session owner, Session receiver)
         {
-            if (owner.Loan?.InHand == true) { SendLent(owner, receiver, ActEquip, owner.Loan, SlotOf(owner)); return; }      // added 2026-12-25
-            for (int slot = 0; slot < owner.Character.Items.Count && slot < 60; slot++)
+            if (owner.Loan is LentTool lent && lent.InHand) { SendLent(owner, receiver, ActEquip, lent, SlotOf(owner)); return; }      // added 2026-12-25
+            var items = owner.Character.Items.Now;      // one look: the owner may change their bag meanwhile (added 2026-12-27)
+            for (int slot = 0; slot < items.Length && slot < 60; slot++)
             {
-                var item = owner.Character.Items[slot];
+                var item = items[slot];
                 if (item.Type != BagFile.WeaponType || item.Equipped == 0) continue;
                 var reply = ItemActionReply.Build(receiver.Lid, receiver.Gid, owner.Gid, owner.Lid,
                     (byte)slot, ActEquip, (byte)(item.Code >> 24), 0, (uint)item.Id,
@@ -2797,9 +2903,14 @@ namespace PsuServer.Servers
         {
             var c = owner.Character;
             if (c == null || receiver?.Conn == null) return;
-            weapon = weapon ?? c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType && BagFile.ShotKind((uint)i.Code) == MagTechKind);
+            if (weapon == null)
+            {
+                var held = TechnicWeapons(c);      // a wand and a left hand T-Mag: one row in their game's table, which keeps the weapon of each button (821D7E48; added 2026-12-26)
+                if (held.Count > 1) { foreach (var w in held) SendTechnics(owner, receiver, w); return; }
+                weapon = held.FirstOrDefault();
+            }
             if (weapon == null || weapon.Type != BagFile.WeaponType || BagFile.ShotKind((uint)weapon.Code) != MagTechKind) return;
-            var links = BagFile.TechnicLinks(c, weapon);
+            var links = ToldTechnics(receiver, BagFile.TechnicLinks(c, weapon));
             var buttons = new byte[MagTechButtons];
             var data = new byte[MagTechButtons * MagTechData];
             int count = 0;
@@ -2830,10 +2941,17 @@ namespace PsuServer.Servers
         /// </summary>
         void TechnicsLeveled(Session s, Zones.PhotonArt art)
         {
+            if (FriendArts) { ArtsLeveled(s, art); return; }
             var c = s.Character;
             if (c == null || art != null && !art.Technic) return;
-            var weapon = c.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType && BagFile.ShotKind((uint)i.Code) == MagTechKind);
-            if (weapon == null) return;
+            foreach (var weapon in TechnicWeapons(c)) TechnicsLeveled(s, art, weapon);
+        }
+
+        static List<BagItem> TechnicWeapons(Character c) => c.Items.Where(i => i.Equipped != 0 && i.Type == BagFile.WeaponType && BagFile.ShotKind((uint)i.Code) == MagTechKind).ToList();
+
+        void TechnicsLeveled(Session s, Zones.PhotonArt art, BagItem weapon)
+        {
+            var c = s.Character;
             var links = BagFile.TechnicLinks(c, weapon);
             bool linked = false;
             for (int b = 0; b < MagTechButtons; b++)
@@ -2881,10 +2999,9 @@ namespace PsuServer.Servers
                 lock (lobby.gate) here = lobby.players.Where(o => o != receiver).ToList();
                 foreach (var o in here)
                 {
-                    var w = o.Character?.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType && BagFile.ShotKind((uint)i.Code) == MagTechKind);
-                    if (w == null) continue;
-                    var links = BagFile.TechnicLinks(o.Character, w);
-                    if (Enumerable.Range(0, MagTechButtons).Any(b => MagTechnicNumbered(links[b * 2]) != null)) waiting.Add(o.Gid);
+                    if (lobby.FriendArts) { if (NeedsRow(o.Character)) waiting.Add(o.Gid); continue; }
+                    if (o.Character == null) continue;
+                    if (TechnicWeapons(o.Character).Any(w => { var links = BagFile.TechnicLinks(o.Character, w); return Enumerable.Range(0, MagTechButtons).Any(b => MagTechnicNumbered(links[b * 2]) != null); })) waiting.Add(o.Gid);
                 }
             }
             lock (held)
@@ -2950,7 +3067,7 @@ namespace PsuServer.Servers
             }
             OwnInHand(s.Character, s.Loan);      // a lent tool isn't in a fresh bag (LoanCheck, added 2026-12-25)
             s.Loan = null;
-            s.Conn.Send(Bag.Build(BagLid, s.Gid, BagFile.Data(s.Character)));
+            SendWholeBag(s, BagLid);
             s.Conn.Send(BagIds.Build(s.Lid, s.Gid, s.Gid, BagFile.Ids(s.Character)));
             s.BagHeld = true;
             s.BagStale = false;
@@ -2997,10 +3114,10 @@ namespace PsuServer.Servers
             {
                 item.Count -= count;
                 if (item.Count == 0) s.Character.Items.Remove(item);
-                g = DropItem((uint)item.Code, item.Name, count, x, y, z, s);
+                g = DropItem((uint)item.Code, item.Name, count, x, y, z, s, item);
             }
             s.Conn.Send(ItemDropReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, ItemAction.Slot(p), ActDropped, ItemAction.Arg(p), ItemAction.Arg2(p), ItemAction.ItemId(p),
-                (ushort)Map.MapId, g.Name, BagFile.DetailData(g.Code), g.Item, g.X, g.Y, g.Z));
+                (ushort)Map.MapId, g.Name, DetailOf(g), g.Item, g.X, g.Y, g.Z));
             if (meseta) SendMoney(s);
             storage.Save(s.Account);
             Log.Info(s.Character.Name + " dropped " + g.Name + " x" + count);
@@ -3024,17 +3141,23 @@ namespace PsuServer.Servers
             foreach (var k in Zones.Keys.Where(x => x.Place == map.Id && x.PieceFlag == (ObjectStateB.Slot(p) & 0xFF))) TakeKey(s, k);
         }
 
+        /// <summary>What lies on a city's floor, for someone who has just arrived (added 2026-12-27; a mission's comes with its state below). Until then whoever put something down in a city and came back never saw it again.</summary>
+        public void ShowGround(Session s)
+        {
+            List<Ground> lying;
+            lock (gate) lying = ground.Values.ToList();
+            foreach (var g in lying) SendGround(s, g);
+        }
+
         /// <summary>The map has loaded: the whole table of object states, without which no spawn in it starts.</summary>
         public void SendState(Session s)
         {
-            List<Ground> lying;
             lock (gate)
             {
                 s.Conn.Send(WorldState.Build(s.Lid, s.Gid, 0, StateBytes, state));
                 s.Conn.Send(ObjectMarks.Build(s.Lid, s.Gid, marks));       // boxes broken before this player came show as gone
-                lying = ground.Values.ToList();
             }
-            foreach (var g in lying) SendGround(s, g);
+            ShowGround(s);
             List<int> set;
             lock (gate) set = flags.ToList();
             foreach (int flag in set) s.Conn.Send(ObjectStateBReply.Build(s.Lid, s.Gid, (uint)flag, FlagOn));
@@ -3186,7 +3309,7 @@ namespace PsuServer.Servers
             lock (gate) taken = seats.Values.Where(x => x.Pose != null).ToList();
             if (taken.Count == 0) return;
             uint area = s.AreaNb;
-            System.Threading.Tasks.Task.Delay(ZoneStart.BlockHoldMs + 1000).ContinueWith(_ =>
+            Guarded.After(ZoneStart.BlockHoldMs + 1000, "who sits here and whose mag stands here", () =>
             {
                 if (s.AreaNb != area) return;
                 lock (gate) taken = taken.Where(x => seats.ContainsValue(x)).ToList();
@@ -3437,11 +3560,11 @@ namespace PsuServer.Servers
                 if (mate == null) return;
                 var now = DateTime.UtcNow;
                 var links = Generated.StoryPartners.People.FirstOrDefault(w => w.Npc == (int)who - 1)?.Links;
-                var technic = links == null || links.Length < 2 * MagTechButtons || !HoldsTechnicWeapon(mate) ? null : MagTechnicNumbered(links[(kind - SwingKind) * 2]);
-                if (technic != null && !MagTechnicHurts(technic)) { heal = technic; healLevel = links[(kind - SwingKind) * 2 + 1] + 1; }      // added 2026-12-24
+                var technic = links == null || links.Length < 2 * MagTechButtons || !HoldsTechnicWeapon(mate) ? null : MagTechnicNumbered(links[ButtonOf(mate, kind) * 2]);
+                if (technic != null && !MagTechnicHurts(technic)) { heal = technic; healLevel = links[ButtonOf(mate, kind) * 2 + 1] + 1; }      // added 2026-12-24
                 else
                 {
-                    if (technic != null) { mate.Cast = technic; mate.CastAt = now; }
+                    if (technic != null) { mate.Cast = technic; mate.CastAt = now; CastAtLinks(mate, links, kind); }
                     if (lastMateSwing.TryGetValue(mate, out var last) && (now - last).TotalMilliseconds < Generated.MagActs.PartySwingMinMs) return;
                     target = EnemyNear(x, z, MagReach(mate), now);
                     if (target == 0) return;
@@ -3450,7 +3573,7 @@ namespace PsuServer.Servers
             }
             if (heal != null) { MateHeal(owner, mate, heal, healLevel, x, y, z); return; }
             var weapon = mate.Character.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType);
-            Attack(owner, PartnerHit(mate.Lid, target, (uint)(weapon?.Id ?? 0), x, y, z));
+            Attack(owner, PartnerHit(mate.Lid, target, kind == ArtKind ? PartnerArts.Word(weapon, p[ActionStepAt]) : (uint)(weapon?.Id ?? 0), x, y, z));
         }
 
         /// <summary>
@@ -3465,7 +3588,7 @@ namespace PsuServer.Servers
             {
                 var c = owner.Character;
                 var me = FighterFor(owner.Lid);
-                if (c == null || me == null || me.Hp <= 0 || me.Hp >= me.MaxHp || BagFile.TechnicHeal(mate.Character, technic, level) <= 0) return;
+                if (c == null || me == null || combat.Rule("heals_count") == 0 && (me.Hp <= 0 || me.Hp >= me.MaxHp || BagFile.TechnicHeal(mate.Character, technic, level) <= 0) || combat.Rule("heals_count") != 0 && !Needs(me, technic)) return;
                 if (Math.Sqrt((c.X - x) * (c.X - x) + (c.Z - z) * (c.Z - z)) > Generated.StoryPartners.HealReach) return;
                 if (lastMateSwing.TryGetValue(mate, out var last) && (now - last).TotalMilliseconds < Generated.MagActs.PartySwingMinMs) return;
                 lastMateSwing[mate] = now;
@@ -3507,9 +3630,16 @@ namespace PsuServer.Servers
                     while (id_ > BagFile.FirstItemId && (taken.Contains(id_) || mc.Items.Any(i => i.Id == id_) || magPartners.Values.Concat(storyMates.Values.SelectMany(l => l)).Any(m => m.Character.Items.Any(i => i.Id == id_)))) id_--;
                     mc.Items.Add(new BagItem { Id = id_--, Code = k.Code, Count = 1, Type = BagFile.WeaponType, Equipped = k.Worn ? 1 : 0, Name = k.Name });
                 }
+                Suv.Equip(mc, npc, () =>      // a shield and a SUV unit, for the three who wear one (added 2026-12-27)
+                {
+                    while (id_ > BagFile.FirstItemId && (taken.Contains(id_) || mc.Items.Any(i => i.Id == id_) || magPartners.Values.Concat(storyMates.Values.SelectMany(l => l)).Any(m => m.Character.Items.Any(i => i.Id == id_)))) id_--;
+                    return id_--;
+                });
+                if (combat.Rule("partner_arts_count") != 0) PartnerArts.Give(mc, npc);
                 mate = new Session { Character = mc, Gid = (uint)npc + 1, Lid = obj, HasPosition = true };
                 mates.Add(mate);
             }
+            SuvComes(s, mate);
             int seat = Generated.StoryPartners.Seats[place];
             var block = Block(mate, map.Quest, map.Zone, map.MapId, s.Entry);
             block[Generated.MagActs.PartyApcFlagAt] = 1;
@@ -3523,8 +3653,10 @@ namespace PsuServer.Servers
             s.Conn.Send(RemoteBag.Build(s.Lid, mate.Gid, s.Gid, (byte)mc.Items.Count, MagRows(mc, links)));
             var weapon = mc.Items[0];
             s.Conn.Send(ItemActionReply.Build(s.Lid, s.Gid, mate.Gid, mate.Lid, 0, ActEquip, (byte)(weapon.Code >> 24), 0, (uint)weapon.Id, BagFile.EquipData((uint)weapon.Code)));      // the short form (2026-12-25)
+            SendSuvGear(s, mate, mate.Gid, false);
             var technics = MagTechnics(s, mate.Gid, mc, links);
             if (technics != null && TechnicRoom(s, mate.Gid, TechnicOwner.OwnMag)) s.Conn.Send(technics);
+            if (weapon.KitArt != null) SendPartnerArt(s, mate.Gid, mc, weapon, links, TechnicOwner.OwnMag);
             Log.Info(who.Name + " came into " + map.Name + " beside " + s.Character.Name + " (partner " + npc + ", object " + mate.Lid + ", seat " + seat + ", " + string.Join(", ", mc.Items.Select(i => i.Name)) + ")");
             Melty.Pass("story-partner");
             return true;
@@ -3568,7 +3700,7 @@ namespace PsuServer.Servers
         /// </summary>
         readonly Dictionary<Session, Session> magPartners = new Dictionary<Session, Session>();
 
-        const int ActionWhoAt = 0x2C, ActionAtX = 0x3C, ActionAtY = 0x40, ActionAtZ = 0x44;
+        const int ActionWhoAt = 0x2C, ActionStepAt = 0x38, ActionAtX = 0x3C, ActionAtY = 0x40, ActionAtZ = 0x44;
         const byte SwingKind = 2, ArtKind = 3;
         /// <summary>Where each enemy was last seen in a hit (0E00 +0x30), and when: the mag's swings land on the nearest.</summary>
         readonly Dictionary<uint, (float X, float Y, float Z, DateTime At)> enemiesSeen = new Dictionary<uint, (float, float, float, DateTime)>();
@@ -3628,6 +3760,7 @@ namespace PsuServer.Servers
             if (kind != SwingKind && kind != ArtKind || p.Length < ActionAtZ + 4) return;
             Session mag;
             uint target = 0;
+            var helped = new List<uint>();
             float x = R.F32(p, ActionAtX), y = R.F32(p, ActionAtY), z = R.F32(p, ActionAtZ);
             lock (gate)
             {
@@ -3635,14 +3768,17 @@ namespace PsuServer.Servers
                 if (fighters.TryGetValue(mag.Lid, out var me) && me.Hp <= 0) return;      // down
                 var now = DateTime.UtcNow;
                 var technic = HoldsTechnicWeapon(mag) ? MagTechnic(owner, kind) : null;      // a rod's or wand's cast: noted as a player's (PlayerAction), so a heal she lands on a player goes the heal path (added 2026-12-22)
-                if (technic != null) { mag.Cast = technic; mag.CastAt = now; if (!MagTechnicHurts(technic)) return; }      // Resta, Giresta and the like make no enemy hit
+                if (technic != null) { mag.Cast = technic; mag.CastAt = now; mag.CastLevel = 0; if (MagHelps(owner, mag, technic, kind, x, z, now, helped)) goto help; if (!MagTechnicHurts(technic)) return; if (magLinks.TryGetValue(owner, out var hers)) CastAtLinks(mag, hers, kind); }      // Resta, Giresta and the like make no enemy hit
                 if (lastMagSwing.TryGetValue(owner, out var last) && (now - last).TotalMilliseconds < Generated.MagActs.PartySwingMinMs) return;
                 target = EnemyNear(x, z, MagReach(mag), now);      // a shooting or technic mag reaches further (party shot_reach; added 2026-12-22)
                 if (target == 0) return;
                 lastMagSwing[owner] = now;
             }
             var weapon = mag.Character.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType);
-            Attack(owner, PartnerHit(mag.Lid, target, (uint)(weapon?.Id ?? 0), x, y, z));
+            Attack(owner, PartnerHit(mag.Lid, target, kind == ArtKind ? PartnerArts.Word(weapon, p[ActionStepAt]) : (uint)(weapon?.Id ?? 0), x, y, z));
+            return;
+        help:
+            foreach (uint lid in helped) Attack(owner, PartnerHit(mag.Lid, lid, (uint)(mag.Character.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType)?.Id ?? 0), x, y, z));      // LobbyTechnics.cs (added 2026-12-27)
         }
 
         /// <summary>The live enemy a computer partner's attack at x, z lands on, 0 when none is in reach; called with gate held (the mag's, and the story partners' since 2026-12-24).</summary>
@@ -3708,12 +3844,22 @@ namespace PsuServer.Servers
         {
             byte[] links;
             lock (gate) if (!magLinks.TryGetValue(owner, out links)) return null;
-            int button = kind - SwingKind;
+            int button;
+            lock (gate) button = magPartners.TryGetValue(owner, out var mag) ? ButtonOf(mag, kind) : kind - SwingKind;      // a rod's second pair too (added 2026-12-27)
             return button < 0 || button >= MagTechButtons ? null : MagTechnicNumbered(links[button * 2]);
         }
 
         /// <summary>Whether her technic hurts an enemy (added 2026-12-22): light technics (Resta, Giresta, Reverser, Regrant ...) and kinds 5 and up (Shifta, Deband, Jellen ...) don't.</summary>
         static bool MagTechnicHurts(Zones.PhotonArt technic) => technic.Family != MagHealElement && technic.Kind < MagFirstSupportKind;
+
+        /// <summary>A partner's or mag's attack technic at the level it has on their weapon, not at level 1 (added 2026-12-26). damage_rules technics_count 0: as before.</summary>
+        void CastAtLinks(Session who, byte[] links, byte kind)
+        {
+            if (combat.Rule("technics_count") == 0) return;
+            int button = ButtonOf(who, kind);
+            who.CastLevel = button * 2 + 1 < links.Length ? links[button * 2 + 1] + 1 : 0;
+            who.CastMore = TechnicHits.SameElementMore(Enumerable.Range(0, Math.Min(MagTechButtons, links.Length / 2)).Select(b => MagTechnicNumbered(links[b * 2])));
+        }
 
         /// <summary>
         /// The mag's bag rows as 0A04 carries them (added 2026-12-22): BagFile's, with her kit weapon's technic links on its row (item +0x1C), as the beta's own
@@ -3838,9 +3984,12 @@ namespace PsuServer.Servers
                     o.Conn.Send(PlayerDetails.Build(o.Lid, mv.View.Gid, o.Gid, block));
                     o.Conn.Send(PlayerSpawn.Build(o.Lid, o.Gid, mv.View.Gid, mv.View.Lid));
                     o.Conn.Send(RemoteBag.Build(o.Lid, mv.View.Gid, o.Gid, (byte)mv.View.Character.Items.Count, MagRows(mv.View.Character, links)));      // with her technic links (added 2026-12-22)
-                    SendEquipped(mv.View, o);
                     var technics = MagTechnics(o, mv.View.Gid, mv.View.Character, links);      // and their data, under her card id (added 2026-12-22)
                     if (technics != null && TechnicRoom(o, mv.View.Gid, TechnicOwner.OtherMag)) o.Conn.Send(technics);      // after the players' (TechnicRows; added 2026-12-22)
+                    var held = mv.View.Character.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType);
+                    if (held?.KitArt != null) SendPartnerArt(o, mv.View.Gid, mv.View.Character, held, links, TechnicOwner.OtherMag);
+                    SendEquipped(mv.View, o);      // after her arts' rows: the weapon takes its link from them (2026-12-27)
+                    SendSuvGear(o, mv.View, mv.View.Gid, true);
                 }
                 Log.Info(owner.Character.Name + "'s mag " + mag.Character.Name + " shown to " + string.Join(", ", fresh.Select(o => o.Character?.Name)) + " (id " + mv.View.Gid.ToString("X") + ", object " + mv.View.Lid + ")");
             }
@@ -3893,7 +4042,7 @@ namespace PsuServer.Servers
             lock (gate) owners = magPartners.Keys.Where(o => o != s).ToList();
             if (owners.Count == 0) return;
             uint area = s.AreaNb;
-            System.Threading.Tasks.Task.Delay(ZoneStart.BlockHoldMs + 1000).ContinueWith(_ =>
+            Guarded.After(ZoneStart.BlockHoldMs + 1000, "who sits here and whose mag stands here", () =>
             {
                 if (s.AreaNb != area) return;
                 foreach (var o in owners) ShowMag(o, new List<Session> { s });
@@ -3963,19 +4112,31 @@ namespace PsuServer.Servers
                     while (next > BagFile.FirstItemId && (taken.Contains(next) || otherMags.Contains(next) || mc.Items.Any(i => i.Id == next))) next--;
                     mc.Items.Add(new BagItem { Id = next--, Code = k.Code, Count = k.Count, Type = (int)(k.Code >> 24), Equipped = k.Worn ? 1 : 0, Name = k.Name });
                 }
+                Suv.Equip(mc, MagNpcOf(owner), () =>      // her form's shield and SUV unit (added 2026-12-27)
+                {
+                    while (next > BagFile.FirstItemId && (taken.Contains(next) || otherMags.Contains(next) || mc.Items.Any(i => i.Id == next))) next--;
+                    return next--;
+                });
+                if (combat.Rule("partner_arts_count") != 0) PartnerArts.Give(mc, MagNpcOf(owner));
                 if (links != null) magLinks[owner] = links;      // her rod's or wand's technics (party links; added 2026-12-22). Not put in her art list: a technic she
                 else magLinks.Remove(owner);                     // knew would make Attack's ArtExp level it on a session with no connection; her heals work at level 1 (TechnicLevel)
             }
             owner.Conn.Send(RemoteBag.Build(owner.Lid, mag.Gid, owner.Gid, (byte)mc.Items.Count, MagRows(mc, links)));      // with her weapon's technic links (added 2026-12-22)
-            for (int slot = 0; slot < mc.Items.Count; slot++)
+            var hers = mc.Items.Now;
+            for (int slot = 0; slot < hers.Length; slot++)
             {
-                var item = mc.Items[slot];
+                var item = hers[slot];
                 if (item.Type != BagFile.WeaponType || item.Equipped == 0) continue;
                 var reply = ItemActionReply.Build(owner.Lid, owner.Gid, mag.Gid, mag.Lid, (byte)slot, ActEquip, (byte)(item.Code >> 24), 0, (uint)item.Id, BagFile.EquipData((uint)item.Code));
                 owner.Conn.Send(reply);      // the short form: the owner's game runs her (2026-12-25)
             }
             var technics = MagTechnics(owner, mag.Gid, mc, links);      // her technics' data, under her seat id (added 2026-12-22)
             if (technics != null && TechnicRoom(owner, mag.Gid, TechnicOwner.OwnMag)) owner.Conn.Send(technics);      // always a row: TechnicRows keeps one for her (added 2026-12-22)
+            var held = mc.Items.FirstOrDefault(i => i.Equipped != 0 && i.Type == BagFile.WeaponType);
+            if (held?.KitArt != null) SendPartnerArt(owner, mag.Gid, mc, held, links, TechnicOwner.OwnMag);
+            SendSuvGear(owner, mag, mag.Gid, false);      // her form's shield and SUV unit (added 2026-12-27)
+            SuvComes(owner, mag);
+            if (mc.Gauge > 0) SuvTell(owner, mag);
             Log.Info(owner.Character.Name + "'s mag " + mc.Name + " carries " + string.Join(", ", mc.Items.Select(i => i.Name + (i.Count > 1 ? " x" + i.Count : "") + (i.Equipped != 0 ? " (in hand)" : "") + " #" + i.Id.ToString("X")))
                 + (technics != null ? "; technics " + string.Join(", ", Enumerable.Range(0, MagTechButtons).Select(b => MagTechnicNumbered(links[b * 2])).Where(t => t != null).Select(t => t.Name)) : ""));
             if (technics != null) Melty.Pass("mag-technics");
@@ -4046,7 +4207,7 @@ namespace PsuServer.Servers
                 s.PartySent = true;
             }
             s.Place = new Session.Where { Quest = quest, Zone = zone, MapId = mapId, Entry = entry, Name = place, Counter = counter };
-            if (s.Party != null) Party.Changed(s.Party);
+            if (s.Party is Party party) Party.Changed(party);
             foreach (var m in members) SendPlace(m, s);
             foreach (var who in members) if (who != s) SendPlace(s, who);       // 1005 cleared the others' places in this player's game; and their lids in this player's new block (2026-12-12)
         }

@@ -6,6 +6,7 @@ out, and tries them as room decorations. Using them is the room's own test. It e
 json storage: MELTY_NET_DIR its data folder, PSU_LOGIN_PORT and PSU_GAME_PORT its ports.
 usage: python -B -X utf8 tools/roomticketbot.py <account json holding a character> [host]"""
 import base64, collections, json, os, re, socket, struct, sys, time
+from savefile import read_save, write_save
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
@@ -136,15 +137,15 @@ def login(create=False):
 def saved():
     """The character as the server's account file has it, once its next write (every 3 s) is through."""
     time.sleep(3.6)
-    return next(c for c in json.loads(open(PATH, encoding='utf-8-sig').read())['Characters'] if c['Name'] == NAME)
+    return next(c for c in json.loads(read_save(PATH))['Characters'] if c['Name'] == NAME)
 
 
 def money(amount):
     """Meseta written into the account file while nobody is logged in (as text: the server's dates don't survive json)."""
     time.sleep(4)
-    t = open(PATH, encoding='utf-8-sig').read()
+    t = read_save(PATH)
     assert re.search(r'"Meseta":\d+', t)
-    open(PATH, 'w', encoding='utf-8').write(re.sub(r'"Meseta":\d+', '"Meseta":%d' % amount, t))
+    write_save(PATH, re.sub(r'"Meseta":\d+', '"Meseta":%d' % amount, t))
 
 
 def to_shops(g):

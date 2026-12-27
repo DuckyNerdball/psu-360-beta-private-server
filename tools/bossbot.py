@@ -6,6 +6,7 @@ A Gyaos-style boss (added 2026-12-23) is played too when the nest's row in bosse
 (Onmagoug's or Dimmagolus's), sizes and groups of gyaos_moves are checked, and the players and the boss move about between its moves.
 usage: python -I tools/bossbot.py <account json holding a character> [host] [players, 5 by default] [rank, C by default] [moves, 8 by default]"""
 import os, time, base64, json, random, socket, struct, sys
+from savefile import read_save, write_save
 
 SRC = sys.argv[1]
 HOST = sys.argv[2] if len(sys.argv) > 2 else '127.0.0.1'
@@ -236,7 +237,7 @@ if os.environ.get('BOSSBOT_PREP'):                  # run once with the test ser
                 if weapon:
                     weapon['Equipped'] = 1
             text = json.dumps(a).replace('"/Date(', '"\/Date(').replace(')/"', ')\/"')     # the server's reader wants dates as \/Date(n)\/
-            open(acc, 'w', encoding='utf-8').write(text)
+            write_save(acc, text)
     raise SystemExit('bots ready at level %d' % LEVEL)
 bots = [login('feedfacecafe0b%02d' % (i + 1), n) for i, n in enumerate(names)]
 leader = bots[0][0]

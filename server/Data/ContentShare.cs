@@ -18,6 +18,22 @@ namespace PsuServer.Data
     {
         static readonly Dictionary<string, (long Size, DateTime When, string Sha)> hashes = new Dictionary<string, (long, DateTime, string)>();
         static string dataDir;
+        static readonly HashSet<string> took = new HashSet<string>();
+
+        /// <summary>A PC asked for the list of shared files, which its Game Launcher does before every start and then takes what differs (added 2026-12-27).</summary>
+        public static void Took(string address) { lock (took) took.Add(Plain(address)); }
+
+        /// <summary>Whether a player's game has the host's files, as far as the server can tell: this PC, or one whose launcher asked since the server started. Used only for how others look, never to refuse anyone.</summary>
+        public static bool Has(Servers.Conn conn)
+        {
+            var at = conn?.Remote?.Address;
+            if (at == null) return false;
+            if (System.Net.IPAddress.IsLoopback(at)) return Everyone;
+            lock (took) return took.Contains(Plain(at.ToString()));
+        }
+
+        static string Plain(string address) => address.StartsWith("::ffff:", StringComparison.OrdinalIgnoreCase) ? address.Substring(7) : address;
+        static readonly bool Everyone = Environment.GetEnvironmentVariable("PSU_TEST_OLD_GAMES") != "1";      // test servers only: the bots are all on this PC
 
         /// <summary>The game's DATA folder (the one with xf_PlyMotActDat.afs), found once under the game folder.</summary>
         public static string DataFolder(string gameDir)

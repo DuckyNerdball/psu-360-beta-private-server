@@ -11,7 +11,8 @@ namespace PsuServer.Data
     public static class Ailments
     {
         public const uint Burn = 1, Poison = 2, Infection = 4, Shock = 8, Silence = 0x10, Freeze = 0x20, Sleep = 0x40, Stun = 0x80, Confusion = 0x100, Charm = 0x200, Death = 0x400, Recovery = 0x1000, Draining = 0x2000,
-            AllDown = 0x40000, AllUp = 0x800000, Downs = 0x7C000, Ups = 0xF80000, Bad = 0x3C3FF, Helpless = Freeze | Sleep | Stun, Ticking = Burn | Poison | Infection;
+            AllDown = 0x40000, AllUp = 0x800000, Downs = 0x7C000, Ups = 0xF80000, Bad = 0x3C3FF, Helpless = Freeze | Sleep | Stun, Ticking = Burn | Poison | Infection,
+            BlowShield = 0x8000000, TechnicShield = 0x10000000, Shields = BlowShield | TechnicShield;      // Dizas, Rentis: never in Word (added 2026-12-27)
         const int Bits = 14, Stats = 4, DownBit = 0xE, UpBit = 0x13, StatShift = 5;
 
         /// <summary>One level of one ailment: seconds, a tick every so many, how much, base chance, blows that end it, 1 = percent of full health.</summary>
@@ -30,6 +31,23 @@ namespace PsuServer.Data
             readonly Run[] runs = new Run[6];      // 0 the three that burn, 1 shock, 2 silence, 3 the five that stop you, 4 recovery, 5 draining (823AA058: +0x28, +0x40, +0x58, +0x70, +0xA0, +0xB8)
             readonly long[] statEnd = new long[5];
             readonly float[] times = { 1, 1, 1, 1, 1 };
+            readonly int[] shields = { 0, 0 };      // hits still swallowed: of blows and shots (Dizas), of technics (Rentis); added 2026-12-27
+
+            /// <summary>A shield put up (823A9E30): only one stronger than what is left.</summary>
+            public bool Guard(int which, int hits)
+            {
+                if (hits <= shields[which] || hits > 4) return false;
+                shields[which] = hits;
+                return true;
+            }
+
+            /// <summary>A shield swallows one hit (823A9F48). False: there is none.</summary>
+            public bool Swallows(int which)
+            {
+                if (shields[which] <= 0) return false;
+                shields[which]--;
+                return true;
+            }
 
             public State(Table table, uint immune) { this.table = table; Immune = immune; }
 
@@ -134,6 +152,7 @@ namespace PsuServer.Data
             /// <summary>Takes ailments away: the cures, and death with everything (823AA438). What was taken.</summary>
             public uint Take(uint ailments)
             {
+                for (int i = 0; i < shields.Length; i++) if ((ailments & BlowShield << i) != 0) shields[i] = 0;
                 uint gone = ailments & Word;
                 for (int run = 0; run < 6; run++) if ((gone & GroupOf(run)) != 0) runs[run] = new Run();
                 for (int i = 0; i < Stats; i++) if ((gone & (1u << i + DownBit | 1u << i + UpBit)) != 0) { times[i] = 1; statEnd[i] = 0; }

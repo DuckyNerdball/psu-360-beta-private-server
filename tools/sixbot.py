@@ -7,6 +7,7 @@ every block and out of the last door. Duplicates: the bag never goes twice to a 
 item ids stay unique, Meseta matches what the server said, and the bag after the shop is what it was before.
 usage: python -I tools/sixbot.py <account json holding a character> [host]  (run by runbot1.sh against the test server; MELTY_NET_DIR its data)"""
 import base64, json, os, re, socket, struct, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from savefile import read_save, write_save
 
 SRC = sys.argv[1]
 HOST = sys.argv[2] if len(sys.argv) > 2 else '127.0.0.1'
@@ -290,7 +291,7 @@ for P in players:
 time.sleep(4)
 for P in players:
     path = os.path.join(DATA, 'accounts', P.xuid + '.json')
-    text = open(path, encoding='utf-8-sig').read()
+    text = read_save(path)
     text = re.sub(r'"Meseta":\d+', '"Meseta":%d' % MAX_MESETA, text)
     # every rank up to S2 asks for at most level 70; only the character's own level (its arts have Level and Exp too)
     text = re.sub(r'"Level":\d+,"Exp":\d+,"NextItem"', '"Level":70,"Exp":%d,"NextItem"' % LEVEL70_EXP, text)
@@ -298,7 +299,7 @@ for P in players:
     extra = ','.join('{"Id":%d,"Code":%d,"Count":3,"Type":3,"Equipped":0,"PpUsed":0,"Name":"%s"}' % (0x7E000000 + P.n * 16 + k, int(h['item'], 16), h['name'])
                      for k, h in enumerate(HEALS) if h['id'] in ('star-atomizer', 'moon-atomizer-x'))
     text = text.replace('"Items":[', '"Items":[' + extra + ',', 1)
-    open(path, 'w', encoding='utf-8').write(text)
+    write_save(path, text)
 for P in players:
     login(P, False)
     P.say('/colony')

@@ -39,7 +39,7 @@ for r in load('photon_arts'):
         was = bullets(BETA, r['family'], r['kind']); now = bullets(AOTI, r['family'], r['kind']); own = [int(t['head'][18:20], 16) for t in r['tiers']]
         assert own == (was or now), (r['name'], own, was, now)
         add('bullet', r['code'], r['name'], now, was)
-    if r['category'] == 'technic': add('technic', r['code'], r['name'], technics(AOTI, r['family'], r['kind'], 1), technics(BETA, r['family'], r['kind'], 0))
+    if r['category'] == 'technic': add('technic', r['code'], r['name'], technics(AOTI, r['family'], r['kind'], 1) if 'pspi_technics' not in r['source'] else None, technics(BETA, r['family'], r['kind'], 0))      # the PSP games' are only in our files
 IMPORTED = os.path.join('E:/Emulators/Xbox 360/Xenia PSU Private EMU/dev', 'Imported Items.json')      # the items tools/pc_items.py brought in are items too (added 2026-12-26: until then their traps had no row here)
 in_catalog = {r['item'] for r in load('item_catalog')}; imported = [r for r in json.load(open(IMPORTED, encoding='utf-8')) if r['item'] not in in_catalog]; names.update({r['item']: r['name'] for r in imported})
 for r in load('item_catalog') + imported:

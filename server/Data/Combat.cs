@@ -17,8 +17,8 @@ namespace PsuServer.Data
         const string EnemySheet = "enemies", RuleSheet = "damage_rules", ConsumableSheet = "consumables";
         const int RollMax = 101, Percent = 100;
 
-        public sealed class Stats { public int Atp, Ata, Dfp, Evp, Luck, DamagePercent = Percent, Element, ElementPercent, Tp, Mst, Sta; }      // DamagePercent: an enemy's mission rank (creator 2026-11-13); a player's is 100. Element: the byte of sheets/elements.json, 0 none
-        public sealed class Outcome { public bool Missed, Critical; public int Damage, Healed; public uint Reaction, Ailments; public int AilLevel, AilLuck; public bool AilAlways, StandsUp; public uint Raises, Shows; }      // Reaction: what a creature's blow does to a player (EnemyHits); Ailments: what it may give (Ailments)
+        public sealed class Stats { public int Atp, Ata, Dfp, Evp, Luck, DamagePercent = Percent, Element, ElementPercent, Tp, Mst, Sta; public bool NoDefence, Sure; }      // DamagePercent: an enemy's mission rank (creator 2026-11-13); a player's is 100. Element: the byte of sheets/elements.json, 0 none
+        public sealed class Outcome { public bool Missed, Critical; public int Damage, Healed; public uint Reaction, Ailments; public int AilLevel, AilLuck; public bool AilAlways, StandsUp, Lands, ByTechnic; public uint Raises, Shows; }      // Reaction: what a creature's blow does to a player (EnemyHits); Ailments: what it may give (Ailments)
 
         /// <summary>What one instance plays with: taken when it's made.</summary>
         public sealed class Copy
@@ -97,9 +97,9 @@ namespace PsuServer.Data
 
         public static Outcome Hit(Copy c, Stats a, Stats t, Random dice)
         {
-            double raw = a.Atp * ElementFactor(a, t) - t.Dfp;
+            double raw = a.Atp * ElementFactor(a, t) - (a.NoDefence ? 0 : t.Dfp);      // NoDefence, Sure: what a gun's shot has in its row (BulletRows, added 2026-12-27)
             if (raw <= 0) return new Outcome();
-            if (a.Ata < 1 || dice.Next(RollMax) <= (int)c.Rule("evade_factor") * t.Evp / a.Ata) return new Outcome { Missed = true };
+            if (!a.Sure) if (a.Ata < 1 || dice.Next(RollMax) <= (int)c.Rule("evade_factor") * t.Evp / a.Ata) return new Outcome { Missed = true };
             raw *= c.Rule("damage_scale");
             if (a.DamagePercent != Percent) raw = raw * a.DamagePercent / Percent;      // the rank's enemy damage percent (missions.json damage_percent)
             double chance = c.Rule("crit_percent") + Math.Max(0, a.Luck - t.Luck) * c.Rule("crit_per_luck");
@@ -144,7 +144,7 @@ namespace PsuServer.Data
             }
             float factor = (float)ElementFactor(new Stats { Element = element, ElementPercent = a.ElementPercent }, t);
             var blow = EnemyHits.Strike(flags, attack, accuracy, a.Luck, factor, (flags & EnemyHits.KindMask) == EnemyHits.Technic ? t.Mst : t.Dfp, t.Evp, t.Luck, direction, helpless, a.DamagePercent, dice.Next);
-            var hit = new Outcome { Missed = blow.Missed, Critical = blow.Critical, Damage = blow.Damage, Reaction = blow.Status };
+            var hit = new Outcome { Missed = blow.Missed, Critical = blow.Critical, Damage = blow.Damage, Reaction = blow.Status, ByTechnic = (flags & EnemyHits.KindMask) == EnemyHits.Technic };
             // the ailment goes with a blow that hurt, or with one made for nothing else (823AB818)
             if (c.Rule("ailments_from_enemies") != 0 && (flags & EnemyHits.AilingMask) == EnemyHits.AilingMask && (flags & EnemyHits.Heals) == 0 && ((flags & EnemyHits.Hits) == EnemyHits.Hits ? blow.Damage > 0 : true))
             {
@@ -153,7 +153,7 @@ namespace PsuServer.Data
             return hit;
         }
 
-        static int AtpAt(int level) { var row = Zones.EnemyLevels.FirstOrDefault(r => r.Level == level); return row == null ? 0 : row.Atp; }
+        internal static int AtpAt(int level) { var row = Zones.EnemyLevels.FirstOrDefault(r => r.Level == level); return row == null ? 0 : row.Atp; }
 
         /// <summary>What an item gives back to a player, the game's own numbers. A downed player only gets up from an item that revives.</summary>
         public static int Healed(Copy c, uint code, int hp, int max)

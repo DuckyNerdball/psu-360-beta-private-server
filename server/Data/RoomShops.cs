@@ -48,7 +48,7 @@ namespace PsuServer.Data
     }
 
     /// <summary>What a change of shop and storage would have made of them, when MongoDB didn't say whether it was done.</summary>
-    public sealed class ShopTry { public RoomShop Shop; public List<BagItem> Stored; public long? Meseta; }
+    public sealed class ShopTry { public RoomShop Shop; public SharedList<BagItem> Stored; public long? Meseta; }
 
     /// <summary>What a shop action did: Why is null when it was done.</summary>
     public sealed class ShopDone
@@ -92,8 +92,7 @@ namespace PsuServer.Data
         bool IsLive(Account a) { lock (shopGate) return a != null && live.TryGetValue(a.Xuid, out var x) && ReferenceEquals(x, a); }
         long ShopNumber() { lock (shopGate) return lastShopNumber = Math.Max(NowMs() * 1000, lastShopNumber + 1); }
 
-        static BagItem CopyOf(BagItem i, int count) => new BagItem { Code = i.Code, Name = i.Name, Type = i.Type, Count = count, Grind = i.Grind, GrindLimit = i.GrindLimit, CritAtp = i.CritAtp,
-            CritElement = i.CritElement, Element = i.Element, ElementPercent = i.ElementPercent, PpUsed = i.PpUsed, Technics = new List<int>(i.Technics ?? new List<int>()) };
+        static BagItem CopyOf(BagItem i, int count) => i.Copy(count);
 
         static HashSet<uint> known;
         /// <summary>Whether the game has this item: only those are put out or shown.</summary>
@@ -179,7 +178,7 @@ namespace PsuServer.Data
                 if (count >= item.Count) list.RemoveAt(stored); else { list[stored] = CopyOf(item, item.Count - count); }
                 var next = shop.Next();
                 next.Out[place] = new ShopSlot { No = ShopNumber(), Item = moved, Price = price };
-                return WriteOwner(a, c, next, list, null) ? new ShopDone { Shop = next, Item = moved, Place = place, Price = price } : No("the save couldn't be written");
+                return WriteOwner(a, c, next, new SharedList<BagItem>(list), null) ? new ShopDone { Shop = next, Item = moved, Place = place, Price = price } : No("the save couldn't be written");
             }
         }
 
@@ -201,7 +200,7 @@ namespace PsuServer.Data
                 if (onto >= 0) list[onto] = CopyOf(list[onto], list[onto].Count + count); else list.Add(moved);
                 var next = shop.Next();
                 next.Out[place] = count == slot.Item.Count ? null : new ShopSlot { No = slot.No, Price = slot.Price, Item = CopyOf(slot.Item, slot.Item.Count - count) };
-                return WriteOwner(a, c, next, list, null) ? new ShopDone { Shop = next, Item = moved, Place = place } : No("the save couldn't be written");
+                return WriteOwner(a, c, next, new SharedList<BagItem>(list), null) ? new ShopDone { Shop = next, Item = moved, Place = place } : No("the save couldn't be written");
             }
         }
 
@@ -251,15 +250,18 @@ namespace PsuServer.Data
         }
 
         /// <summary>The owner's change, all of it or nothing: one update of the mag document, or one json file.</summary>
-        bool WriteOwner(Account a, Character c, RoomShop next, List<BagItem> stored, long? meseta)
+        bool WriteOwner(Account a, Character c, RoomShop next, SharedList<BagItem> stored, long? meseta)
         {
             if (mongo != null && mags != null)
             {
                 var set = new Dictionary<string, object> { { ShopField, ShopDoc(next) } };
-                if (stored != null) set[Generated.MagActs.StorageField] = stored.Select(it => (object)StoredEntry(it)).ToList();
                 if (meseta != null) set[Generated.MagActs.MesetaField] = meseta.Value;
                 string home;
-                try { home = ShopHome(c, claim: true); }
+                try
+                {
+                    home = ShopHome(c, claim: true);
+                    if (stored != null) set[Generated.MagActs.StorageField] = StoredEntries(c, stored);
+                }
                 catch (Exception e) { Log.Warn("MongoDB can't be asked for " + c.Name + "'s mag: " + e.Message); return false; }
                 if (!SetShop(home, next, set, out bool unknown))
                 {
@@ -570,7 +572,6 @@ namespace PsuServer.Data
         static Dictionary<string, object> ShopEntry(BagItem i)
         {
             var f = StoredEntry(i);
-            if (i.Technics != null && i.Technics.Count > 0) f["technics"] = i.Technics.Select(x => (object)x).ToList();
             return f;
         }
 
@@ -585,10 +586,10 @@ namespace PsuServer.Data
         {
             uint code = Code(Str(d, "item"));
             string name = Str(d, "name").Trim();
-            if (code == 0) code = Shops.Catalog.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))?.Code ?? 0;      // a host's own entry by name
+            if (code == 0) code = BagFile.ItemOf(name, 0)?.Code ?? 0;      // a host's own entry by name
             return new BagItem { Code = code, Name = name, Type = (int)(code >> 24), Count = Math.Max(1, (int)Whole(d, "count")), Grind = (int)Whole(d, "grind"), GrindLimit = (int)Whole(d, "grindLimit"),
-                CritAtp = (int)Whole(d, "critAtp"), CritElement = (int)Whole(d, "critElement"), Element = (int)Whole(d, "element"), ElementPercent = (int)Whole(d, "elementPercent"), PpUsed = (int)Whole(d, "ppUsed"),
-                Technics = d.TryGetValue("technics", out var t) && t is List<object> l ? l.Select(Convert.ToInt32).ToList() : new List<int>() };
+                CritAtp = (int)Whole(d, "critAtp"), CritElement = (int)Whole(d, "critElement"), Element = (int)Whole(d, "element"), ElementPercent = (int)Whole(d, "elementPercent"), ArtLevel = (int)Whole(d, "artLevel"), Disc = (int)Whole(d, "disc"), PpUsed = (int)Whole(d, "ppUsed"),
+                Technics = TechnicsIn(d) };
         }
 
         static RoomShop ShopFrom(Dictionary<string, object> d)

@@ -48,11 +48,12 @@ namespace PsuServer.Data
                 if (!newId.ContainsKey(old.Id)) newId[old.Id] = id;
                 links += old.Technics.Count(t => t != 0);
                 if (old.PpUsed > 0) pp++;
-                var item = new BagItem { Id = id, Code = old.Code, Count = old.Count, Type = old.Type, Name = old.Name, Equipped = old.Equipped != 0 ? 1 : 0 };
+                var item = new BagItem { Id = id, Code = old.Code, Count = old.Count, Type = old.Type, Name = old.Name, Equipped = old.Equipped != 0 ? 1 : 0,
+                    Grind = old.Grind, GrindLimit = old.GrindLimit, CritAtp = old.CritAtp, CritElement = old.CritElement, Element = old.Element, ElementPercent = old.ElementPercent, Disc = old.Disc, ArtLevel = old.ArtLevel };      // what makes this one its own (added 2026-12-26: a reset gave plain ones back)
                 if (item.Equipped != 0 && items.Any(x => x.Equipped != 0 && BagFile.Replaces(item, x))) { item.Equipped = 0; takenOff++; }
                 items.Add(item);
             }
-            c.Items = items;
+            c.Items = new SharedList<BagItem>(items);
             c.NextItem = idBase + items.Count;
             c.HeldBefore = c.HeldBefore?.Where(newId.ContainsKey).Select(id => newId[id]).ToList();      // Clad 6's own type (NewClass, added 2026-12-26)
 
@@ -69,9 +70,9 @@ namespace PsuServer.Data
             }
 
             int artsBefore = c.Arts.Count;
-            c.Arts = c.Arts.Where(k => BagFile.ArtOf(k.Code) != null)
+            c.Arts = new SharedList<KnownArt>(c.Arts.Where(k => BagFile.ArtOf(k.Code) != null)
                 .GroupBy(k => (uint)k.Code & 0xFFFFFF00).Select(g => g.OrderByDescending(k => k.Level).ThenByDescending(k => k.Exp).First())
-                .OrderBy(k => c.Arts.IndexOf(k)).ToList();
+                .OrderBy(k => c.Arts.IndexOf(k)));
             foreach (var k in c.Arts)
             {
                 var art = BagFile.ArtOf(k.Code);

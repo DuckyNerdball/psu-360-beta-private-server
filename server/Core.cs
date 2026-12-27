@@ -151,7 +151,8 @@ namespace PsuServer
             string dev = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PSUPrivateServer", "dev.ini");
             var lines = new List<string>();
             if (File.Exists(ini)) lines.AddRange(File.ReadAllLines(ini));
-            if (File.Exists(dev)) lines.AddRange(File.ReadAllLines(dev));
+            bool ownSheets = lines.Any(l => l.TrimStart().StartsWith("sheets_dir"));      // a server.ini that names it, even empty, keeps its own: a test server counts with what is built in (added 2026-12-27)
+            if (File.Exists(dev)) lines.AddRange(File.ReadAllLines(dev).Where(l => !ownSheets || !l.TrimStart().StartsWith("sheets_dir")));
             if (lines.Count > 0)
             {
                 foreach (var raw in lines)

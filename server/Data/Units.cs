@@ -17,7 +17,8 @@ namespace PsuServer.Data
         /// <summary>All of them together, and the shield they are in.</summary>
         public sealed class Sum { public int Tp, Mst, Atp, Ata, Dfp, Evp, Element, Sta, Luck, HpStep, PpBack; public BagItem Line; public readonly Row[] In = new Row[Slots + 1]; public bool Any; }
 
-        const int Ten = 10, Slots = 4, Head = 1, Arm = 2, Body = 3, Extra = 4;
+        const int Ten = 10, Slots = 4, Head = 1, Arm = 2, Body = 3;
+        internal const int Extra = 4;
         const int LineRankAt = 0x10, LineSlotsAt = 0x12, LineClassesAt = 0xE;      // in a shield's detail (its row +1, +12, +16: 823DACB0)
         static readonly Sum Nothing = new Sum();
 
@@ -82,11 +83,11 @@ namespace PsuServer.Data
             return (byte)bits;
         }
 
-        /// <summary>The worn unit that glows about the player, or null.</summary>
+        /// <summary>The worn unit that glows about the player, or whose SUV weapon others must know to show it; or null.</summary>
         public static BagItem Glowing(Character c)
         {
             var extra = Of(c).In[Extra];
-            return extra == null || extra.Glow == 0 ? null : c.Items.First(i => i.Equipped != 0 && i.Type == BagFile.UnitType && SlotOf(i) == Extra);
+            return extra == null || extra.Glow == 0 && Suv.NumberOf(c) == 0 ? null : c.Items.First(i => i.Equipped != 0 && i.Type == BagFile.UnitType && SlotOf(i) == Extra);
         }
 
         /// <summary>A shield that comes off takes its units along (823DA980).</summary>
@@ -106,7 +107,8 @@ namespace PsuServer.Data
             b[0] = line == null ? (byte)0 : (byte)(BagFile.DetailData((uint)line.Code)[LineSlotsAt] >> 4);
             b[1] = (byte)head.TechArea; b[2] = (byte)head.TechSpeed; b[9] = (byte)head.TechPp;
             b[3] = (byte)arm.BlowReach; b[5] = (byte)arm.ShotRange; b[6] = (byte)arm.ShotSpeed; b[10] = (byte)arm.SkillPp; b[11] = (byte)arm.BulletPp;
-            b[8] = (byte)extra.Glow;      // b[7], a SUV weapon, stays 0: the server can't play one yet, and the game would let the player call it
+            b[8] = (byte)extra.Glow;
+            b[7] = (byte)Suv.NumberOf(c);      // the SUV weapon: with a full gauge the game lets the player call it (LobbySuv.cs, added 2026-12-27)
             return b;
         }
 

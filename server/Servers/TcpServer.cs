@@ -170,6 +170,7 @@ namespace PsuServer.Servers
             Log.Info(conn.Name + " connected");
             var framer = new Framer();
             var buf = new byte[0x10000];
+            bool inPacket = false;
             try
             {
                 OnConnect(conn);
@@ -181,13 +182,16 @@ namespace PsuServer.Servers
                     {
                         Log.QuietHere = conn.Quiet;
                         if (Log.Wants) Log.Debug(Log.Message(conn.Name, "->", p, 256));     // built only when it is written
+                        inPacket = true;
                         OnPacket(conn, p);
+                        inPacket = false;
                     }
                 }
             }
             catch (Exception e) when (!(e is ThreadAbortException))
             {
-                if (!conn.Closed) Log.Info(conn.Name + " ended: " + e.Message);
+                if (inPacket) Guarded.Tell(conn.Name + " ended by a message the server failed at", e);      // with where: until 2026-12-27 a line like a lost line's
+                else if (!conn.Closed) Log.Info(conn.Name + " ended: " + e.Message);
             }
             finally
             {

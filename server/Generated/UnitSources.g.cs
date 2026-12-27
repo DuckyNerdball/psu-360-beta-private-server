@@ -7,7 +7,7 @@ namespace PsuServer.Generated
     {
         public static readonly bool On = true;
         /// <summary>The units its shop rows sell.</summary>
-        public static readonly HashSet<uint> Sold = new HashSet<uint> { 0x08030e00, 0x08031000, 0x08031100, 0x08031200, 0x08031300, 0x08031400, 0x08031500, 0x08031600, 0x08031700, 0x08031800, 0x08041400 };
+        public static readonly HashSet<uint> Sold = new HashSet<uint> { 0x08030e00, 0x08031000, 0x08031100, 0x08031200, 0x08031300, 0x08031400, 0x08031500, 0x08031600, 0x08031700, 0x08031800, 0x08041400, 0x08042100, 0x08042200, 0x08042300, 0x08042400, 0x08042500, 0x08042600 };
         public sealed class Drop { public string From, Name, Mission; public uint Code; public double Percent; public int Level, To, Table, Type; }
         public static readonly Drop[] Drops =
         {
