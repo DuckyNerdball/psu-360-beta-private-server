@@ -128,6 +128,7 @@ namespace PsuServer
         public int LoginPort = Generated.Systems.LoginPort;
         public int GamePort = Generated.Systems.GamePort;
         public int MaxPlayers = 12;
+        public int SaveThreads = Generated.Systems.SaveThreads;      // save_threads in server.ini: 1 the old order, 2 the files at once (sheets/save_rules.json; added 2026-12-27)
         public string MongoUri = "mongodb://localhost:27017";     // used when something answers there, json files otherwise
         public string MongoDb = "PSU";
         public string MongoCollection = "PSU";
@@ -136,6 +137,7 @@ namespace PsuServer
         public string XeniaArgs = "";    // extra emulator flags (dev.ini / server.ini), e.g. --log_level=3
         public bool DebugOverlay;        // debug_overlay = 1 in dev.ini: spawner notes in the chat, for working on maps
         public bool DebugMarkers;        // debug_markers = 1 in dev.ini: a solid marker at each spawner; off by default, since the lock-on picks them (blue, out of reach) over the creatures near them
+        public bool? PlanetSelect;       // planet_select = 0 / 1: the spaceport gates' screen, whatever sheets/planet_select.json says (added 2026-12-27)
         public string SheetsDir = "";    // sheets_dir in dev.ini: drops are read from these sheets at every kill, so the flow chart's edits count at once
 
         public static Settings Load(string[] args = null)
@@ -169,6 +171,7 @@ namespace PsuServer
                         case "login_port": if (int.TryParse(v, out n)) s.LoginPort = n; break;
                         case "game_port": if (int.TryParse(v, out n)) s.GamePort = n; break;
                         case "max_players": if (int.TryParse(v, out n)) s.MaxPlayers = Math.Max(2, n); break;
+                        case "save_threads": if (int.TryParse(v, out n) && (n == 1 || n == 2)) s.SaveThreads = n; break;
                         case "mongo_uri": s.MongoUri = v; break;
                         case "mongo_db": s.MongoDb = v; break;
                         case "mongo_collection": s.MongoCollection = v; break;
@@ -179,6 +182,7 @@ namespace PsuServer
                         case "debug_overlay": s.DebugOverlay = v == "1"; break;
                         case "debug_markers": s.DebugMarkers = v == "1"; break;
                         case "sheets_dir": s.SheetsDir = v; break;
+                        case "planet_select": s.PlanetSelect = v == "1" ? true : v == "0" ? false : (bool?)null; break;
                     }
                 }
             }

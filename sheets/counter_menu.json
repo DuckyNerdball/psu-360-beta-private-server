@@ -362,5 +362,54 @@
   "number_was": "0x93A1009C",
   "ask": "0x8230A4D0",
   "pending": "0x828FA540"
+ },
+ "scene": {
+  "about": "The planets themselves behind the counter instead of a picture (added 2026-12-27; the user: 'for pspi theres a planet select screen as well for the mission counter as well', 'yes all questions about segas way do it and build it'). Portable 2 Infinity has the game's own planet screen behind its mission counter (0888B62C); this puts the beta's behind Clad 6's. on: false = the flat pictures, on the server and in the patch, as before. counter: the only one that has it. background: what the server gives that counter instead of its own picture; 8 is no picture. file: the planets, tools/infinity_counter.py makes and installs it; a server without it keeps the picture, and a game without it asks for picture 0 and goes on as before (the patch looks for the file first). fronts: the ring's turn that brings Clad 6 (picture 0), Parum (1), Moatoob (2) and Neudaiz (3) to the front (65536 a turn), as they stand in that file. look_at, far, near, pitch: Infinity's camera (0,-21.5; 106 before the planets and kinds, 96 before the missions; 1280 = 26 degrees down), ten times as large like everything in the beta's file. ring_step, camera_step: how far in a thirtieth of a second (Infinity's 0C00 and 3). code: the screen's own functions (sheets/planet_select.json) and the room for the patch (tools/patch_memory.py).",
+  "on": true,
+  "counter": 360,
+  "background": 8,
+  "file": "xa_planet_clad6.nbl",
+  "fronts": [
+   16384,
+   32768,
+   49156,
+   0
+  ],
+  "look_at": [
+   0.0,
+   -215.0,
+   100000.0
+  ],
+  "far": 1060,
+  "near": 960,
+  "pitch": -4736,
+  "ring_step": 3072,
+  "camera_step": 30,
+  "code": {
+   "folder": "D:\\DATA\\",
+   "scene_state": "0x82974F60",
+   "file_there": "0x8264F678",
+   "tasks": "0x828F9588",
+   "lights": "0x821F1498",
+   "planets": "0x82394070",
+   "planets_size": 240,
+   "planets_file": "0x8274113C",
+   "alloc_task": "0x8226A328",
+   "camera": "0x82394B08",
+   "camera_slot": 8,
+   "camera_from": "0x82394BC8",
+   "camera_out": "0x82394138",
+   "view": "0x82394248",
+   "ring": "0x82393D60",
+   "eye": "0x82394988",
+   "sky": "0x82393DD0",
+   "fps": "0x82714404",
+   "scene_address": "0x82706B88",
+   "scene_size": 120,
+   "begin_address": "0x82709980",
+   "begin_size": 224,
+   "turn_address": "0x82708DC0",
+   "turn_size": 576
+  }
  }
 }

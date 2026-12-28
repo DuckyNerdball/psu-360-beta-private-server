@@ -49,7 +49,7 @@ namespace PsuServer.Generated
         public sealed class ScoreRow { public string Id, Label, Kind; public int Points, Step, Limit; }
         public sealed class ClassLevel { public int Job, Level, Points, HpRate; public int[] StatRates, RaceRates; }
         /// <summary>Element: the entry's own (1-6, elements.json), 0 = none; Level: added to the rank's creature level (server/Data/SpawnFields.cs, added 2026-12-23).</summary>
-        public sealed class WaveEnemy { public int Row, Count, Element, Level; public string Enemy; public int[] Starts; }
+        public sealed class WaveEnemy { public int Row, Count, Element, Level, Marks = -1; public string Enemy; public int[] Starts; }
         /// <summary>enemy_forms.json: one form of an EnemyLVTable row. Skins: bit = 1 << element number (bit 0 its plain one); Element: its byte in a hit.</summary>
         public sealed class EnemyForm { public int Row, Kind, From, To, Skins, Element, ElementPercent; public string Name; }
         public sealed class Wave { public int Formation, Delay, AtOnce; public WaveEnemy[] Enemies; }
@@ -13444,6 +13444,10 @@ namespace PsuServer.Generated
             new DamageRule { Id = "art_parts_count", Value = 1.0 },
             new DamageRule { Id = "technics_count", Value = 1.0 },
             new DamageRule { Id = "partner_arts_count", Value = 1.0 },
+            new DamageRule { Id = "partner_swing_area", Value = 1.0 },
+            new DamageRule { Id = "partner_gets_up", Value = 1.0 },
+            new DamageRule { Id = "partners_fall", Value = 1.0 },
+            new DamageRule { Id = "own_health", Value = 1.0 },
             new DamageRule { Id = "friend_arts", Value = 1.0 },
             new DamageRule { Id = "technic_boosts", Value = 1.0 },
             new DamageRule { Id = "support_learns", Value = 1.0 },
@@ -13451,6 +13455,11 @@ namespace PsuServer.Generated
             new DamageRule { Id = "drains_count", Value = 1.0 },
             new DamageRule { Id = "bullets_count", Value = 1.0 },
             new DamageRule { Id = "suv_count", Value = 1.0 },
+            new DamageRule { Id = "nanoblast_count", Value = 2.0 },
+            new DamageRule { Id = "partner_armour", Value = 1.0 },
+            new DamageRule { Id = "part_defence", Value = 1.0 },
+            new DamageRule { Id = "sure_from_behind", Value = 1.0 },
+            new DamageRule { Id = "creature_marks", Value = 1.0 },
         };
         public static readonly RankTime[] RankTimes =
         {

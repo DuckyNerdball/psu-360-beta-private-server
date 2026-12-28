@@ -26,6 +26,7 @@ def game(P, p):
         for k in range(n): t.rows.setdefault(who, {})[p[0x3C + k]] = (w, p[0x39])
         t.most = max(t.most, len(t.rows))
     elif c == '0105' and p[0x35] in (1, 2, 3):
+        if p[0x36] in (2, 8): return      # a shield or a unit is in nobody's hand (8223D2C8)
         who, w = W4(p, 0x2C), W4(p, 0x38); has = any(v[0] == w for v in t.rows.get(who, {}).values()); h = t.hands.setdefault(who, {})
         if p[0x35] == 1: h[w] = has; t.log.append(('equip', who, w, has))
         elif p[0x35] == 3 and w in h: h[w] = has or h[w]; t.log.append(('link', who, w, has))

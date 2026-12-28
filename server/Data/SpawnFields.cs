@@ -18,9 +18,9 @@ namespace PsuServer.Data
         const int MostKinds = 4, MostLevel = 200;       // the kinds a map can load (82347D48's four slots); 823D2D48's limit
 
         /// <summary>One row of a wave as it plays: the bit its entry holds, the offset, and the level, form and element the enemy ends up with.</summary>
-        public sealed class Line { public int Mask = 1, LevelOffset, Level; public Zones.EnemyForm Form; public int Number;
-            /// <summary>The parts it starts with switched on (sheets/enemy_parts.json): off, its weapon is not in its hand.</summary>
-            public int Parts => Form != null && Zones.EnemyParts.TryGetValue(Form.Kind, out int parts) ? parts : 0; }
+        public sealed class Line { public int Mask = 1, LevelOffset, Level; public Zones.EnemyForm Form; public int Number, Marks = -1;
+            /// <summary>The parts it starts with switched on: Sega's own for this very entry (EnemyMarks, added 2026-12-27), else its kind's (sheets/enemy_parts.json): off, its weapon is not in its hand.</summary>
+            public int Parts => Marks >= 0 ? Marks : Form != null && Zones.EnemyParts.TryGetValue(Form.Kind, out int parts) ? parts : 0; }
 
         /// <summary>A saved row's element as its number (1-6, elements.json), 0 for none or a name that isn't one.</summary>
         public static int ElementOf(Dictionary<string, object> row)
@@ -57,7 +57,7 @@ namespace PsuServer.Data
         public static Dictionary<Zones.WaveEnemy, Line> At(string place, int level)
         {
             var rows = Zones.Spawns.Where(s => s.Place == place).SelectMany(s => s.Waves).SelectMany(w => w.Enemies).Distinct().ToList();
-            var lines = rows.ToDictionary(e => e, e => new Line { LevelOffset = Zones.SpawnLevelOffsets ? e.Level : 0 });
+            var lines = rows.ToDictionary(e => e, e => new Line { LevelOffset = Zones.SpawnLevelOffsets ? e.Level : 0, Marks = EnemyMarks.Rule != 0 ? e.Marks : -1 });
             foreach (var kv in lines) Place(kv.Key, kv.Value, level);
             if (lines.Values.Any(l => l.LevelOffset != 0) && lines.Select(x => x.Value.Form?.Kind ?? -1 - x.Key.Row).Distinct().Count() > MostKinds)
                 foreach (var kv in lines.Where(x => x.Value.LevelOffset != 0))

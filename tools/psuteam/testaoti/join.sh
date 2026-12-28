@@ -4,7 +4,7 @@
 netstat -ano | grep -q ":$((O+3)) .*LISTEN" && { echo "port $((O+3)) is taken"; exit 1; }; rm -rf $D $H $J; mkdir -p $D $H/$DD $H/patches $H/dev $H/psu-private-server $J/patches; cp "$5"/*.nbl "$5"/*.afs $H/$DD/; cp "$5"/*.nbl "$5"/*.afs $J/; cp -r "$5/Item Manager backup" $H/$DD/; cp -r "$5/Item Manager backup" $J/; cp "$G/dev/Imported Items.json" $H/dev/
 for f in $H $J; do cp "$G/patches/534507E9 - Item Manager mags.patch.toml" $f/patches/; done; cp "$3" "$H/patches/534507E9 - PSU Private Server.patch.toml"; cp "$1" $H/psu-private-server/
 [ $2 = 0 ] || python -X utf8 $HERE/../../mag_types.py go "$4" --data $H/$DD --game $H | tail -1
-printf "mongo_uri =\nmax_players = 4\ngame_dir = $H\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
+printf "sheets_dir = ${PSU_SHEETS:-}\nmongo_uri =\nmax_players = 4\ngame_dir = $H\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
 export MELTY_NET_DIR="$(cygpath -w $D)"; unset PSU_MONGO; "$1" --server > $D/out.txt 2>&1 & P=$!; for i in $(seq 1 120); do netstat -ano | grep -q ":$((O+3)) .*LISTEN" && break; sleep 1; done
 python -X utf8 - $O $J $HERE/../../../sheets/content_share.json $H <<'P'
 import sys, json, hashlib, urllib.request as R, os

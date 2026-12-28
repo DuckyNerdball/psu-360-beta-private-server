@@ -393,14 +393,14 @@ namespace PsuServer.Data
                 string p = PathFor(next.Home), body = waiting?.Body;
                 try
                 {
-                    if (body == null) body = File.Exists(p) ? File.ReadAllText(p) : null;
+                    if (body == null) body = SaveThere(p) ? ReadSave(p) : null;
                     if (body == null || !ShopsIn(body).Any(x => x.Id == next.Id)) return false;      // the character is gone, and the shop with it
                 }
                 catch (Exception e) { Log.Warn("shop: " + next.Home + "'s save couldn't be read: " + e.Message); return false; }
                 lock (shopGate) { newest.TryGetValue(next.Id, out before); newest[next.Id] = next; }
                 if (waiting != null) Write(waiting, IsSim(next.Home) ? dueSim : dueReal);      // NewestShops puts the new shop in it
                 else WriteNow(next.Home, body);
-                try { if (ShopsIn(File.ReadAllText(p)).Any(x => x.Id == next.Id && x.Version >= next.Version)) return true; }
+                try { if (ShopsIn(ReadSave(p)).Any(x => x.Id == next.Id && x.Version >= next.Version)) return true; }
                 catch (Exception e) { Log.Warn("shop: " + next.Home + "'s save couldn't be read back: " + e.Message); }
                 lock (shopGate) { if (before == null) newest.Remove(next.Id); else newest[next.Id] = before; }
                 return false;
@@ -431,7 +431,7 @@ namespace PsuServer.Data
             lock (writing)
             {
                 for (int tries = 0; ; tries++)
-                    try { Save(a); break; }
+                    try { TakeSave(a); break; }
                     catch (InvalidOperationException e)      // its bag changed on another connection's thread while it was read
                     {
                         if (tries == 4) { Log.Warn("shop: " + a.Xuid + "'s save couldn't be made: " + e.Message); return false; }
@@ -444,7 +444,7 @@ namespace PsuServer.Data
                 if (s != null) Write(s, due);
                 try
                 {
-                    var m = Regex.Match(File.ReadAllText(PathFor(a.Xuid)), "\"SaveNumber\":(\\d+)", RegexOptions.RightToLeft);
+                    var m = Regex.Match(ReadSave(PathFor(a.Xuid)), "\"SaveNumber\":(\\d+)", RegexOptions.RightToLeft);
                     if (m.Success && long.Parse(m.Groups[1].Value) >= number) return true;
                 }
                 catch (Exception e) { Log.Warn("shop: " + a.Xuid + "'s save couldn't be read back: " + e.Message); }
@@ -550,9 +550,9 @@ namespace PsuServer.Data
                         }
                     }
                     else if (Directory.Exists(dir))
-                        foreach (var p in Directory.GetFiles(dir, "*.json"))
+                        foreach (var p in SaveFiles())
                         {
-                            string body = File.ReadAllText(p);
+                            string body = ReadSave(p);
                             if (!body.Contains("\"Sales\":[{")) continue;
                             Account a;
                             try { a = Serializer().Deserialize<Account>(body); } catch (Exception e) { Log.Warn("shop: " + Path.GetFileName(p) + " unreadable: " + e.Message); continue; }

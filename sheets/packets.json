@@ -5850,6 +5850,64 @@
    "notes": "The game's own type change window (TJobChangeCounter 823874E0) asks through the player's sender (vtable 8201CD1C +0xF4 82243200 / +0xF8 82243218 -> +0x248 82245E98, packet 82245AE0): Kind 2 when it opens (82386F80, Arg 0): send the type table (0113) and the price (1A07); Kind 3 after Yes on its confirm (823873E8 -> 82279AB8, Arg = the type picked, its +0x5B4), sent only when the game's own meseta (player +0x568) covers the price; the game then shows its 'changed' message (WindowText 0xD/4/0x1A) and closes. +0x2C the sender's gid (+0x338), +0x30 its lid Also the player's state (0.6.248, added 2026-12-01: 'when the player is incapascitated it should pop up a message that says return to lobby? and it should return us to the lobby and no close the mission for us to re go in the mission'): Kind 7 about 1.4 s after a character reaches 0 HP (Who = its gid: the player's own, or the mag partner's 0x2B); Kind 8 after Yes on the downed window (82240860 -> +0x248(8)). Offline the game's own server answers (82205218 -> 823D7EF0, cat 1 sub 0x10 -> 823D7D88, jump table 8203C957: kind 7 -> 823D6E58: a Scape Doll (vtable +0x90, 823D81A0) revives (823D9810, 823D6248), else 823D5790(3, +0x98) = S2C 0111 kind 3; kind 8 -> 823D6460). Kind 6 comes once as a partner is made."
   },
   {
+   "id": "nanoblast-start",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "0112",
+   "name": "NanoblastStart",
+   "size": 108,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Who",
+     "off": 44,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "WhoLid",
+     "off": 48,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Seconds",
+     "off": 52,
+     "type": "u8",
+     "value": "arg"
+    },
+    {
+     "name": "Shape",
+     "off": 56,
+     "type": "bytes",
+     "value": "arg",
+     "len": 52
+    }
+   ],
+   "client_handler": "82236350",
+   "swap": "822184A8",
+   "verified": "static",
+   "notes": "A beast's nanoblast begins (added 2026-12-27), as the game's own offline server sends it (823D6B18, 823D49A0: 0x6C bytes, cat 1 sub 0x12, channel 3), just before their action 11h. 82236350 keeps the 0x34 bytes at +0x38 with the character (82238590: +0x5EC +0x34) and shows the player's own seconds (8227FB18). Shape: u8 bits, f32 at +4 and +8, then two times {f32 forward, f32 down, u32 and u32 angles of 65536, u32 how many} (823D5870); 822174A8 turns them round."
+  },
+  {
    "id": "player-down-answer",
    "server": "game",
    "dir": "S2C",

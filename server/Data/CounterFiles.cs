@@ -49,6 +49,13 @@ namespace PsuServer.Data
 
         const int MenuMore = 0x18;
 
+        /// <summary>
+        /// The picture the game is told to show behind a counter (1711). The counter of counter_menu.json's scene gets 8, no picture: the game patch puts the planets themselves there (tools/counter_patch.py),
+        /// or takes picture 0 when the player's game lacks their file. Without the file in this game's DATA, or with the scene off, every counter has its own picture. Added 2026-12-27.
+        /// </summary>
+        public static int BackgroundOf(Counters.Row counter) => Counters.SceneOn && counter.Number == Counters.SceneCounter && ImportedMissions.DataDir != null
+            && System.IO.File.Exists(System.IO.Path.Combine(ImportedMissions.DataDir, Counters.SceneFile)) ? Counters.SceneBackground : counter.Background;
+
         static int MenuOf(Counters.Row counter, string group) => Counters.Menus.FirstOrDefault(m => m.Counter == counter.Number && m.Missions.Contains(group))?.Number ?? InfinityDiscs.MenuOf(counter, group);
 
         /// <summary>

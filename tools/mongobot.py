@@ -102,7 +102,7 @@ def log(): return open(WORK + '/server.log', encoding='utf-8', errors='replace')
 
 
 shutil.rmtree(WORK, ignore_errors=True); os.makedirs(WORK + '/accounts'); os.makedirs(WORK + '/game'); drop()
-open(WORK + '/server.ini', 'w').write('mongo_uri = mongodb://127.0.0.1:%d\nmongo_db = %s\ngame_dir = %s\napi_port = %d\npatch_port = %d\nlogin_port = %d\ngame_port = %d\n'
+open(WORK + '/server.ini', 'w').write('sheets_dir = ' + os.environ.get('PSU_SHEETS', '') + '\n' + 'mongo_uri = mongodb://127.0.0.1:%d\nmongo_db = %s\ngame_dir = %s\napi_port = %d\npatch_port = %d\nlogin_port = %d\ngame_port = %d\n'
                                       % (PORT + 4, DB, os.path.abspath(WORK + '/game').replace('\\', '/'), PORT, PORT + 1, PORT + 2, PORT + 3))
 sys.argv = [sys.argv[0], SRC]
 text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'twicebot.py'), encoding='utf-8').read()

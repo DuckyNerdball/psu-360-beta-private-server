@@ -15,16 +15,6 @@ def steps(path):
     d = table(path, 'PlyLevelParamData.ynr'); u = lambda o: struct.unpack_from('>I', d, o)[0]; r = u(8); return [[list(struct.unpack_from('>hh', d, u(r + at) + 4 * i)) for i in range(6)] for at in (0x20, 0x1C)]
 
 
-def partners(folder):
-    """the computer partners and mag forms whose kit (Item_aNN: person NN, Item_pNN: person 41 + NN) has a SUV unit, with the shield they wear it in"""
-    known = {r['item'] for r in json.load(open(os.path.join(SHEETS, 'item_details.json'), encoding='utf-8'))['rows']}; suv = {r['code'] for r in json.load(open(os.path.join(SHEETS, 'line_units.json'), encoding='utf-8'))['rows'] if r['gives'].get('suv')}; out = []
-    for f in P.read_nbl(os.path.join(folder, 'ga_apc_itempack.nbl')):
-        who = f.name.split('.')[0][5:]; b = bytes(f.d)[0x10:]; items = [b[8 + 0x24 * i + 4:][:4].hex() for i in range(b[0])]; unit, shield = [x for x in items if x in suv], [x for x in items if x[:2] == '02']
-        if not unit: continue
-        assert shield and shield[-1] in known and unit[0] in known, (f.name, items); out.append(collections.OrderedDict([('npc', int(who[1:3]) + (41 if who[0] == 'p' else 0)), ('kit', f.name.split('.')[0]), ('shield', shield[-1]), ('unit', unit[0])]))
-    return out
-
-
 def main():
     folder = sys.argv[1]; d, a = table(P.original(P.PARAM), 'subWeaponParam.ynr'), table(os.path.join(folder, 'ga_ItemParam.nbl'), 'subWeaponParam.ynr')
     units = {r['gives']['suv']: r for r in json.load(open(os.path.join(SHEETS, 'line_units.json'), encoding='utf-8'))['rows'] if r['gives'].get('suv')}; ail = {int(r['bit'], 16): r['id'] for r in json.load(open(os.path.join(SHEETS, 'ailments.json'), encoding='utf-8'))['rows']}; rows = []
@@ -34,7 +24,7 @@ def main():
                     ('level', d[o + 12]), ('flags', d[o + 14]), ('angle', angle), ('height', height), ('reach', reach), ('every', every), ('aoti', list(struct.unpack_from('>hh', a, 0x1C + (n - 1) * 14)) if n < 7 else [])]))
     (dealt, taken), (was, was_taken) = steps(os.path.join(folder, 'ga_PlyCommon.nbl')), steps(os.path.join(os.path.dirname(P.original(P.PARAM)), 'ga_PlyCommon.nbl') if os.path.exists(os.path.join(os.path.dirname(P.original(P.PARAM)), 'ga_PlyCommon.nbl')) else os.path.join(P.DATA, 'ga_PlyCommon.nbl')); assert taken == was_taken
     sheet = collections.OrderedDict([('sheet', 'suv'), ('about', __doc__.split('usage:')[0].split(': ', 1)[1].strip() + ' Written by tools/suv.py; what the fields are stands there. A CAST from level 20 calls it once their gauge holds 10000 (823D6B18). dealt, taken: from this percent of the target\'s full health on, a hit gives this much; '
-             'AOTI\'s, a hit dealt in the beta in beta_dealt. aoti: AOTI\'s most and least percent of a Buster. partners: computer partners and mag forms that wear one, from AOTI\'s kits. damage_rules suv_count.'), ('dealt', dealt), ('taken', taken), ('beta_dealt', was), ('partners', partners(folder)), ('columns', list(rows[0])), ('rows', rows)])
+             'AOTI\'s, a hit dealt in the beta in beta_dealt. aoti: AOTI\'s most and least percent of a Buster. damage_rules suv_count.'), ('dealt', dealt), ('taken', taken), ('beta_dealt', was), ('columns', list(rows[0])), ('rows', rows)])
     with open(os.path.join(SHEETS, 'suv.json'), 'w', encoding='utf-8', newline='\n') as f: f.write(json.dumps({k: v for k, v in sheet.items() if k != 'rows'}, indent=1)[:-2] + ',\n "rows": [\n' + ',\n'.join('  ' + json.dumps(r) for r in rows) + '\n ]\n}\n')
     print(len(rows), 'rows; dealt', dealt, 'taken', taken)
 

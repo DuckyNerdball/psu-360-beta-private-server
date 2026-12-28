@@ -1401,6 +1401,14 @@
    "value": 1,
    "meaning": "motions or effects that Ambition of the Illuminus' own enemies share (own_types_patch.json). A joiner without them sees nothing there, and the fight can't end",
    "source": "found 2026-12-25 by the wiki's and the PSPI team's look through the code: these files were on no list a joiner gets"
+  },
+  {
+   "id": "infinity-counter",
+   "place": "DATA",
+   "file": "xa_planet_clad6.nbl",
+   "value": 1,
+   "meaning": "the planets behind Clad 6's mission counter, with Infinity's Clad 6 among them (tools/infinity_counter.py; sheets/counter_menu.json scene). A game without it shows the flat pictures there",
+   "source": "request 2026-12-27: 'for pspi theres a planet select screen as well for the mission counter as well', 'yes all questions about segas way do it and build it'"
   }
  ]
 }

@@ -36,6 +36,8 @@ namespace PsuServer.Servers
         {
             var same = MissionsAt(s).Where(x => (uint)x.Quest == quest).ToList();
             bool discs = InfinityDiscRows.On && s.CounterMenu == InfinityDiscRows.Menu;
+            // the GUARDIANS counter lists copies under its section's name (GuardianMissions): what is held, recorded and rewarded is the mission itself, by its own name (added 2026-12-27)
+            if (s.Counter?.List == "guardians") return same.Select(m => storage.Missions(m.City).FirstOrDefault(x => x.Id == m.Id) ?? m).FirstOrDefault();
             return InfinityDiscs.Played(same.FirstOrDefault(m => InfinityDiscs.IsOpened(m.Group) == discs) ?? same.FirstOrDefault());
         }
 

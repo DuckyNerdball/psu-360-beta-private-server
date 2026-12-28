@@ -17,7 +17,7 @@ namespace PsuServer.Data
         const string EnemySheet = "enemies", RuleSheet = "damage_rules", ConsumableSheet = "consumables";
         const int RollMax = 101, Percent = 100;
 
-        public sealed class Stats { public int Atp, Ata, Dfp, Evp, Luck, DamagePercent = Percent, Element, ElementPercent, Tp, Mst, Sta; public bool NoDefence, Sure; }      // DamagePercent: an enemy's mission rank (creator 2026-11-13); a player's is 100. Element: the byte of sheets/elements.json, 0 none
+        public sealed class Stats { public int Atp, Ata, Dfp, Evp, Luck, DamagePercent = Percent, Element, ElementPercent, Tp, Mst, Sta; public float TpShare = 1; public bool NoDefence, Sure, Caught; }      // DamagePercent: an enemy's mission rank (creator 2026-11-13); a player's is 100. Element: the byte of sheets/elements.json, 0 none
         public sealed class Outcome { public bool Missed, Critical; public int Damage, Healed; public uint Reaction, Ailments; public int AilLevel, AilLuck; public bool AilAlways, StandsUp, Lands, ByTechnic; public uint Raises, Shows; }      // Reaction: what a creature's blow does to a player (EnemyHits); Ailments: what it may give (Ailments)
 
         /// <summary>What one instance plays with: taken when it's made.</summary>
@@ -77,10 +77,14 @@ namespace PsuServer.Data
         public static int EnemyHp(Copy c, Zones.Enemy e) { return Math.Max(1, e.Hp * (int)c.Rule("enemy_hp_percent") / Percent); }
 
         /// <summary>An enemy's attack rolls afresh on each hit (823AD088).</summary>
-        public static Stats EnemyStats(Copy c, Zones.Enemy e, Random dice)
+        public static Stats EnemyStats(Copy c, Zones.Enemy e, Random dice, float[] marks = null)      // marks: what its leader mark and parts multiply its numbers by (EnemyMarks, added 2026-12-27)
         {
             double atp = e.Atp * c.Rule("enemy_atp_percent") / Percent;
-            return new Stats { Atp = (int)(atp * (e.AtpLow + (1 - e.AtpLow) * dice.NextDouble())), Ata = e.Ata, Dfp = e.Dfp, Evp = e.Evp, Luck = e.Luck, Element = e.Element, ElementPercent = e.ElementPercent };
+            var s = new Stats { Atp = (int)(atp * (e.AtpLow + (1 - e.AtpLow) * dice.NextDouble()) * (marks?[EnemyMarks.Atp] ?? 1)), Ata = e.Ata, Dfp = e.Dfp, Evp = e.Evp, Luck = e.Luck, Element = e.Element, ElementPercent = e.ElementPercent };
+            if (marks == null) return s;
+            s.Dfp = (int)(s.Dfp * marks[EnemyMarks.Dfp]); s.Ata = (int)(s.Ata * marks[EnemyMarks.Ata]); s.Evp = (int)(s.Evp * marks[EnemyMarks.Evp]); s.Luck = (int)(s.Luck * marks[EnemyMarks.Luck]);
+            s.TpShare = marks[EnemyMarks.Tp] / marks[EnemyMarks.Atp];      // EnemyHit takes the dice's throw out of the ATP, which has its own mark in it
+            return s;
         }
 
         /// <summary>
@@ -99,7 +103,7 @@ namespace PsuServer.Data
         {
             double raw = a.Atp * ElementFactor(a, t) - (a.NoDefence ? 0 : t.Dfp);      // NoDefence, Sure: what a gun's shot has in its row (BulletRows, added 2026-12-27)
             if (raw <= 0) return new Outcome();
-            if (!a.Sure) if (a.Ata < 1 || dice.Next(RollMax) <= (int)c.Rule("evade_factor") * t.Evp / a.Ata) return new Outcome { Missed = true };
+            if (!a.Sure && !t.Caught) if (a.Ata < 1 || dice.Next(RollMax) <= (int)c.Rule("evade_factor") * t.Evp / a.Ata) return new Outcome { Missed = true };
             raw *= c.Rule("damage_scale");
             if (a.DamagePercent != Percent) raw = raw * a.DamagePercent / Percent;      // the rank's enemy damage percent (missions.json damage_percent)
             double chance = c.Rule("crit_percent") + Math.Max(0, a.Luck - t.Luck) * c.Rule("crit_per_luck");
@@ -122,7 +126,7 @@ namespace PsuServer.Data
             Zones.EnemyTpRates.TryGetValue(type, out tpRate);
             int tpLevel = Math.Max(1, level), known = Zones.EnemyTp.Length;
             double tpBase = tpLevel <= known ? Zones.EnemyTp[tpLevel - 1] : (double)Zones.EnemyTp[known - 1] * AtpAt(tpLevel) / Math.Max(1, AtpAt(known));      // past Sega's 200 levels it grows as the ATP does
-            int tp = (int)(tpBase * e.AtpRate * tpRate * roll);
+            int tp = (int)(tpBase * e.AtpRate * tpRate * roll * a.TpShare);
             if (EnemyHits.IsTechnic(number))
             {
                 int[][] technic;

@@ -32,15 +32,6 @@ namespace PsuServer.Data
             return number <= Shapes ? number : 0;
         }
 
-        /// <summary>A computer partner's or mag form's shield and SUV unit, as AOTI's kits have them, behind the weapons in their bag (added 2026-12-27).</summary>
-        public static void Equip(Character c, int npc, Func<long> nextId)
-        {
-            uint[] gear;
-            if (Rule == 0 || !SuvRows.Partners.TryGetValue(npc, out gear)) return;
-            foreach (var code in gear) c.Items.Add(new BagItem { Id = nextId(), Code = code, Count = 1, Type = (int)(code >> 24), Equipped = 1, Name = BagFile.NameOf(code) });
-            if (NumberOf(c) == 0) c.Items.RemoveAll(i => gear.Contains((uint)i.Code));      // nobody who could call it
-        }
-
         /// <summary>Whether hits fill their gauge (823D51E8, 823D50C8).</summary>
         public static bool Fills(Character c) { return NumberOf(c) != 0 && c.Level >= FirstLevel; }
 

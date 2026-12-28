@@ -32,15 +32,16 @@ def message(s):
         if at == 0: built, have = bytearray(total), 0
         built[at:at + len(p) - 16] = p[16:]; have += len(p) - 16
         if have >= total: return bytes(built)
-U = lambda p, a: struct.unpack_from('<I', p, a)[0]; did = collections.Counter(); out = []; login_turn = threading.Lock(); floor = {}      # floor: item id -> the 0x20 bytes everybody saw
+U = lambda p, a: struct.unpack_from('<I', p, a)[0]; did = collections.Counter(); out = []; login_turn = threading.Lock(); misses = []; slow = []; took = []; TRIP = {'021B', '021C', '0236', '0815', '0814', '0808', '0304', '0503', '1304', '1326', '0811', '0807', '0C0E', '0230', '020F', '0A06', '1015', '0C02', '0C01'}; floor = {}      # floor: item id -> the 0x20 bytes everybody saw
 def room_id(x):
     h = 2166136261
     for ch in x + ':0': h = (h ^ ord(ch)) * 16777619 & 0xFFFFFFFF
     return h
 class Game:
-    def __init__(s, n): s.n, s.name, s.xuid = n, 'RUSH%02d' % n, 'feedfacecafe%04x' % (0xA000 + n); s.r = random.Random(R.random()); s.g = None; s.on = False; s.clear()
-    def clear(s): s.bag, s.place, s.loaded, s.mission, s.member, s.lid, s.invites, s.shop, s.stock, s.dead, s.inroom, s.at_home = {}, '', threading.Event(), False, False, 0, [], None, 0, None, False, False
+    def __init__(s, n): s.n, s.name, s.xuid = n, 'RUSH%02d' % n, 'feedfacecafe%04x' % (0xA000 + n); s.r = random.Random(R.random()); s.past = collections.deque(maxlen=400); s.g = None; s.on = s.together = False; s.clear()
+    def clear(s): s.bag, s.place, s.loaded, s.mission, s.member, s.lid, s.invites, s.shop, s.stock, s.dead, s.inroom, s.at_home, s.own_room, s.counter, s.entered = {}, '', threading.Event(), False, False, 0, [], None, 0, None, False, False, False, False, 0
     def send(s, q):
+        s.past.append((time.time(), '>', '%02X%02X' % (q[4], q[5])))
         try: s.g.sendall(q)
         except OSError as e: s.lost(e)
     def lost(s, e):
@@ -49,7 +50,7 @@ class Game:
         with login_turn:
             s.clear(); s.scene = 'signing in'; l = socket.create_connection(('127.0.0.1', PORT + 2), 9); l.settimeout(60); message(l); l.sendall(packet(2, 0x19, 100, (0x2C, '17s', ('X' + s.xuid).encode()))); s.gid, key = struct.unpack_from('<II', message(l), 0x2C); l.close()
             s.g = socket.create_connection(('127.0.0.1', PORT + 3), 9); s.g.settimeout(60); message(s.g); s.g.sendall(packet(2, 0x0D, 60, (0x2C, 'II', s.gid, key))); message(s.g); s.g.settimeout(None)
-        s.on = True; threading.Thread(target=s.read, args=(s.g,), daemon=True).start(); q = packet(2, 0x0B, 52); q[49] = 1; s.send(q); s.there()
+        s.on = True; threading.Thread(target=s.read, args=(s.g,), daemon=True).start(); q = packet(2, 0x0B, 52); q[49] = 1; s.send(q); s.there(20, 'signing in')
     def sign_off(s): s.on = False; s.g.close()
     def read(s, g):
         try:
@@ -57,10 +58,12 @@ class Game:
         except OSError as e:
             if g is s.g: s.lost(e)
     def heard(s, p):
-        c = '%02X%02X' % (p[4], p[5])
+        c = '%02X%02X' % (p[4], p[5]); s.past.append((time.time(), '<', c))
         if c == '022D': s.send(packet(2, 0x2E, 60))
-        elif c == '021B': s.loaded.clear(); s.mission = False; s.send(packet(2, 0x1C, 44))
-        elif c == '0236': s.send(packet(8, 8, 48) if s.mission and s.member else packet(8, 0x14 if s.mission else 0x15, 44)); s.room_up(); s.loaded.set()
+        elif c == '021B': s.loaded.clear(); s.mission = s.counter = False; s.send(packet(2, 0x1C, 44))
+        elif c == '0236':
+            if s.mission: s.entered = time.time()
+            s.send(packet(8, 8, 48) if s.mission and s.member else packet(8, 0x14 if s.mission else 0x15, 44)); s.room_up(); s.loaded.set()
         elif c == '1015': s.member = True; s.mission = True
         elif c == '0200': s.lid = struct.unpack_from('<H', p, 8)[0]
         elif c == '0A0A': n = p[0x2C]; s.bag = {U(p, 0x170 + i * 0x24 + 4): [i, struct.unpack_from('>I', p, 0x170 + i * 0x24 + 8)[0], U(p, 0x170 + i * 0x24 + 12)] for i in range(min(n, 60))}
@@ -78,9 +81,9 @@ class Game:
         s.inroom = False
         for k in (0x1A, 0x19, 0x1E): s.send(packet(0x13, 0x0D, 68, (0x2C, '4I', s.gid, k, 0, 0)))
         s.send(packet(0x13, 0x28, 48))
-    def there(s, wait=20):
-        ok = s.loaded.wait(wait); time.sleep(.2)
-        if not ok and s.on: did['loads that never came'] += 1
+    def there(s, wait=20, asked='?'):
+        t0 = time.time(); ok = s.loaded.wait(wait); took.append((round(time.time() - t0, 1), asked)); time.sleep(.2)
+        if s.on and (not ok or time.time() - t0 > 2.7): did['loads that never came'] += not ok; (slow if ok else misses).append((t0, s.name, s.g.getsockname()[1], s.scene, asked, wait, [(round(t - t0, 2), d, c) for t, d, c in list(s.past) if t > t0 - .5 and c in TRIP]))
         return ok
     def nap(s, a=.01, b=.12): time.sleep(s.r.uniform(a, b) * PACE)
     # ---- what a player does
@@ -109,8 +112,11 @@ class Game:
         if v: v[2] -= 1; v[2] <= 0 and s.bag.pop(i, None)
     def eat(s): i, (slot, code, n) = s.some(0x03010000, 0x03010100); i and s.used(i); s.act(slot, 8, i); did['used an item'] += 1
     def ask(s): s.send(s.r.choice((packet(0x17, 1, 48), packet(0x17, 5, 48), packet(0x17, 9, 48), packet(0x15, 6, 48), packet(0x17, 0x0D, 60, (0x2C, 'I', s.r.choice(games).gid))))); did['lists asked'] += 1
+    def start(s): s.loaded.wait(5); s.loaded.clear(); s.at_home = s.own_room = False      # a game that is still loading asks for nothing
     def go(s, text):      # to the colony by way of the own room: from the colony itself there is no trip
-        for t in ('/room', text): s.loaded.clear(); s.inroom = t == '/room'; s.say(t); s.at_home = s.there(3) and t == '/colony'
+        for t in ('/room', text):
+            if t == '/room' and s.own_room: continue      # there is no trip from it to itself either
+            s.start(); s.inroom = t == '/room'; s.say(t); ok = s.there(10, t); s.at_home, s.own_room = ok and t == '/colony', ok and t == '/room'
     # ---- where they are, for a while
     def city(s, end):
         s.go('/colony'); acts = [s.put_down] * 3 + [s.pick_up] * 5 + [s.wear] * 3 + [s.link] * 3 + [s.step] * 4 + [s.swing] * 3 + [s.chat, s.invite, s.leave_party, s.partner, s.partner, s.eat, s.ask]
@@ -118,8 +124,8 @@ class Game:
     def shopping(s, end):
         s.go('/colony')
         for at in ((192, 34.7, -520), (4.4, 116.9, -891.5), (-2.8, 226.4, -1289.9), (-482, 280, -1052), (-487, 5.5, 2), (-572, 0, -245)): 
-            s.loaded.clear(); s.at_home = False; s.send(packet(5, 3, 0x70, (0x2C, 'I', s.gid), (0x44, '3f', *at)))
-            if not s.there(6): return s.city(end)
+            s.start(); s.send(packet(5, 3, 0x70, (0x2C, 'I', s.gid), (0x44, '3f', *at)))
+            if not s.there(6, 'walk to %d %d' % (at[0], at[2])): return s.city(end)
         s.send(packet(0x1A, 1, 0x40, (0x30, 'I', 3))); s.send(packet(1, 0x0A, 0x3C, (0x34, 'B', 1), (0x38, 'I', 3))); time.sleep(.3); did['shops entered'] += 1
         while time.time() < end and s.on:
             s.answer(); k = s.r.random()
@@ -130,9 +136,9 @@ class Game:
             else: s.r.choice((s.wear, s.link, s.eat, s.partner, s.invite))()
             s.nap()
     def rooms(s, end):
-        host = s if s.n in OWNERS else games[s.r.choice(OWNERS)]; s.loaded.clear(); s.at_home = False; s.inroom = True; s.send(packet(0x13, 4, 56, (0x2C, 'I', s.gid if host is s else 0x40000000 | room_id(host.xuid) & 0x1FFFFFFF)))
-        if not s.there(8): return s.city(end)
-        did['rooms entered'] += 1; act = lambda kind, a=0, b=0: s.send(packet(0x13, 0x0D, 68, (0x2C, '4I', s.gid, kind, a, b))); item = lambda kind, n=0, price=0, many=0, block=bytes(32): s.send(packet(0x13, 0x0F, 104, (0x2C, 'IHHIII', s.gid, kind, n & 0xFFFF, price, many, 0), (0x44, 'I', U(block, 0)), (0x48, '32s', block)))
+        host = s if s.n in OWNERS else games[s.r.choice(OWNERS)]; s.start(); s.inroom = True; s.send(packet(0x13, 4, 56, (0x2C, 'I', s.gid if host is s else 0x40000000 | room_id(host.xuid) & 0x1FFFFFFF)))
+        if not s.there(8, 'own room' if host is s else 'room of ' + host.name): return s.city(end)
+        s.own_room = host is s; did['rooms entered'] += 1; act = lambda kind, a=0, b=0: s.send(packet(0x13, 0x0D, 68, (0x2C, '4I', s.gid, kind, a, b))); item = lambda kind, n=0, price=0, many=0, block=bytes(32): s.send(packet(0x13, 0x0F, 104, (0x2C, 'IHHIII', s.gid, kind, n & 0xFFFF, price, many, 0), (0x44, 'I', U(block, 0)), (0x48, '32s', block)))
         while time.time() < end and s.on:
             k = s.r.random()
             if host is s:
@@ -150,24 +156,30 @@ class Game:
     def fight(s, end):
         team = next((t for t in TEAMS if s.n in t), None)
         if team is None: return s.city(end)
-        s.go('/colony'); s.leave_party(); time.sleep(.5); lead = s.n == team[0]
+        s.go('/colony'); s.leave_party(); s.together = True; wait = time.time() + 12      # the three begin at one time
+        while s.on and time.time() < wait and not all(games[n].together for n in team): time.sleep(.05)
+        s.invites.clear(); time.sleep(.5); s.together = False; lead = s.n == team[0]
         if lead:
             for n in team[1:]: s.send(packet(0x10, 0x0A, 0x70, (0x2C, 'I', games[n].gid)))
         wait = time.time() + 1.5
         while time.time() < wait:
-            if not lead and s.invites: a, b = s.invites.pop(0); q = packet(0x10, 0x0C, 0x80); q[0x2C:0x3C] = a; q[0x3C] = 1; q[0x40:0x80] = b; s.send(q)
+            if not lead and s.invites:      # their own leader's only
+                a, b = s.invites.pop(0)
+                if U(a, 4) == games[team[0]].gid: q = packet(0x10, 0x0C, 0x80); q[0x2C:0x3C] = a; q[0x3C] = 1; q[0x40:0x80] = b; s.send(q)
             time.sleep(.05)
-        s.loaded.clear(); s.at_home = False; s.send(packet(8, 0x11, 60, (0x2C, 'B', 1), (0x2E, 'HHHI', ZONE['zone'], ZONE['map'], DOOR['entry'], DOOR['counter']))); s.there(); s.send(packet(0xC, 5, 48)); time.sleep(1); s.member = not lead
-        if lead: s.loaded.clear(); s.send(packet(0xC, 1, 48, (0x2C, 'I', QUEST))); time.sleep(1); s.mission = True; s.send(packet(8, 7, 60, (0x2C, 'IHHH', QUEST, 0xFFFF, 0xFFFF, 0xFFFF))); s.there()
-        else: time.sleep(1.5)
+        came = time.time(); s.start(); s.send(packet(8, 0x11, 60, (0x2C, 'B', 1), (0x2E, 'HHHI', ZONE['zone'], ZONE['map'], DOOR['entry'], DOOR['counter']))); s.counter = s.there(20, 'the counter'); s.send(packet(0xC, 5, 48)); time.sleep(1); s.member = not lead
+        if lead: s.start(); s.send(packet(0xC, 1, 48, (0x2C, 'I', QUEST))); time.sleep(1); s.mission = True; s.send(packet(8, 7, 60, (0x2C, 'IHHH', QUEST, 0xFFFF, 0xFFFF, 0xFFFF))); s.there(20, 'into the mission')
+        wait = time.time() + 9      # a member is taken in some seconds after the leader
+        while s.on and s.entered < came and time.time() < wait: time.sleep(.05)
+        if s.entered < came: did['not taken into a mission'] += 1      # in another party by then: they stand at the counter, whose window is left by 0812 only
         did['missions'] += lead
-        while time.time() < end and s.on:
+        while time.time() < end and s.on and s.entered >= came:
             s.answer(); k = s.r.random(); i, (slot, code, n) = s.some(SABER)
             if k < .7: s.send(packet(0xE, 0, 136, (0x2C, 'I', 1), (0x44, 'III', s.lid, s.r.choice(FOES), i), (0x54, '4B3f', 1, 1, 0, 0, 0, 0, 30), (0x64, '4B3f', 1, 1, 0, 0, 0, 0, 0))); did['blows'] += 1
             elif k < .8: s.pick_up()
             else: s.r.choice((s.wear, s.link, s.swing, s.eat, lambda: s.put_down(PHOTON), s.partner))()      # no saber: a mission's floor goes with the mission
             s.nap(.01, .06)
-        s.send(packet(0xC, 0x0E, 48)); time.sleep(.2); s.leave_party()
+        if s.on: s.start(); s.mission = False; s.send(packet(0xC, 0x0E, 44) if s.entered >= came else packet(8, 0x12, 44)); s.counter = False; s.there(10, 'out of the mission' if s.entered >= came else 'away from the counter'); s.leave_party()
     def play(s, end, plan):
         while time.time() < end and s.on:
             now = time.time(); name = plan(s); s.scene = name; did['scene ' + name] += 1
@@ -188,7 +200,7 @@ for g in games:
 for f in glob.glob(D + '/accounts/*.json'): t = open(f, encoding='utf-8').read(); open(f, 'w', encoding='utf-8').write(re.sub(r'"/Date\((-?\d+)\)/"', r'"\\/Date(\1)\\/"', t))
 if MONGO:
     m = mission_drops.Mongo('127.0.0.1', 49709); r = json.load(open(ROWS, encoding='utf-8')); [m.insert(DB + '-Missions', k, v) for k, v in r['lists'].items() if v]; [m.insert(DB + '-Boxes', k, v) for k, v in r['boxes'].items() if v and any(k == x['_id'] for x in r['lists']['Missions'])]
-open(D + '/server.ini', 'w').write('mongo_uri =%s\nmongo_db = %s\nmax_players = 12\ngame_dir = %s/game\napi_port = %d\npatch_port = %d\nlogin_port = %d\ngame_port = %d\n' % (' mongodb://127.0.0.1:49709' if MONGO else '', DB, D, PORT, PORT + 1, PORT + 2, PORT + 3))
+open(D + '/server.ini', 'w').write('sheets_dir = ' + os.environ.get('PSU_SHEETS', '') + '\n' + 'mongo_uri =%s\nmongo_db = %s\nmax_players = 12\ngame_dir = %s/game\napi_port = %d\npatch_port = %d\nlogin_port = %d\ngame_port = %d\nplanet_select = 0\n' % (' mongodb://127.0.0.1:49709' if MONGO else '', DB, D, PORT, PORT + 1, PORT + 2, PORT + 3))
 env = dict(os.environ, MELTY_NET_DIR=D, PSU_TEST_MISSIONS=ROWS); env.pop('PSU_MONGO', None); server = subprocess.Popen([EXE + '/PSUPrivateServer.exe', '--server'], env=env, cwd=D, stdout=open(D + '/stdout.txt', 'wb'), stderr=subprocess.STDOUT); import atexit; atexit.register(server.kill)
 for k in range(900):
     try: socket.create_connection(('127.0.0.1', PORT + 3), 1).close(); break
@@ -208,7 +220,7 @@ def plan(s):
     if any(s.n in t for t in TEAMS) and cycle % 2 == 0: return 'fight'
     return s.r.choice(('city', 'rooms', 'rooms', 'rooms', 'relog') if s.n in OWNERS else ('city', 'city', 'shopping', 'rooms', 'rooms', 'relog'))
 ts = [threading.Thread(target=g.play, args=(end, plan), daemon=True) for g in games]; [t.start() for t in ts]; [t.join(SECONDS + 90) for t in ts]
-print(', '.join('%s %d' % x for x in sorted(did.items()))); ended = server.poll() is not None
+json.dump(misses + slow, open(D + '/misses.json', 'w')); print(', '.join('%s %d' % x for x in sorted(did.items()))); ended = server.poll() is not None
 # ---- everything off the floor of the colony, then count
 def tidy(g):
     if not g.on: g.sign_in()
@@ -235,5 +247,6 @@ if MONGO:
 down = {struct.unpack_from('<I', b, 0)[0] for b in floor.values() if struct.unpack_from('>I', b, 4)[0] == SABER}; twice = [k for k, n in found.items() if n > 1]; gone = sorted(marks - set(found)); bad = 0
 def check(ok, what): global bad; bad += not ok; print(('ok   ' if ok else 'BAD  ') + what)
 check(not ended, 'the server stood it'); check(not out, 'nobody was thrown out in %d s (%d: %s)' % (SECONDS, len(out), out[:6])); check(not warns, 'the server warned of nothing: %s' % ''.join('\n      %d x %s' % (n, w) for w, n in warns.most_common(8)))
+check(not misses, 'every place asked for came: %d loads, the slowest %s%s' % (len(took), sorted(took)[-3:], ''.join('\n      %s in %s asked for %s, waited %d s, %s: %s' % (m[1], m[3], m[4], m[5], 'THE TRIP BEGAN AND NEVER ENDED' if any(x[2] == '021B' and x[0] > 0 for x in m[6]) else 'no trip began', ' '.join(x[1] + x[2] for x in m[6])[-160:]) for m in misses[:8])))
 check(not twice, 'no saber exists twice (%s)' % twice[:8]); print('     of %d sabers %d are there: %s; not found %s' % (len(marks), len(found), dict(where), gone[:12])); check(not gone, 'and none is lost')
 print('PASS' if not bad else 'FAIL'); sys.stdout.flush(); os.environ.get('KEEP') or shutil.rmtree(D, ignore_errors=True); drop(); os._exit(bad > 0)

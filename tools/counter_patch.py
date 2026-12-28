@@ -14,7 +14,16 @@ fetches its groups through two functions only, so a third thing in a group's row
   back         (8238EA04) B in a menu: the one it stands in; in the first one the list closes as ever
   frame        (8238A1E4, once a frame) brings the picture: the archive is loaded beside the shown one as 82389C20 loads the first, then the map's texture list
                (TDungeonCounterMap +0x24) is exchanged; the old one goes a little later
-  close        (82389F38) the counter's end: whatever is still loading or waiting goes too"""
+  close        (82389F38) the counter's end: whatever is still loading or waiting goes too
+
+The planets themselves instead of a picture (the sheet's scene, added 2026-12-27; tools/infinity_counter.py makes the file): Portable 2 Infinity has the game's own planet screen behind its counter
+(0888B62C). The server gives the counter of the scene the background 8, which is no picture (82389C20 goes on without one); then
+  scene        (8238A1E4, once a frame) before the counter loads its picture: is the file there (8264F678)? Then the screen's camera (82394B08) and planets (82394070, which takes the file's name from
+               8274113C) are made as the counter's own children; if not, the background is 0 again and all is as without the scene. Afterwards, every frame:
+  turn         the planet of the line the cursor is on in the first window, of the open menu in the others, comes to the front by Infinity's steps (0C00 a frame at 30 a second, 08882C54); the camera
+               stands Infinity's 106 away from the planets and kinds and 96 from the missions (08881B68, 08881BD8), all ten times as large
+  camera       hands both to the screen (82394248, 82393D60) and keeps the sky before the eye (82394988, 82393DD0), as the spaceport's own step does
+  unscene      (82389F38) the camera goes with the counter; the planets are its children and go by themselves"""
 import struct
 import coin_patch
 from slot_patch import Asm, EQ, NE, LT, GE, GT, LE
@@ -22,6 +31,7 @@ from slot_patch import Asm, EQ, NE, LT, GE, GT, LE
 MENU, WANT, OWN, PEND, PENDART, OLDTEX, OLDARC, COUNT, TMP = range(0, 36, 4)      # the state, 0 in all of it while no counter is open
 TOLD, ASK, STATE_SIZE = 40, 48, 52                                                        # the last message's window
 HERE_AT, IN_AT, ART_AT, MORE_AT = 0x1E, 0x1C, 0x1A, 0x18
+SCENE, SHOWN, RING, AWAY = 0, 4, 8, 12                                              # the scene's state: its planets (0: none), the counter's list, the ring's turn, the camera's distance
 WAIT = 30                                                                        # frames an exchanged picture is kept, so that nothing still draws with it
 
 
@@ -46,7 +56,7 @@ def groups(a, n, S):
     a.label('find-not'); a.addi(7, 7, 0x20); a.addi(9, 9, -1); a.b('find-next')
     a.label('find-out'); a.w(0x4E800020)
     # open: a list begins
-    a.label('open'); a.la(11, S); a.li(10, 0); a.stw(10, 11, MENU); a.lwz(10, 11, OWN); a.stw(10, 11, WANT)
+    a.label('open'); a.la(11, S); n['on'] and a.stw(3, 11, n['scene_state'] + SHOWN - S); a.li(10, 0); a.stw(10, 11, MENU); a.lwz(10, 11, OWN); a.stw(10, 11, WANT)
     a.label('reopen'); a.w(0x7D8802A6); a.b(n['open'] + 4)
     # again: r3 the list; its names window closed and made anew
     a.label('again'); a.enter(1); a.mr(31, 3); a.addi(3, 31, 0x50); a.b(n['close_window'], 1); a.li(11, -1); a.std(11, 31, 0x50); a.mr(3, 31); a.b(n['build_list'], 1); a.leave(1)
@@ -84,6 +94,9 @@ def steps(a, n, S):
     a.label('back-close'); a.li(27, 0); a.b(n['back'] + 4)
     # number: 8230A54C, r29 the counter's number, r3 the packet
     a.label('number'); a.lis(11, (S + 0x8000) >> 16); a.lwz(11, 11, S + ASK); a.rlwinm(11, 11, 16, 0, 15); a.or_(11, 11, 29); a.stw(11, 1, 0x9C); a.b(n['number'] + 4)
+    if n['on']:                                                                                                          # what the scene reads
+        t = (n['folder'] + n['file']).encode() + b'\0'; words = lambda b: [a.w(int.from_bytes(b[i:i + 4].ljust(4, b'\0'), 'big')) for i in range(0, len(b), 4)]
+        a.label('path'); words(t); a.label('look'); words(struct.pack('>3f', *n['look_at'])); a.label('fronts'); words(struct.pack('>4H', *n['fronts']))
 
 
 def picture(a, n, S):
@@ -120,6 +133,44 @@ def ending(a, n, S):
     a.mr(3, 31); a.leave(2); a.o.words.pop(); a.w(0x7D8802A6); a.b(n['close'] + 4)
 
 
+def scene(a, n, S):
+    # scene: r3 the counter, in place of its own step
+    a.label('scene'); a.enter(2); a.mr(31, 3); a.la(30, n['scene_state']); a.lwz(11, 31, 0x20); a.cmpwi(11, 2); a.bc(*NE, 'scene-run'); a.lwz(11, 31, 0x40); a.cmpwi(11, n['background']); a.bc(*NE, 'scene-run'); a.b(n['begin'], 1)
+    a.label('scene-run'); a.lwz(11, 30, SCENE); a.cmplwi(11, 0); a.bc(*NE, 'scene-on'); a.mr(3, 31); a.b(n['frame'], 1); a.b('scene-out')
+    a.label('scene-on'); a.b(n['turn'], 1); a.mr(3, 31); a.b(n['step'], 1); a.label('scene-out'); a.leave(2)
+
+
+def beginning(a, n, S):
+    # begin: r31 the counter, r30 the scene's state
+    a.label('begin'); a.enter(4); a.la(3, n['path']); a.b(n['file_there'], 1); a.cmpwi(3, -1); a.bc(*EQ, 'begin-flat')
+    a.lis(3, (n['tasks'] + 0x8000) >> 16); a.lwz(3, 3, n['tasks']); a.li(4, 3); a.li(5, 3); a.b(n['lights'], 1)                 # the lights the planets are lit by: made if this place has none
+    a.li(3, n['planets_size']); a.b(n['alloc_task'], 1); a.cmplwi(3, 0); a.bc(*EQ, 'begin-flat')
+    a.la(28, n['planets_file']); a.lwz(29, 28, 0); a.la(11, n['path'] + len(n['folder'])); a.stw(11, 28, 0); a.mr(4, 31); a.b(n['planets'], 1); a.stw(29, 28, 0); a.stw(3, 30, SCENE)
+    a.mr(3, 31); a.li(4, n['camera_slot']); a.b(n['camera'], 1); a.b(n['camera_from'], 1); a.const(11, n['fronts'][1]); a.stw(11, 30, RING); a.li(11, n['far']); a.stw(11, 30, AWAY); a.b('begin-out')
+    a.label('begin-flat'); a.li(11, 0); a.stw(11, 31, 0x40); a.label('begin-out'); a.leave(4)
+
+
+def turning(a, n, S):
+    a.label('turn'); a.enter(4); a.la(31, S); a.la(30, n['scene_state']); a.lwz(29, 30, SHOWN); a.li(28, n['far']); a.cmplwi(29, 0); a.bc(*EQ, 'turn-to'); a.lwz(11, 31, MENU); a.cmpwi(11, 0); a.bc(*NE, 'turn-in')
+    a.addi(3, 29, 0x50); a.b(n['window'], 1); a.cmplwi(3, 0); a.bc(*EQ, 'turn-to'); a.lwz(11, 3, 0); a.lwz(11, 11, 0xF8); a.bctrl(11); a.x(954, 3, 4, 0)      # the line the cursor is on
+    a.lwz(3, 29, 0x34); a.cmplwi(3, 0); a.bc(*EQ, 'turn-to'); a.b(n['row'], 1); a.cmplwi(3, 0); a.bc(*EQ, 'turn-to'); a.lhz(11, 3, ART_AT); a.cmplwi(11, 0); a.bc(*EQ, 'turn-to'); a.stw(11, 31, WANT); a.b('turn-to')
+    a.label('turn-in'); a.lwz(28, 30, AWAY); a.lwz(3, 29, 0x34); a.cmplwi(3, 0); a.bc(*EQ, 'turn-to'); a.mr(4, 11); a.b(n['find'], 1); a.cmplwi(3, 0); a.bc(*EQ, 'turn-to')      # no list just now: as it is
+    a.lhz(11, 3, IN_AT); a.li(28, n['far']); a.cmplwi(11, 0); a.bc(*EQ, 'turn-to'); a.li(28, n['near'])
+    a.label('turn-to'); a.lwz(11, 30, AWAY); a.sub(4, 28, 11); a.li(5, n['camera_step']); a.b('toward', 1); a.add(11, 11, 4); a.stw(11, 30, AWAY)
+    a.lwz(11, 31, WANT); a.addi(11, 11, -1); a.cmplwi(11, 4); a.bc(*GE, 'turn-out'); a.la(10, n['fronts_at']); a.rlwinm(11, 11, 1, 0, 30); a.x(279, 4, 10, 11); a.lwz(11, 30, RING); a.sub(4, 4, 11); a.extsh(4, 4)
+    a.li(5, n['ring_step']); a.b('toward', 1); a.add(11, 11, 4); a.rlwinm(11, 11, 0, 16, 31); a.stw(11, 30, RING)
+    a.label('turn-out'); a.b('show', 1); a.leave(4)
+    # toward: r4 what is left, r5 the step of a frame at 30 a second -> r4 this frame's; r11 and r28-r31 stay
+    a.label('toward'); a.mulli(5, 5, 30); a.lis(10, (n['fps'] + 0x8000) >> 16); a.lwz(10, 10, n['fps']); a.divw(5, 5, 10); a.cmpw(4, 5); a.bc(*LE, 'toward-low'); a.mr(4, 5)
+    a.label('toward-low'); a.x(104, 5, 5, 0); a.cmpw(4, 5); a.bc(*GE, 'toward-out'); a.mr(4, 5); a.label('toward-out'); a.w(0x4E800020)
+    a.label('show'); a.enter(0); a.lwz(11, 30, AWAY); a.std(11, 1, 0x50); a.o.d(50, 1, 1, 0x50); a.w(0xFC200E9C); a.w(0xFC200818)                 # f1 = the distance (fcfid, frsp)
+    a.la(3, n['look']); a.li(5, n['pitch']); a.li(6, 0); a.li(7, 0); a.b(n['view'], 1); a.lwz(3, 30, SCENE); a.lwz(4, 30, RING); a.b(n['ring'], 1)
+    a.addi(3, 1, 0x50); a.b(n['eye'], 1); a.mr(4, 3); a.lwz(3, 30, SCENE); a.b(n['sky'], 1); a.leave(0)
+    # unscene: r3 the counter that ends
+    a.label('unscene'); a.enter(1); a.mr(31, 3); a.la(10, n['scene_state']); a.lwz(3, 10, SCENE); a.li(11, 0); a.stw(11, 10, SCENE); a.stw(11, 10, SHOWN); a.cmplwi(3, 0); a.bc(*EQ, 'unscene-out'); a.b(n['camera_out'], 1)
+    a.label('unscene-out'); a.mr(3, 31); a.leave(1); a.o.words.pop(); a.b(n['close_first'])
+
+
 PARTS = (('groups', groups), ('steps', steps), ('picture', picture), ('end', ending))
 HOOKS = (('count', 'count', 0, 'How many names the counter\'s list has: only those of the open menu'), ('row', 'row', 0, 'A name of the counter\'s list: only those of the open menu'),
          ('open', 'open', 0, 'The counter\'s list opens at its first menu'), ('choose', 'choose', 0, 'Picking a menu in the counter\'s list opens it'),
@@ -127,19 +178,30 @@ HOOKS = (('count', 'count', 0, 'How many names the counter\'s list has: only tho
          ('number', 'number', 0, 'The counter asks for the missions of the menu that was picked'), ('close', 'close', 0, 'The counter\'s end puts the menus\' pictures away'))
 
 
-def numbers(sheet): return coin_patch.numbers(sheet['code'])
+SCENES = (('scene', scene), ('begin', beginning), ('turn', turning))
+# the scene joins at the same two places, before what is there without it
+SCENE_HOOKS = {'step_call': ('scene', 'The counter shows the planets themselves, or the open menu\'s planet picture'), 'close': ('unscene', 'The counter\'s end puts the planets and the menus\' pictures away')}
+
+
+def parts(n): return PARTS + SCENES if n['on'] else PARTS
+
+
+def numbers(sheet):
+    n = coin_patch.numbers(sheet['code']); c = sheet.get('scene') or {'on': False}
+    n.update({k: v for k, v in coin_patch.numbers(c.get('code', {})).items()}); n.update({k: c[k] for k in ('file', 'background', 'fronts', 'look_at', 'far', 'near', 'pitch', 'ring_step', 'camera_step') if k in c}); n['on'] = bool(c['on']); return n
 
 
 def build(sheet):
     n = numbers(sheet); S = n['state_address']
     at = {}; code = {}
     for _ in range(3):                                  # the parts name each other's places
-        for p, f in PARTS:
+        for p, f in parts(n):
             def body(o, f=f):
                 m = dict(n); m.update({k: at.get(k, n['groups_address']) for k in ('count', 'row', 'find', 'again', 'drop', 'reopen')})
+                if n['on']: m.update({k: at.get(k, n['groups_address']) for k in ('path', 'look', 'frame', 'turn', 'begin')}); m.update(fronts_at=at.get('fronts', n['groups_address']), close_first=at.get('close', n['groups_address']))
                 f(Asm(o), m, S); at.update({k: v for k, v in o.labels.items() if '-' not in k})
             code[p] = coin_patch.assemble(n[p + '_address'], body)
-    for p, _ in PARTS:
+    for p, _ in parts(n):
         if len(code[p]) > n[p + '_size']: raise SystemExit('counter_menu: %s is %d of %d bytes' % (p, len(code[p]), n[p + '_size']))
     return code, at, n
 
@@ -147,10 +209,11 @@ def build(sheet):
 def rows(sheet):
     if not sheet['on']: return []
     code, at, n = build(sheet); out = []
-    for p, _ in PARTS:
+    for p, _ in parts(n):
         out.append({'id': 'counter-menu-' + p, 'type': 'bytes', 'address': '0x%08X' % n[p + '_address'], 'value': code[p].hex().upper(), 'max_len': len(code[p]), 'original': '00' * len(code[p]),
                     'purpose': "The mission counter's menu levels: %s (tools/counter_patch.py)" % p})
     for hook, label, link, why in HOOKS:
+        if n['on'] and hook in SCENE_HOOKS: label, why = SCENE_HOOKS[hook]
         a = n[hook]; v = 18 << 26 | (at[label] - a) & 0x03FFFFFC | link
         out.append({'id': 'counter-menu-hook-' + hook.replace('_', '-'), 'type': 'be32', 'address': '0x%08X' % a, 'value': '0x%08X' % v, 'max_len': 4, 'original': '%08x' % n[hook + '_was'], 'purpose': why})
     return out

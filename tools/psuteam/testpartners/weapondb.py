@@ -22,7 +22,7 @@ if what=='partner':      # the story card made another person's (PARTNER, their 
     mg.cmd(DB,{'update':'mags','updates':[{'q':{'_id':'partner cards'},'u':{'$set':{'players.'+k:[dict(x,npc=who,name=p['name'],race=int(p['body'][:2],16),sex=int(p['body'][2:4],16)) if x['kind']=='story' else x for x in c[k]]}}}]})
     for q in ({'name':'PSU'},):      # the accounts (Core.cs mongo_collection)
         for x in mg.find(DB,q['name']):
-            if isinstance(x.get('characters'),list) and x['characters'] and 'level' in x['characters'][0]: n+=1; mg.cmd(DB,{'update':q['name'],'updates':[{'q':{'_id':x['_id']},'u':{'$set':dict({'characters.%d.%s'%(i,f):v for i in range(len(x['characters'])) for f,v in (('level',70),('exp',5000000))},saveNumber=int(x.get('saveNumber') or 0)+1000)}}]})
+            if isinstance(x.get('characters'),list) and x['characters'] and 'level' in x['characters'][0]: n+=1; mg.cmd(DB,{'update':q['name'],'updates':[{'q':{'_id':x['_id']},'u':{'$set':dict({'characters.%d.%s'%(i,f):v for i in range(len(x['characters'])) for f,v in (('level',70),('exp',5000000))},saveNumber=int(x.get('saveNumber') or 0)+600000)}}]})
     m=next(x for x in mg.find(DB+'-Missions','Missions') if x['_id']=='Card Check'); mg.cmd(DB+'-Missions',{'update':'Missions','updates':[{'q':{'_id':'Card Check'},'u':{'$set':{'ranks':[dict(q,enemyLevel=70,hpPercent=1500) for q in m['ranks']]}}}]})      # with health to spare: as they are each falls to one hit and there is nobody left to fill a gauge on
     assert n,'no account in the database'; print('card of',p['name'],'and level 70 in',n,'account(s)')
 if what=='drop': drop()

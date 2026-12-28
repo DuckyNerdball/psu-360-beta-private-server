@@ -135,6 +135,30 @@
       "source": "AOTI's Item_aNN and Item_pNN; the user, 2026-12-26: 'always sega way'"
     },
     {
+      "id": "partner_swing_area",
+      "value": 1,
+      "meaning": "1: a computer partner's or mag's attack strikes every creature and box in its weapon's, art's, bullet's or technic's area, up to the number the row has, as in Sega's game, those the server saw in the last two seconds (SwingArea.cs, LobbySwings.cs); 0: as before 2026-12-27, the nearest one",
+      "source": "82249380, 82234FC0, 821DEF38, 821E2278, 821E3DD0, 821D7830; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "partner_gets_up",
+      "value": 1,
+      "meaning": "1: a fallen mag gets up with full health when the game asks for it, 20 seconds later (LobbyPartnerUp.cs), as in Sega's game; 0: as before 2026-12-27, she lies there until the mission ends",
+      "source": "82313ED0, 823D7D88, 823D6248; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "partners_fall",
+      "value": 1,
+      "meaning": "1: creatures' and traps' hits on story partners and on those invited by their cards count, they fall, lie for 20 seconds and get up again, their health goes along from block to block (a mag's too) and healing reaches them, as in Sega's game (LobbyPartnerUp.cs); a fall counts for the rank as a player's does; 0: as before 2026-12-27, nothing hurts them",
+      "source": "82311E98, 82313ED0, 823D6E58, 823D6248, 823D7260, 823023B8; the user, 2026-12-27: 'yes all questions about segas way do it and build it'"
+    },
+    {
+      "id": "own_health",
+      "value": 1,
+      "meaning": "1: a player's health and ailments go along from one block of a mission to the next, as in Sega's game, and are full and gone in cities, lobbies and rooms, in a new mission and in the places that say so (LobbyOwnHealth.cs); 0: as before 2026-12-27, full health in every block",
+      "source": "823D7260, 823D64D8, 823E42F0; the user, 2026-12-27: 'Yes, like Sega'"
+    },
+    {
       "id": "friend_arts",
       "value": 1,
       "meaning": "1: the other players' games get a player's skill arts, bullets and technics in time to show them (LobbyFriendArts.cs); 0: as before 2026-12-27, technics only. Looks only, no damage",
@@ -175,6 +199,36 @@
       "value": 1,
       "meaning": "the SUV weapons of the Buster and Attacker units (suv.json): a CAST from level 20 fills a gauge with hits dealt and taken and calls the weapon when it is full. 1: the beta's numbers, the only ones for all twelve; 2: AOTI's for the six Busters; 0: no SUV weapons, as before 2026-12-27",
       "source": "823D6B18, 823A8EB8, 823A5EE0; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "nanoblast_count",
+      "value": 2,
+      "meaning": "the beasts' nanoblast (nanoblast.json): a beast from level 20 fills a gauge with hits dealt and taken and changes for a while; 2: AOTI's numbers, 1: the beta's, 0: none of it",
+      "source": "823D6B18, 823D4D40, 823D5CE8; the user, 2026-12-27: yes"
+    },
+    {
+      "id": "partner_armour",
+      "value": 1,
+      "meaning": "the mags' forms and the partners with a SUV weapon wear the shield and unit of AOTI's kits (partner_armour.json); 0: none, and no SUV weapon for them",
+      "source": "ga_apc_itempack.nbl, 823166C0; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "part_defence",
+      "value": 1,
+      "meaning": "four creatures have another DFP in one place of their body (enemy_part_defence.json), as the hit names it; 0: the same everywhere",
+      "source": "823AD920; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "sure_from_behind",
+      "value": 1,
+      "meaning": "no creature evades a blow or shot from behind, or while it is frozen, asleep or stunned; 0: it may",
+      "source": "823AB410, 823AB280; the user, 2026-12-26: 'always sega way'"
+    },
+    {
+      "id": "creature_marks",
+      "value": 1,
+      "meaning": "a leader and a creature with a weapon or a shield its fellows don't have are stronger, and carry it, where Sega's own missions have them (enemy_marks.json); 0: no mark, as before",
+      "source": "823AC328, 823AD088, 823AD920, 82348E10; the user, 2026-12-27: 'yes all questions about segas way do it and build it'"
     }
   ]
 }

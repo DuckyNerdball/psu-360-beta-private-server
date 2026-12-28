@@ -38,6 +38,7 @@ namespace PsuServer.Data
         static readonly Dictionary<int, int> SpawnTypes = new Dictionary<int, int> { { 10, 23 }, { 30, 24 }, { 50, 25 } };
         const uint LobbyZoneFlags = 0x104, CounterZoneFlags = 0x100, QuestOptions = 0x00020400;
         const int CounterEnterZone = 24;
+        public const string WaitRoutine = "wait.frame_sync";
         public const string MissionKind = "mission";
         /// <summary>A place's boxes: the sheet's, or MongoDB's box list for the rows boxes.json gives one (Storage.BoxesAt).</summary>
         public static Func<string, List<Zones.Box>> BoxesAt = place => Zones.Boxes.Where(b => b.Place == place).ToList();
@@ -105,6 +106,7 @@ namespace PsuServer.Data
         {
             { 100, 145 }, { 101, 144 }, { 200, 149 }, { 201, 148 }, { 300, 147 }, { 301, 146 }, { 400, 151 }, { 401, 150 }, { 500, 152 }, { 501, 153 }, { 600, 155 }, { 601, 154 },
             { 700, 141 }, { 701, 140 }, { 702, 139 }, { 800, 143 }, { 801, 142 }, { 900, 160 }, { 901, 161 }, { FlyerClip, 70 }, { FlyerClip2, 95 },
+            { 20107, 11 }, { 70108, 67 }, { 90110, 94 },      // the shuttle from the Colony to Parum, Neudaiz and Moatoob (planet_select.json, added 2026-12-27)
         };
         public const int FlyerClip = 70114, FlyerClip2 = 90114;      // the story's flyers: The Mask 1, Valley of Suspicion 1
 
@@ -155,7 +157,7 @@ namespace PsuServer.Data
             var mission = Counters.Missions.FirstOrDefault(m => m.Quest == questId);
             if (mission == null) return null;
             var lines = new List<string> { mission.Group, mission.ClearText };
-            lines.AddRange(InfinityRanks.Labels(mission) ?? Loot.ScoreLines().Select(r => r.Label));
+            lines.AddRange(InfinityRanks.Labels(mission) ?? MissionTimes.Labels(mission) ?? Loot.ScoreLines().Select(r => r.Label));
             return new NblFile { Name = "text_result.bin", Data = TextBin(lines) };
         }
 
@@ -238,7 +240,7 @@ namespace PsuServer.Data
                 w.U16(0);
                 w.U8((byte)Math.Min(255, EnemyLevelOf(questId)));        // enemy level: the game names and makes its enemies at it
                 w.U8(LobbyDecorations.Of(z.First()));      // +0xB the lobby's decoration (8216D464, signed: 0xFF none, 0-15 xf_ob_<name>.nbl): sheets/lobby_decorations.json, added 2026-12-22
-                w.U32(LobbyZoneFlags);
+                w.U32(z.First().Kind == PlanetSelect.Kind ? CounterZoneFlags : LobbyZoneFlags);      // the spaceport's is 0x100 on Sega's server and in Extra Mode (added 2026-12-27)
                 w.Ptr(setsPtr[z.Key]);
                 w.U32(first.Kind == MissionKind && Zones.Spawns.Any(s => z.Any(m => m.Id == s.Place)) ? ZoneHasEnemies : 0);
                 w.Zero(start + ZoneSize - w.Position);
@@ -924,10 +926,10 @@ namespace PsuServer.Data
         public sealed class PartnerCall { public int Npc, Slot; public float X, Y, Z, Dir; public bool Story; public Zones.Map Onward; public PartnerCall Next; }      // Next: another one called after it (story partners); Story: the block's staged scenes play first; Onward: then the game goes to this block by itself; Npc 0: nobody to call (added 2026-12-23)
 
         /// <summary>The zone of one block, that block as this run lays it out (MissionLayouts, added 2026-12-23).</summary>
-        public static byte[] ZoneNbl(Zones.Map at, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null) =>
-            ZoneNbl(at.Quest, at.Zone, saved, gone, newCharacter, music, partner, at);
+        public static byte[] ZoneNbl(Zones.Map at, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, PlanetSelect.Gate through = null) =>
+            ZoneNbl(at.Quest, at.Zone, saved, gone, newCharacter, music, partner, at, through);
 
-        public static byte[] ZoneNbl(int questId, int zone, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, Zones.Map block = null)
+        public static byte[] ZoneNbl(int questId, int zone, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, Zones.Map block = null, PlanetSelect.Gate through = null)      // through: the spaceport gate somebody came in by; the zone's script then opens the planet select screen (added 2026-12-27)
         {
             var homes = MapsOf(questId).Where(m => m.Zone == zone).ToList();
             var maps = MissionLayouts.In(homes, block);      // block: the one being made, as this run lays it out (added 2026-12-23)
@@ -1168,11 +1170,11 @@ namespace PsuServer.Data
             }
             int track = music >= 0 ? music : maps[0].Music;       // music: the mission's own choice in MongoDB (0 = none), or -1 for the zones sheet's
             if (track > 0 && !TrackInGame(track)) track = 0;      // a track whose file the game lacks (the full game's, before the DLC Importer copies it): none, added 2026-12-21
-            if (track > 0 || partner != null || plays.Any(p => p.Routines.Length > 0) || GoesOnAt(maps[0]).Any() || homes.Any(m => m.Kind == "room" || TalkersAt(m.Id).Count > 0 || SpeakersAt(m.Id).Count > 0 || CaptionsAt(m.Id).Count > 0 || Zones.StoryScenes.Any(x => x.Place == m.Id)))
+            if (track > 0 || partner != null || through != null || plays.Any(p => p.Routines.Length > 0) || GoesOnAt(maps[0]).Any() || homes.Any(m => m.Kind == "room" || TalkersAt(m.Id).Count > 0 || SpeakersAt(m.Id).Count > 0 || CaptionsAt(m.Id).Count > 0 || Zones.StoryScenes.Any(x => x.Place == m.Id)))
             {
                 var texts = new List<string> { maps[0].Name };
                 StoryScripts.AddTexts(staged.Concat(plays).ToList(), texts);      // at the numbers the scenes' routines use (added 2026-12-23)
-                files.Add(new NblFile { Name = "script.bin", Data = ZoneScript(track, homes, texts, partner, staged, plays) });     // music, the people you talk to, the mag's Talk
+                files.Add(new NblFile { Name = "script.bin", Data = ZoneScript(track, homes, texts, partner, staged, plays, through) });     // music, the people you talk to, the mag's Talk
                 files.Add(new NblFile { Name = "text.bin", Data = CounterFiles.Text(texts) });     // the script runs only when the zone has a text.bin too (82308A7C); its talk lines too
             }
             return Nbl.Pack(files);
@@ -1191,7 +1193,7 @@ namespace PsuServer.Data
         /// TSB2 as the original server's compiler wrote it (EGS egs_script_compiler), in the 360's byte order: 825A4128 reads the words natively and the routine kind as a byte.
         /// A lobby zone's flags have bit 8 set, so 82308A7C unpacks it first: {u32 size, u32 packed size, 5 words} then PRS (825FB768).
         /// </summary>
-        static byte[] ZoneScript(int track, List<Zones.Map> maps, List<string> texts, PartnerCall partner = null, List<StoryScripts.Scene> staged = null, List<StoryScripts.Scene> plays = null)
+        static byte[] ZoneScript(int track, List<Zones.Map> maps, List<string> texts, PartnerCall partner = null, List<StoryScripts.Scene> staged = null, List<StoryScripts.Scene> plays = null, PlanetSelect.Gate through = null)
         {
             plays = plays ?? new List<StoryScripts.Scene>();
             var events = new List<string> { "EVENT.entr_zone", "EVENT.entr_unit" };
@@ -1216,6 +1218,12 @@ namespace PsuServer.Data
                 var code = track > 0 ? new List<uint> { 0x02, 0, 0x02, (uint)track, 0x61, PlayBgm } : new List<uint>();     // push 0, push track, syscall
                 if (e >= 2)                                                                     // arriving in this map: its people may be talked to (a boss plays its own scenes, BossBody; until 2026-12-23 the script did)
                 {
+                    if (through != null)      // the spaceport: its screen (added 2026-12-27)
+                    {
+                        var screen = PlanetSelect.Script(through, texts);
+                        foreach (var l in screen.Links) Link(e, code.Count + l.Key, l.Value);
+                        code.AddRange(screen.Words);
+                    }
                     foreach (var t in TalkersAt(maps[e - 2].Id))
                         code.AddRange(new uint[] { 0x02, (uint)t.Npc.Talk, 0x61, TalkScript.TalkOn });
                     foreach (var o in SpeakersAt(maps[e - 2].Id))
@@ -1255,7 +1263,8 @@ namespace PsuServer.Data
                 foreach (var t in TalkersAt(m.Id))
                 {
                     events.Add("EVENT.coli_unit" + m.MapId.ToString("0000") + "_npc" + t.Npc.Talk.ToString("000"));
-                    codes.Add(TalkScript.Talk(t.Npc, m, texts));
+                    codes.Add(TalkScript.Talk(t.Npc, m, texts, out var asks));
+                    foreach (var l in asks) Link(events.Count - 1, l.Key, l.Value);      // the server asked by the game's own routine (added 2026-12-27)
                 }
             foreach (var m in maps)
                 foreach (var o in SpeakersAt(m.Id))
@@ -1292,9 +1301,9 @@ namespace PsuServer.Data
                 foreach (var l in r.Links) Link(events.Count - 1, l.Key, l.Value);
                 codes.Add(r.Words.ToList());
             }
-            if (GoesOnAt(maps[0]).Any() && !events.Contains("wait.frame_sync"))      // Sega's shared routine as its scripts carry it: counts the frames given to it down by system.frame_adjust (added 2026-12-23)
+            if ((through != null || GoesOnAt(maps[0]).Any()) && !events.Contains(WaitRoutine))      // Sega's shared routine as its scripts carry it: counts the frames given to it down by system.frame_adjust (added 2026-12-23)
             {
-                events.Add("wait.frame_sync");
+                events.Add(WaitRoutine);
                 Routine(new CasinoScript.Routine { Words = new List<uint> { 0x60, 0xFFFFFFFF, 0x1A, 0x02, 0, 0x15, 0x2D, 4, 0x0F, 0x55, 0x2C, 2, 0x2C, 2, 0x2C, unchecked((uint)-14), 0x1B, 0 },
                     Links = new List<KeyValuePair<int, string>> { new KeyValuePair<int, string>(1, "system.frame_adjust") } });
             }

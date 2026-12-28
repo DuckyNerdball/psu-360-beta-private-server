@@ -1,13 +1,14 @@
 """What a computer partner is seen to hold: cardbot.py with every 0105 read as the game reads it (added 2026-12-25). Story partner cards (added 2026-12-24). usage: cardbot.py <account> <rows> <mission> <rank> earn | use | gone
 earn: finish The Mask 2 Story, the card comes. use: logged in again it is still listed; invited, they sit in the party, come into an ordinary mission, their swing hurts an enemy (and only that),
-nothing hurts them. gone: the card is not listed and the invite is refused."""
+an enemy's hit on them counts (since 2026-12-27; before, nothing hurt them). gone: the card is not listed and the invite is refused."""
 import sys; HOW=sys.argv.pop()
 _s=open('E:/psu-work/lumia/scenes/tools/trialbot.py',encoding='utf-8').read(); exec(_s[_s.index('import re\n'):_s.index('NAT=None')])
 bad=0
 def check(what,good):
     global bad; print(('ok   ' if good else 'BAD  ')+what); bad+=not good
-LIST={}
 import json,os
+FALL=not os.environ.get('PSU_SHEETS') and next((r['value'] for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','sheets','damage_rules.json'),encoding='utf-8'))['rows'] if r['id']=='partners_fall'),0)==1      # creatures' hits on them count (added 2026-12-27)
+LIST={}
 LOOKS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'looks.json')))      # the game's own look table (828F8754 +0x17C) for the weapons partners carry: code -> [number, model, texture]
 def as_game(p,runs=True):
     """The equip data the game takes out of a 0105. 82218568 turns the bytes round where the packet's size says the data is; 82236888 reads it where the one who runs the character has it:
@@ -84,7 +85,7 @@ def fight(who):
         del seen[:]; q=packet(8,0xC,648); q[0x30:0x32]=struct.pack('<H',npc); g.sendall(q); quiet(.5); raw=bagof(npc); bag=[x for x in raw if x[2].startswith('01')]
         if not bag: print('   raw bag',raw[:6],sorted({cmd(p) for p in seen}))
         check('npc %d carries %d weapons: %s'%(npc,len(bag),[x[2] for x in bag]),len(bag)>=want)
-        came=[p for p in seen if cmd(p)=='0105' and struct.unpack_from('<I',p,0x2C)[0]==gid]; good=[held(p,next((c for s_,i_,c in bag if i_==struct.unpack_from('<I',p,0x38)[0]),'')) for p in came]
+        came=[p for p in seen if cmd(p)=='0105' and struct.unpack_from('<I',p,0x2C)[0]==gid and p[0x36] not in(2,8)]; good=[held(p,next((c for s_,i_,c in bag if i_==struct.unpack_from('<I',p,0x38)[0]),'')) for p in came]
         check('npc %d comes with %s in hand, seen as %s'%(npc,len(came),[x[1] for x in good]),bool(good) and all(x[0] for x in good))
         for slot,id_,code in bag[1:]+bag[:1]:
             del seen[:]; q=packet(1,5,0x4C); struct.pack_into('<I',q,0x2C,gid); q[0x34]=slot; q[0x35]=1; q[0x37]=1; struct.pack_into('<I',q,0x38,id_); g.sendall(q); quiet(.3)
@@ -98,10 +99,26 @@ def fight(who):
                 if d: break
             check('npc %d takes %s and it hurts for %d'%(npc,code,d),ok and d>0)
         del seen[:]; q=packet(1,5,0x4C); struct.pack_into('<I',q,0x2C,gid); q[0x35]=1; q[0x37]=1; struct.pack_into('<I',q,0x38,0x7777); g.sendall(q); quiet(.3); check('npc %d: a weapon that is not theirs is not taken'%npc,not any(cmd(p)=='0105' for p in seen))
+    BEASTS={r['npc']:r['type'] for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','sheets','nanoblast.json'),encoding='utf-8'))['partners']}
+    def nano(npc,gid):      # a Beast's nanoblast, called as their brain calls it, its blows as the leader's game reports them: 0 and 1 in the weapon's place (added 2026-12-27, LobbyNanoblast.cs)
+        row=next(r for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','sheets','nanoblast.json'),encoding='utf-8'))['rows'] if r['type']==BEASTS[npc])
+        del seen[:]; q=packet(8,0xC,648); q[0x30:0x32]=struct.pack('<H',npc); g.sendall(q); quiet(.6); objs[npc]=struct.unpack_from('<I',next(p for p in seen if cmd(p)=='100F'),0x30)[0]; b=next(p for p in seen if cmd(p)=='0201')
+        check('npc %d comes with badge %d'%(npc,row['badge']),any(b[i+0x40]==3 and b[i+0x64]==row['badge'] for i in range(0x2C,len(b)-0x114,4)))
+        def ask(kind,arg=0): del seen[:]; q=packet(1,0x10,0x3C); struct.pack_into('<II',q,0x2C,gid,objs[npc]); q[0x34]=kind; struct.pack_into('<I',q,0x38,arg); g.sendall(q); quiet(.4); return [(cmd(p),p[0x34]) for p in seen if cmd(p) in('0111','0102','0112') and struct.unpack_from('<I',p,0x2C)[0]==gid]
+        def blow(word,n=10):
+            v=[]
+            for k in range(n): del seen[:]; q=bytearray(HA+HS); struct.pack_into('<I',q,0,len(q)); q[4]=0x0E; q[6]=2; struct.pack_into('<I',q,0x2C,1); struct.pack_into('<III',q,HA+0xC,objs[npc],0x401+k%3,word); g.sendall(q); quiet(.12); v+=[x[2] for x in res() if x[0]==objs[npc] and x[2]]
+            return sorted(v)
+        gauge=lambda: next((struct.unpack_from('<H',p,0x3C)[0] for p in reversed(seen) if cmd(p)=='0115' and struct.unpack_from('<I',p,0x2C)[0]==gid),None)
+        r=ask(1); check('npc %d: refused with an empty gauge: %s'%(npc,r),r==[('0111',0)]); plain=blow(0xFFFFFFFF); full=0; n=0
+        while full<10000 and n<700: swing(gid,X,Z); n+=1; quiet(.37); full=gauge() or full; seen[:]=seen[-4:]
+        check('npc %d: their own hits fill it, %d after %d swings'%(npc,full,n),full==10000); r=ask(1); check('npc %d changes for %d seconds: %s, the gauge %s'%(npc,row['aoti'][19],r,gauge()),r==[('0112',row['aoti'][19]),('0102',0x11)] and gauge()==0)
+        one,two=blow(0),blow(1); check('npc %d strikes as a beast: %s and %s, bare %s'%(npc,one[:4],two[:4],plain[:3]),one and two and two[len(two)//2]>one[len(one)//2]>(plain or [0])[-1]); del seen[:]; swing(gid,X,Z); quiet(.5); check('npc %d: no weapon of theirs strikes meanwhile'%npc,not [x for x in res() if x[0]==objs[npc]])
+        r=ask(6); check('npc %d: an end asked for is answered: %s'%(npc,r),r==[('0111',2)])
     def suv(npc,gid):      # their shield and SUV unit told, a gauge of their own, the call as their brain sends it, the hits as the leader's game reports them (added 2026-12-27, LobbySuv.cs)
-        sheet=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','sheets','suv.json'),encoding='utf-8')); gear=next(r for r in sheet['partners'] if r['npc']==npc); row=next(r for r in sheet['rows'] if r['code']==gear['unit'])
-        del seen[:]; q=packet(8,0xC,648); q[0x30:0x32]=struct.pack('<H',npc); g.sendall(q); quiet(.6); codes=[x[2] for x in bagof(npc)]; seven=[p[0x43] for p in seen if cmd(p)=='0105' and p[0x36] in(2,8)]; objs[npc]=struct.unpack_from('<I',next(p for p in seen if cmd(p)=='100F'),0x30)[0]
-        check('npc %d wears %s and %s, the game is told number %s'%(npc,gear['shield'],row['name'],seven),gear['shield'] in codes and gear['unit'] in codes and seven==[row['number']]*2)
+        sheet=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','sheets','suv.json'),encoding='utf-8')); kit=next(r for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','sheets','partner_armour.json'),encoding='utf-8'))['rows'] if r['npc']==npc)['items']; low=sorted((c for c in kit if c[:2]=='02'),key=lambda c: int(c[4:6],16)); gear={'unit':next(c for c in kit if c[:2]=='08'),'shield':low[min(1,len(low)-1)]}; row=next(r for r in sheet['rows'] if r['code']==gear['unit'])
+        del seen[:]; q=packet(8,0xC,648); q[0x30:0x32]=struct.pack('<H',npc); g.sendall(q); quiet(.6); held_=bagof(npc); codes=[x[2] for x in held_]; put=[next((c for s_,i_,c in held_ if i_==struct.unpack_from('<I',p,0x38)[0]),'') for p in seen if cmd(p)=='0105' and p[0x36]==2]; seven=[p[0x43] for p in seen if cmd(p)=='0105' and p[0x36] in(2,8)]; objs[npc]=struct.unpack_from('<I',next(p for p in seen if cmd(p)=='100F'),0x30)[0]
+        check('npc %d wears %s and %s, the game is told number %s'%(npc,gear['shield'],row['name'],seven),put==[gear['shield']] and all(c in codes for c in kit) and seven==[row['number']]*2)
         def ask(kind): del seen[:]; q=packet(1,0x10,0x3C); struct.pack_into('<II',q,0x2C,gid,objs[npc]); q[0x34]=kind; g.sendall(q); quiet(.4); return [(cmd(p),p[0x34]) for p in seen if cmd(p) in('0111','0102') and struct.unpack_from('<I',p,0x2C)[0]==gid]
         r=ask(1); check('npc %d: refused with an empty gauge: %s'%(npc,r),r==[('0111',0)]); full=0; n=0
         gauge=lambda: next((struct.unpack_from('<H',p,0x3C)[0] for p in reversed(seen) if cmd(p)=='0115' and struct.unpack_from('<I',p,0x2C)[0]==gid),None)
@@ -127,10 +144,11 @@ def fight(who):
             del seen[:]; swing(gid,X,Z); quiet(.6); r=res(); total+=sum(x[2] for x in r); pp|=any(cmd(p)=='0105' for p in seen)
             if any(x[0] not in(objs[npc],0xFFFFFFFF) or x[1]<0x401 for x in r): check(n+'the hit is theirs, on an enemy: %s'%r,False)
         check(n+'8 swings did %d damage, and cost the player no PP'%total,total>0 and not pp)
-        quiet(.6); del seen[:]; swing(gid,X+5000,Z+5000); quiet(.5); r=res(); check(n+'a swing far from every enemy hits nothing: %s'%r,not r)
+        quiet(.6); del seen[:]; swing(gid,X+5000,Z+5000); quiet(.5); r=[x for x in res() if x[0]!=0xFFFFFFFF]; check(n+'a swing far from every enemy hits nothing: %s'%r,not r)
         if npc!=42:
-            r=one(0x401,objs[npc]); check(n+'an enemy\'s hit on them does nothing: %s'%[x[2] for x in r],all(x[2]==0 for x in r))
+            r=one(0x401,objs[npc]); check(n+'an enemy\'s hit on them is answered: %s'%[(x[2],x[3]) for x in r if x[1]==objs[npc]],len([x for x in r if x[0]==0x401 and x[1]==objs[npc]])==1 if FALL else all(x[2]==0 for x in r))
             r=one(objs[npc],struct.unpack_from('<H',next(p for p in reversed(seen) if cmd(p)=='0E07'),8)[0]); check(n+'theirs on the player does nothing: %s'%[x[2] for x in r],all(x[2]==0 for x in r))
+        if SUVTEST and npc in BEASTS: nano(npc,gid); continue
         if SUVTEST: suv(npc,gid); continue
         if HOW in('use','mag'): weapons(npc,gid,3 if npc!=42 else 2)
 if HOW=='mag':

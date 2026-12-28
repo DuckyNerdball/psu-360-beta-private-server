@@ -1,6 +1,6 @@
 {
  "sheet": "talk_menus",
- "about": "The choice windows talking NPCs show (mes.select_win_b, syscall 121: push the choices last to first, the question, the count, the one picked at first; 0x56 waits; the script manager pushes the pick when the window closes, 822EC9A8). One row = one window: question, its choices as [label, does], and back (what B does: menu:<id> opens that window; list:<counter>:<section> says the section's talk (guardians_counter.json), then moves the player into the section's hidden counter door (player.get_my_id 150, then player.set_pos 151: pops angle in degrees (x 182.04 = game units), z, y, x as floats, then the player: push id, x, y, z, angle) and ends the talk, so the game walks them through the door and opens the counter window (0811 with the door's entry, which names the section); lesson:<id> says that lesson's talk pages and comes back to this window; leave ends the talk. counter:<door> says the NPC's counter_lines for that door, then moves the player into that hidden counter door (doors.json, in the NPC's place) like list:. type:<class_picks id> says the NPC's counter_lines for 'type-change', then player.change_unit (152) to its own place with entry 950 + the type's job, so the game sends 0807 and the server changes the character's type for its change_price and puts it back where it stood (GameProtocolServer.TypeChangeByTalk).",
+ "about": "The choice windows talking NPCs show (mes.select_win_b, syscall 121: push the choices last to first, the question, the count, the one picked at first; 0x56 waits; the script manager pushes the pick when the window closes, 822EC9A8). One row = one window: question, its choices as [label, does], and back (what B does: menu:<id> opens that window; list:<counter>:<section> says the section's talk (guardians_counter.json), then moves the player into the section's hidden counter door (player.get_my_id 150, then player.set_pos 151: pops angle in degrees (x 182.04 = game units), z, y, x as floats, then the player: push id, x, y, z, angle) and ends the talk, so the game walks them through the door and opens the counter window (0811 with the door's entry, which names the section); lesson:<id> says that lesson's talk pages and comes back to this window; leave ends the talk. counter:<door> says the NPC's counter_lines for that door, then moves the player into that hidden counter door (doors.json, in the NPC's place) like list:. type:<class_picks id> says the NPC's counter_lines for 'type-change', then player.change_unit (152) to its own place with entry 950 + the type's job, so the game sends 0807 and the server changes the character's type for its change_price and puts it back where it stood (GameProtocolServer.TypeChangeByTalk). nano:<1 to 4> asks the server for another type of nanoblast and says its answer (added 2026-12-27; Nanoblast.Says).",
  "columns": [
   "id",
   "npc",
@@ -111,6 +111,10 @@
      "type-window"
     ],
     [
+     "Nanoblast (Beasts only)",
+     "menu:nano-main"
+    ],
+    [
      "Leave",
      "leave"
     ]
@@ -127,6 +131,10 @@
     [
      "Change type",
      "type-window"
+    ],
+    [
+     "Nanoblast (Beasts only)",
+     "menu:nano-main-parum-guardians"
     ],
     [
      "Leave",
@@ -147,6 +155,10 @@
      "type-window"
     ],
     [
+     "Nanoblast (Beasts only)",
+     "menu:nano-main-neudaiz-guardians"
+    ],
+    [
      "Leave",
      "leave"
     ]
@@ -163,6 +175,10 @@
     [
      "Change type",
      "type-window"
+    ],
+    [
+     "Nanoblast (Beasts only)",
+     "menu:nano-main-dagora-guardians"
     ],
     [
      "Leave",
@@ -183,6 +199,10 @@
      "type-window"
     ],
     [
+     "Nanoblast (Beasts only)",
+     "menu:nano-main-clad-6"
+    ],
+    [
      "Leave",
      "leave"
     ]
@@ -190,6 +210,156 @@
    "back": "leave",
    "purpose": "The type-change menu of type-clerk-clad-6 (a copy of type-main): the window lists Braver, or for a Braver their earlier type",
    "source": "request 2026-12-26"
+  },
+  {
+   "id": "nano-main",
+   "npc": "type-clerk",
+   "question": "Which beast will you be?",
+   "choices": [
+    [
+     "Type 1: balanced, short",
+     "nano:1"
+    ],
+    [
+     "Type 2: strongest attack",
+     "nano:2"
+    ],
+    [
+     "Type 3: strongest defence",
+     "nano:3"
+    ],
+    [
+     "Type 4: never misses",
+     "nano:4"
+    ],
+    [
+     "Back",
+     "menu:type-main"
+    ]
+   ],
+   "back": "menu:type-main",
+   "purpose": "Which of the four a Beast's nanoblast makes of them; free, and nothing reloads",
+   "source": "the user, 2026-12-27: 'every beast starts with type 1 and can change the type at an existing counter'"
+  },
+  {
+   "id": "nano-main-parum-guardians",
+   "npc": "type-clerk-parum-guardians",
+   "question": "Which beast will you be?",
+   "choices": [
+    [
+     "Type 1: balanced, short",
+     "nano:1"
+    ],
+    [
+     "Type 2: strongest attack",
+     "nano:2"
+    ],
+    [
+     "Type 3: strongest defence",
+     "nano:3"
+    ],
+    [
+     "Type 4: never misses",
+     "nano:4"
+    ],
+    [
+     "Back",
+     "menu:type-main-parum-guardians"
+    ]
+   ],
+   "back": "menu:type-main-parum-guardians",
+   "purpose": "Which of the four a Beast's nanoblast makes of them; free, and nothing reloads",
+   "source": "the user, 2026-12-27: 'every beast starts with type 1 and can change the type at an existing counter'"
+  },
+  {
+   "id": "nano-main-neudaiz-guardians",
+   "npc": "type-clerk-neudaiz-guardians",
+   "question": "Which beast will you be?",
+   "choices": [
+    [
+     "Type 1: balanced, short",
+     "nano:1"
+    ],
+    [
+     "Type 2: strongest attack",
+     "nano:2"
+    ],
+    [
+     "Type 3: strongest defence",
+     "nano:3"
+    ],
+    [
+     "Type 4: never misses",
+     "nano:4"
+    ],
+    [
+     "Back",
+     "menu:type-main-neudaiz-guardians"
+    ]
+   ],
+   "back": "menu:type-main-neudaiz-guardians",
+   "purpose": "Which of the four a Beast's nanoblast makes of them; free, and nothing reloads",
+   "source": "the user, 2026-12-27: 'every beast starts with type 1 and can change the type at an existing counter'"
+  },
+  {
+   "id": "nano-main-dagora-guardians",
+   "npc": "type-clerk-dagora-guardians",
+   "question": "Which beast will you be?",
+   "choices": [
+    [
+     "Type 1: balanced, short",
+     "nano:1"
+    ],
+    [
+     "Type 2: strongest attack",
+     "nano:2"
+    ],
+    [
+     "Type 3: strongest defence",
+     "nano:3"
+    ],
+    [
+     "Type 4: never misses",
+     "nano:4"
+    ],
+    [
+     "Back",
+     "menu:type-main-dagora-guardians"
+    ]
+   ],
+   "back": "menu:type-main-dagora-guardians",
+   "purpose": "Which of the four a Beast's nanoblast makes of them; free, and nothing reloads",
+   "source": "the user, 2026-12-27: 'every beast starts with type 1 and can change the type at an existing counter'"
+  },
+  {
+   "id": "nano-main-clad-6",
+   "npc": "type-clerk-clad-6",
+   "question": "Which beast will you be?",
+   "choices": [
+    [
+     "Type 1: balanced, short",
+     "nano:1"
+    ],
+    [
+     "Type 2: strongest attack",
+     "nano:2"
+    ],
+    [
+     "Type 3: strongest defence",
+     "nano:3"
+    ],
+    [
+     "Type 4: never misses",
+     "nano:4"
+    ],
+    [
+     "Back",
+     "menu:type-main-clad-6"
+    ]
+   ],
+   "back": "menu:type-main-clad-6",
+   "purpose": "Which of the four a Beast's nanoblast makes of them; free, and nothing reloads",
+   "source": "the user, 2026-12-27: 'every beast starts with type 1 and can change the type at an existing counter'"
   }
  ]
 }

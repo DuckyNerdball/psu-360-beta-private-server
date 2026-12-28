@@ -18,6 +18,7 @@ namespace PsuServer
             Settings = s;
             Storage = new Storage(s);
             InfinityDiscs.Start();      // after the missions are in (added 2026-12-25)
+            PlanetSelect.Setup(s.PlanetSelect);      // the spaceport gates, after the Lobby editor's changes (added 2026-12-27)
         }
 
         public void Start()

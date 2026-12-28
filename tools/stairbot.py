@@ -75,6 +75,38 @@ def trip(s, x, y, z):
     return where(enter(s))
 
 
+def gate(s, x, y, z, stop='parum-1'):
+    """Into a spaceport gate and out where it is asked to lead, through the planet select screen where the server has it (gates.py, added 2026-12-27)."""
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gates
+    walk(s, x, y, z)
+
+    def tripped():
+        had = s.gettimeout()
+        s.settimeout(0.7)
+        try:
+            until(s, '021B')
+            return True
+        except (socket.timeout, TimeoutError):
+            return False
+        finally:
+            s.settimeout(had)
+
+    def warp(quest, zone, mp, entry):
+        q = packet(8, 7, 60)
+        q[0x2C:0x36] = struct.pack('<IHHH', quest, zone, mp, entry)
+        s.sendall(q)
+        zone = {}
+        while True:
+            p = recv_packet(s)
+            zone[cmd(p)] = p
+            if cmd(p) == '0236':
+                s.sendall(packet(8, 0x15, 44))
+                return where(zone)
+    return gates.trip(tripped, lambda: where(enter(s)), warp, stop)
+
+
 account = json.load(open(SRC, encoding='utf-8'))
 block = bytearray(base64.b64decode(account['Characters'][0]['Block']))
 block[:0x40] = 'STAIRBOT'.encode('utf-16-le').ljust(0x40, b'\0')
@@ -136,7 +168,7 @@ print('3F lower steps', 'no trip' if '0230' not in seen else 'TRIPPED')
 print('up 4F   ', trip(g, -2.8, 226.4, -1289.9))
 print('down 3F ', trip(g, 5, 260, -1360))
 print('up 4F   ', trip(g, -3.2, 231.6, -1299.9))
-parum = trip(g, -482, 280, -1052)
+parum = gate(g, -482, 280, -1052)
 print('to Parum', parum)
 if not parum.startswith('zone 4 map 1 '):
     raise SystemExit('the blue-sign doorway did not lead to Parum Central')
@@ -164,9 +196,9 @@ back = trip(g, -468, 5.5, 0)
 print('back Parum', back)
 if back != 'zone 4 map 1 entry 0 at (400, 6, 0)':
     raise SystemExit('the flyer base did not lead back to Parum Central')
-home = trip(g, 0, 22, 405)
+home = gate(g, 0, 22, 405, 'colony-4')
 print('back 4F ', home)
-if home != 'zone 3 map 4 entry 0 at (-320, 280, -1050)':
+if home not in ('zone 3 map 4 entry 0 at (-320, 280, -1050)', 'zone 3 map 4 entry 0 at (-310, 280, -1050)'):      # the second: in front of the gate, from the planet select screen
     raise SystemExit("Parum's south ramp did not lead back to 4F")
 print('down 3F ', trip(g, 0, 235, -1320))
 print('down 2F ', trip(g, 10, 150, -960))

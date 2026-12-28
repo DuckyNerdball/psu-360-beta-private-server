@@ -356,6 +356,7 @@ namespace PsuServer.Data
                     r.Spawns.Add(new Zones.Spawn {
                         Id = slug + "-" + Text(e, "_id"), Place = Place(g.Key), Size = inWaves ? WaveSize(built) : SpawnSize(built), Group = group, Slot = 16 + 48 * (group - 1),
                         X = F(e, "x"), Y = F(e, "y"), Z = F(e, "z"), Ry = F(e, "facing"), Trigger = F(e, "wake", 200), Roam = F(e, "walk", 200), Waves = built.ToArray() });
+                    EnemyMarks.Put(r.Spawns.Last());      // Sega's leader and the parts that are on (added 2026-12-27)
                     r.Groups.Add((g.Key, Text(e, "_id"), r.Spawns.Last().Id, Text(e, "fromBox")));
                     if (I(e, "waitsFlag") > 0 && I(e, "waitsFlag") < 0x100) r.SpawnFlags[r.Spawns.Last().Id] = I(e, "waitsFlag");      // Sega's own flags (added 2026-12-23)
                     if (I(e, "raisesFlag") > 0 && I(e, "raisesFlag") < 0x3000 && (I(e, "raisesFlag") & 0xFFF) < 0x100) r.FightFlags[r.Spawns.Last().Id] = I(e, "raisesFlag");      // 0x1000 + n: switches flag n off (Lobby.WorkFlag)

@@ -69,8 +69,8 @@ namespace PsuServer.Data
                     try { Dictionary<string, object> d; lock (gate) d = mongo.FindById(xuid); if (d != null) fromDb = FromDocument(d); }
                     catch (Exception e) { Log.Warn("MongoDB read failed, using the json file: " + e.Message); }
                 var p = PathFor(xuid);
-                if (File.Exists(p))
-                    try { fromFile = Serializer().Deserialize<Account>(File.ReadAllText(p)); }
+                if (SaveThere(p))
+                    try { fromFile = Serializer().Deserialize<Account>(ReadSave(p)); }
                     catch (Exception e) { Log.Warn("account " + xuid + " unreadable: " + e.Message); }
                 a = fromDb == null || fromFile != null && fromFile.SaveNumber > fromDb.SaveNumber ? fromFile : fromDb;
             }
@@ -88,7 +88,7 @@ namespace PsuServer.Data
             {
                 all = false;
                 Log.Warn("rooms: MongoDB's accounts couldn't be read, the json files' for now: " + e.Message);
-                ids = Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json").Select(f => Path.GetFileNameWithoutExtension(f)).ToList() : new List<string>();
+                ids = Directory.Exists(dir) ? SaveFiles().Select(f => Path.GetFileNameWithoutExtension(f)).ToList() : new List<string>();
             }
             ids = ids.Where(HasRooms).ToList();
             foreach (var id in ids)

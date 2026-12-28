@@ -17,6 +17,8 @@ namespace PsuServer.Data
     public static class TalkScript
     {
         public const int Bubble = 102, Choose = 121, MyId = 150, SetPos = 151, PadOff = 158, PadOn = 159, TalkOn = 324, TalkEnd = 343;
+        const uint CallByName = 0x60;
+        const string AskServer = "q.work.partyworknum_set";      // push a number, push a value: 0D04, and the server's answer is on the stack (822F74A8)
         const uint Push = 0x02, PushFloat = 0x03, Equal = 0x12, Drop = 0x1B, Over = 0x1D, Jump = 0x2C, JumpIfZero = 0x2D, Wait = 0x56, Syscall = 0x61, Return = 0x00;
         const float BubbleWidth = 0.6f, BubbleHeight = 0.3f;        // the most of the screen a bubble may take (EGS pushes 0.5, 0.25)
 
@@ -26,6 +28,9 @@ namespace PsuServer.Data
         sealed class Code
         {
             public readonly List<uint> Words = new List<uint>();
+            public readonly List<KeyValuePair<int, string>> Links = new List<KeyValuePair<int, string>>();
+            /// <summary>One of the game's own routines by its name, and the wait for what it leaves on the stack (added 2026-12-27; as the casino's scripts do).</summary>
+            public void Call(string routine) { Words.Add(CallByName); Links.Add(new KeyValuePair<int, string>(Words.Count, routine)); Words.Add(0xFFFFFFFF); Words.Add(Wait); }
             readonly Dictionary<string, int> labels = new Dictionary<string, int>();
             readonly List<(int At, string Label)> jumps = new List<(int, string)>();
             public void Add(params uint[] w) { Words.AddRange(w); }
@@ -39,7 +44,7 @@ namespace PsuServer.Data
         }
 
         /// <summary>The words of EVENT.coli_unit&lt;map&gt;_npc&lt;talk&gt;: greeting, the menus, then the talk ends.</summary>
-        public static List<uint> Talk(Counters.TalkNpc npc, Zones.Map map, List<string> texts)
+        public static List<uint> Talk(Counters.TalkNpc npc, Zones.Map map, List<string> texts, out List<KeyValuePair<int, string>> links)
         {
             int Text(string s) { int i = texts.IndexOf(s); if (i < 0) { texts.Add(s); i = texts.Count - 1; } return i; }
             var c = new Code();
@@ -50,6 +55,7 @@ namespace PsuServer.Data
                 End(false);
                 c.Add(Syscall, MyId, PushFloat, Bits(door.X), PushFloat, Bits(door.Y), PushFloat, Bits(door.Z), PushFloat, Bits(door.Ry), Syscall, SetPos, Return);
             }
+            int asked = 0;
             void Do(string does, string menu)
             {
                 var p = does.Split(':');
@@ -85,6 +91,25 @@ namespace PsuServer.Data
                     foreach (var page in TalkEdits.ListLines(npc.Id, door.Id)) Say(page);
                     IntoDoor(door);
                 }
+                else if (p[0] == "nano")
+                {
+                    // which beast a nanoblast makes of them (added 2026-12-27; Nanoblast): the server is asked, nothing is reloaded, and the clerk says what it answered
+                    string here = "nano" + ++asked;
+                    c.Add(Push, Nanoblast.AskNumber, Push, uint.Parse(p[1]));
+                    c.Call(AskServer);
+                    for (int i = 0; i < Nanoblast.Says.Length; i++)
+                    {
+                        c.Add(Push, (uint)i + 1, Over, Equal);
+                        c.JumpTo(JumpIfZero, here + ":not" + i);
+                        c.Add(Drop);
+                        Say(Nanoblast.Says[i]);
+                        c.JumpTo(Jump, "end");
+                        c.Label(here + ":not" + i);
+                    }
+                    c.Add(Drop);
+                    Say(Nanoblast.NoAnswer);
+                    c.JumpTo(Jump, "end");
+                }
                 else throw new InvalidOperationException("talk_menus: " + does);
             }
 
@@ -108,6 +133,7 @@ namespace PsuServer.Data
             }
             c.Label("end");
             End();
+            links = c.Links;
             return c.Finish();
         }
 

@@ -144,7 +144,8 @@ namespace PsuServer.Data
         }
 
         /// <summary>The character block as the game should see it: its level, XP and meseta are the server's.</summary>
-        const int GaugeAt = LevelAt + 4;
+        const int GaugeAt = LevelAt + 4, NanoBadgeAt = 0x64;
+        const byte BeastRace = 3;
         /// <summary>0 Human, 1 Newman, 2 CAST, 3 Beast.</summary>
         public static byte RaceOf(Character c) { return System.Convert.FromBase64String(c.Block)[RaceAt]; }
 
@@ -152,6 +153,7 @@ namespace PsuServer.Data
         {
             var b = System.Convert.FromBase64String(c.Block);
             W.U16(b, GaugeAt, (ushort)c.Gauge);      // the SUV gauge (Suv, added 2026-12-27)
+            if (b[RaceAt] == BeastRace) b[NanoBadgeAt] = Nanoblast.Badge(c);      // which beast they become (823DBB88; added 2026-12-27)
             W.U16(b, LevelAt, (ushort)ShownLevel(c));      // added 2026-12-22: past the cap in use, the cap (the saved numbers stay)
             W.U32(b, ExpAt, (uint)ShownExp(c));
             W.U32(b, MesetaAt, (uint)c.Meseta);

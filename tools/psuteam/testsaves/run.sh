@@ -1,0 +1,7 @@
+# run.sh <server exe folder> <threads 1|2|0> <kills | seconds> [first port] [seed] [age]: savekill.py on a server of its own (mongo.sh start); CASE=stop|delete|disk|order|twice|hour: savecases.py instead (added 2026-12-27)
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); O=${4:-53100}; for i in 0 1 2 3 4 10 11 12 13; do netstat -ano | grep -q ":$((O+i)) .*LISTEN" && { echo "port $((O+i)) is in use, another test runs there"; exit 1; }; done
+export PSU_RUN_W=$(cygpath -m $PSU_RUN) ITEMS="${ITEMS:-E:/Emulators/Xbox 360/Xenia PSU Private EMU/dev/Imported Items.json}" PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1; unset PSU_MONGO
+if [ -n "$PAY" ]; then W=$PSU_RUN_W/payrows$O.json; FOE_HP=5 python -X utf8 $HERE/../testunused/rows.py "$W" 1; python -u -B -X utf8 $HERE/paykill.py "$(cygpath -m "$1")" "$PSU_TESTER" $O "$W" $PAY "${MISSION:-Absolute Zero}"; r=$?; rm -f "$W"; exit $r; fi      # PAY=<rounds>: paykill.py
+if [ -n "$HAND" ]; then W=$PSU_RUN_W/handrows$O.json; python -X utf8 $HERE/../testunused/rows.py "$W" 70; python -u -B -X utf8 $HERE/handkill.py "$(cygpath -m "$1")" "$PSU_TESTER" $O "$W" $3 $2 $5; r=$?; rm -f "$W"; exit $r; fi      # HAND=1: things from hand to hand, <kills>, the fifth word json: without MongoDB
+[ -n "$CASE" ] && exec python -u -B -X utf8 $HERE/savecases.py "$(cygpath -m "$1")" "$PSU_TESTER" $O $2 $CASE $3
+python -u -B -X utf8 $HERE/savekill.py "$(cygpath -m "$1")" "$PSU_TESTER" $O $2 $3 ${5:-$O} $6

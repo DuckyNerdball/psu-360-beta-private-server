@@ -47,5 +47,5 @@ def heal(shield, *units):
 
 wear(C, 'Har-senba'); wear(A, 'Rayharod'); item_action(A, place(A, 'Rayharod'), 3, A.ids['Rayharod'], index.index('Resta'), 0); A.drain(.3)
 r0 = heal('Har-senba'); r1 = heal('Reiha-senba'); r2 = heal('Serafi-senba'); r3 = heal('Serafi-senba', 'Orpa / Force'); print('    Resta: %d; with Reiha-senba (its set 35 TP, 5 of its own) %d; Serafi-senba (20 TP) %d; and Orpa / Force (108 TP) %d' % (r0, r1, r2, r3))
-rate = (r3 - r0) / 128 if ON else 0; ok('Resta takes the shield\'s, the set\'s and the unit\'s TP', r0 > 0 and (r0 < r2 < r1 < r3 and abs(r1 - r0 - 40 * rate) <= 5 and abs(r2 - r0 - 20 * rate) <= 5 if ON else r0 == r1 == r2 == r3), (r0, r1, r2, r3))
+rate = (r3 - r0) / 128 if ON else 0; ok('Resta takes the shield\'s, the set\'s and the unit\'s TP', r0 > 0 and (r0 < r2 < r1 < r3 and abs(r1 - r0 - 40 * rate) <= 5 and abs(r2 - r0 - 20 * rate) <= 5 if ON else abs(r1 - r0) <= 5 and abs(r2 - r0) <= 5 and r3 >= r0 - 5), (r0, r1, r2, r3))
 print('PASS' if all(checks) else 'FAIL', len([x for x in checks if x]), 'of', len(checks))

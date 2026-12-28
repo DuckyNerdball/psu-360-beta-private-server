@@ -7,7 +7,7 @@ import json, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import counter_patch, coin_patch, nbl, ppc_emu
 sheet = json.load(open(os.path.join(HERE, '..', 'sheets', 'counter_menu.json'), encoding='utf-8'))
-C = coin_patch.numbers(sheet['code']); S = C['state_address']
+C = counter_patch.numbers(sheet); S = C['state_address']
 image = open(sys.argv[1], 'rb').read()
 bad = []
 
@@ -20,7 +20,7 @@ def check(what, ok, more=''):
 class Only(dict):
     """Every call outside the game's list code and ours is a made-up one: known in calls, else it gives 0 and spoils what a call may change."""
     RUN = [(0x8238E040, 0x8238ED00), (0x8238DE08, 0x8238DF88), (0x8238D9D8, 0x8238DA80), (0x82309EF8, 0x82309F40), (0x8230A178, 0x8230A348), (0x8230A8B0, 0x8230AA58), (0x82309E30, 0x82309FA0), (0x82309928, 0x823099E0), (0x82309B70, 0x82309C30), (0x8230A4D0, 0x8230A628), (0x825A88F0, 0x825A8908), (0x8263A500, 0x8263A600),
-           (0x82709A60, 0x82709C00), (0x8270ADE0, 0x8270B000), (0x8270F000, 0x8270F400), (C['close'], C['close'] + 4)]
+           (0x82709A60, 0x82709C00), (0x8270ADE0, 0x8270B000), (0x8270F000, 0x8270F400), (C['close'], C['close'] + 4)] + ([(C[k + '_address'], C[k + '_address'] + C[k + '_size']) for k in ('scene', 'begin', 'turn')] if C['on'] else [])
     def __contains__(s, pc): return dict.__contains__(s, pc) or not any(a <= pc < b for a, b in s.RUN)
     def __getitem__(s, pc): return s.get(pc) or (lambda e: spoil(e, 0))
 

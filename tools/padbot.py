@@ -140,10 +140,10 @@ else:
     # another block, the same spot
     if len(B) > 1:
         other = next(b for b in B if b['block'] != BL and not any(p['block'] == b['block'] and sum((p[k] - v) ** 2 for k, v in zip('xyz', at)) < 22500 for p in PADS))
-        enter(E, other, 0, False); [o.drain(.3) for o in five]; E.full = None; walk(E, *at); hurt(E, .6, .02) if any(e['block'] == other['block'] for e in mg.find(DB + '-Missions', NAME + ' - Enemies')) else None
+        enter(E, other, 0, False); [o.drain(.3) for o in five]; walk(E, *at); hurt(E, .6, .02) if any(e['block'] == other['block'] for e in mg.find(DB + '-Missions', NAME + ' - Enemies')) else None
         [o.drain(.1) for o in five]; clock(E); pad(E); ok('the same spot in block %d, which has no pad there: nothing, there or here' % other['block'], heard(E) == [] and all(heard(o, .1) == [] for o in five if o is not E), E.hp)
         clock(A); hurt(A, .9, .02); [o.drain(.1) for o in five]; g = beat(A, [o for o in five if o is not E])[0]; ok('meanwhile a heal here is not heard there', g and heard(E, .3) == [])
-        enter(E, B[BL - 1], 0, False); [o.drain(.4) for o in five]; E.full = None; walk(E, *at); hurt(E, .8, .02); [o.drain(.1) for o in five]; clock(E); g, w, m = beat(E, five); ok('back in the block: healed', g and w > 0, w)
+        enter(E, B[BL - 1], 0, False); [o.drain(.4) for o in five]; walk(E, *at); hurt(E, .8, .02); [o.drain(.1) for o in five]; clock(E); g, w, m = beat(E, five); ok('back in the block: healed', g and w > 0, w)
     # someone who joins late
     invite_all(A, [G]); time.sleep(.3); to_counter(G, M['counter']); q = packet(0xC, 1, 48); q[0x2C:0x30] = struct.pack('<I', QUEST); G.send(q)
     try: G.until('0C02', 3)

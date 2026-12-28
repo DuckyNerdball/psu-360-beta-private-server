@@ -18,7 +18,7 @@ namespace PsuServer.Generated
         /// <summary>sheets/save_rules.json: background saves, the periodic check, and the signed copies on players' PCs.</summary>
         public const int SaveWriteSeconds = 3, SaveCheckMinutes = 3, CopyEverySeconds = 10, StopWaitSeconds = 6;
         public const string SaveKeyFile = "save-key.bin", CopyFolder = "save-copies", DeletedFolder = "deleted-accounts";
-        public const int DeletedMarginSeconds = 60;
+        public const int DeletedMarginSeconds = 60, SaveThreads = 2;
         /// <summary>sheets/net_rules.json: outgoing queues, write timeout, ready threads, MongoDB read memory, the log's writing.</summary>
         public const int SendQueueBytes = 8 * 1024 * 1024, SendTimeoutMs = 15 * 1000, PoolThreads = 64, DbRememberSeconds = 15;
         public const int LogFlushMs = 250;
@@ -225,6 +225,7 @@ namespace PsuServer.Generated
             ("aoti-miget-b-share", "DATA", "su_en_miget_b_share.nbl"),
             ("aoti-miget-c-share", "DATA", "su_en_miget_c_share.nbl"),
             ("aoti-robo-share-eff", "DATA", "su_en_robo_share_eff.nbl"),
+            ("infinity-counter", "DATA", "xa_planet_clad6.nbl"),
         };
     }
 }

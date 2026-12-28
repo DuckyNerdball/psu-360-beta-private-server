@@ -2096,6 +2096,26 @@ namespace PsuServer.Generated
         public static uint Arg(byte[] p) { return R.U32(p, 0x38); }
     }
 
+    /// <summary>nanoblast-start (0112 S2C, static). Client handler 82236350. A beast's nanoblast begins (added 2026-12-27), as the game's own offline server sends it (823D6B18, 823D49A0: 0x6C bytes, cat 1 sub 0x12, channel 3), just before their action 11h. 82236350 keeps the 0x34 bytes at +0x38 with the character (82238590: +0x5EC +0x34) and shows the player's own seconds (8227FB18). Shape: u8 bits, f32 at +4 and +8, then two times {f32 forward, f32 down, u32 and u32 angles of 65536, u32 how many} (823D5870); 822174A8 turns them round.</summary>
+    public static class NanoblastStart
+    {
+        public const byte Category = 0x01, Sub = 0x12, Channel = 3;
+        public const int Size = 108;
+        public static byte[] Build(uint destGid, uint who, uint whoLid, byte seconds, byte[] shape)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32(p, 0x2C, (uint)(who));
+            W.U32(p, 0x30, (uint)(whoLid));
+            W.U8(p, 0x34, (byte)(seconds));
+            W.Bytes(p, 0x38, shape, 52);
+            return p;
+        }
+        public const int ShapeSize = 52;
+    }
+
     /// <summary>player-down-answer (0111 S2C, static). Client handler 82236200. The answer to a downed character (C2S 0110 kind 7), as the game's own offline server sends it (823D4938: 0x3C bytes, cat 1 sub 0x11, channel 3). 82236200 finds the character by Who/WhoLid (8222DE20, 1 = this game's own) and by Kind: 0 vtable +0x238, 1 82233910(Arg), 2 another player's (8223BA68), 3 vtable +0x274 = 822418C0(Arg != 0): +0x6CA/+0x6CB set and, with Arg, 82241608 opens the downed window: a yes/no (82299B20, text table 0xD/0/0xE as 0xF/0/0xE) whose Yes (82240860) sends 0110 kind 8 and No (822408A0) closes it; 4 effect 0x40FB0034; 5 8223BAD0 (state 0x13 - 0x14); 6 vtable +0x27C. +0x38 is swapped as a u32 (82218450).</summary>
     public static class PlayerDownAnswer
     {

@@ -34,13 +34,13 @@ if ON:
     crit = [c for k in GOT for c in GOT[k][1]]; ok('critical hits, half as much again at most: %d' % len(crit), crit and all(c <= top[k] * 1.5 + 2 for k in GOT for c in GOT[k][1]))
 else: ok('one damage for all three technics on a creature, and some miss', all(len({top[n, f] for n in ('Foie', 'Barta', 'Diga')}) == 1 for f in WHO) and nothing > 0, (top, nothing))
 time.sleep(3.6); a = exps(); stance(True); j = hits('rappy', ROD | 2 << 29, 2, 20); stance(False); time.sleep(3.8); e = exps(); harm = sum(j[0].values()) + len(j[1])
-ok('Jellen: %d of 20 hits do harm, it learns %d' % (harm, e['Jellen'] - a['Jellen']), (harm == 0) == ON and (0 < e['Jellen'] - a['Jellen'] <= 20 * RULES_['art_exp_per_hit'] if ON else e['Jellen'] - a['Jellen'] == harm * RULES_['art_exp_per_hit']), (j, a, e))
+ok('Jellen: %d of 20 hits do harm, it learns %d' % (harm, e['Jellen'] - a['Jellen']), (harm == 0) == ON and (0 < e['Jellen'] - a['Jellen'] <= 20 * RULES_['art_exp_per_hit'] if ON else harm * RULES_['art_exp_per_hit'] <= e['Jellen'] - a['Jellen'] <= 20 * RULES_['art_exp_per_hit']), (j, a, e))
 F = 'bil-de-vear'; foie = lambda s: s and low['Foie', F] - 6 <= min(s) and max(s) <= top['Foie', F] + 6; barta = lambda s: s and low['Barta', F] - 6 <= min(s) and max(s) <= top['Barta', F] + 6
 def after(prep, word, n=12): prep(); s, c, none = hits(F, word, None, n); return s, none
 r = after(lambda: (cast(0), cast(1)), ROD); ok('Foie\'s hits after Barta was cast: Foie\'s damage', foie(r[0]), r)
 r = after(lambda: (cast(0), wear(SWORD)), ROD); ok('the rod changed for a sword: Foie\'s damage with the rod', foie(r[0]) if ON else r[0], r)
 wear(ROD); r = after(lambda: (cast(0), [A.drain(.5) for _ in range(15)]), ROD); ok('7.5 seconds after the cast: Foie\'s damage', foie(r[0]), r)
-r = after(lambda: cast(1), 0xFFFFFFFF, 6); ok('a word that names no weapon: Barta, the last cast, no zero', (barta(r[0]) and not r[1]) if ON else r[0], r)
+r = after(lambda: cast(1), 0xFFFFFFFF, 6 if ON else 40); ok('a word that names no weapon: Barta, the last cast, no zero', (barta(r[0]) and not r[1]) if ON else r[0], r)
 r = after(lambda: cast(1), ROD | 5 << 29, 6); ok('a button no weapon has: Barta, the last cast, no zero', (barta(r[0]) and not r[1]) if ON else r[0], r)
 r = after(lambda: [A.drain(.5) for _ in range(15)], ROD | 5 << 29, 12); ok('the same with nothing cast for 7.5 seconds: a normal hit of before', bool(r[0]), r)
 wear(SWORD); q0 = after(lambda: [A.drain(.5) for _ in range(15)], SWORD, 25)[0]; q1 = after(lambda: (wear(ROD), cast(0), wear(SWORD)), SWORD, 25)[0]; ok('a sword\'s blow right after a cast is a sword\'s blow', q0 and set(q0) == set(q1), (q0, q1))

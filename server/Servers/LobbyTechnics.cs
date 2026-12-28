@@ -72,6 +72,7 @@ namespace PsuServer.Servers
                 var me = c == null ? null : FighterFor(s.Lid);
                 if (me != null && (heals ? Needs(me, technic) : me.Hp > 0) && Math.Sqrt((c.X - x) * (c.X - x) + (c.Z - z) * (c.Z - z)) <= Generated.StoryPartners.HealReach) helped.Add(s.Lid);
             }
+            if (heals) helped.AddRange(PartnersInNeed(owner, technic, x, z).Select(m => (uint)m.Lid));      // the other partners, and herself (added 2026-12-27)
             return true;
         }
 
@@ -93,7 +94,7 @@ namespace PsuServer.Servers
         {
             var boss = t.Type < 0 ? Zones.Bosses.FirstOrDefault(b => b.Id == t.Row.Id) : null;
             int level = boss == null ? t.Level : ZoneFiles.EnemyLevelOf(map.Quest) + boss.LevelBonus;
-            return (int)(TechnicHits.Mst(t.Type, level, boss?.Moves, t.Row.DfpRate) * TpTimes(t));
+            return (int)(TechnicHits.Mst(t.Type, level, boss?.Moves, t.Row.DfpRate) * (t.Marks?[EnemyMarks.Mst] ?? 1) * TpTimes(t));
         }
     }
 }

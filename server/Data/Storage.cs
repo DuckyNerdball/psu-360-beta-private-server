@@ -81,6 +81,7 @@ namespace PsuServer.Data
         [System.Web.Script.Serialization.ScriptIgnore] public List<Dictionary<string, object>> MagOdd;      // entries of the mag document's storage the server can't name (Storage.StoredEntries), null: not read yet
         public SharedList<BagItem> Aside = new SharedList<BagItem>();      // things of the bag the server doesn't know at the moment, or that found no room: kept here, back in the bag when they are known (BagFile.Check, added 2026-12-26)
         [System.Web.Script.Serialization.ScriptIgnore] public int Gauge;      // the SUV gauge, 0 to 10000: never saved, a city empties it (Suv, added 2026-12-27)
+        public int NanoType;            // a beast's nanoblast, 1 to 4; 0: never chosen, type 1 (Nanoblast, added 2026-12-27). A server from before drops it, and it is type 1 again
         [System.Web.Script.Serialization.ScriptIgnore] public bool View;      // a copy somebody else reads (Storage.MagView): nothing is written from it
         public bool MagDue;              // MongoDB missed a change of this mag: what this save has is newer than the mag document, and goes there before it is read again (Storage.MagCaughtUp; added 2026-12-25)
         public string[] RoomGoods = new string[RoomGoodSlots];     // Your Room's 32 goods slots (C2S 130B, Lobby.RoomGood): "<code hex> <name>" of the good placed there, null or "" empty (added 2026-12-22)
@@ -114,6 +115,9 @@ namespace PsuServer.Data
         public bool ClassPending;        // made since 0.6.82 and not yet at the Type Counter (class_picks); older characters' class came from their race
     }
 
+    /// <summary>A player's session, as the saves know it: an object that is locked while one of their messages is worked through.</summary>
+    public interface ITurn { bool Over { get; } }
+
     public sealed class Account
     {
         public string Xuid = "";
@@ -122,6 +126,9 @@ namespace PsuServer.Data
         public DateTime LastLogin = DateTime.UtcNow;
         /// <summary>A session's copy whose session has ended and was saved: the account was read again for the next one, so this one is never saved any more (added 2026-12-25).</summary>
         [System.Web.Script.Serialization.ScriptIgnore] public volatile bool Closed;
+        /// <summary>Whose turn it is: the session that plays it (its lock is held for each of its messages), null for an account nobody plays. Storage.Save takes no snapshot in the middle of one (added 2026-12-27).</summary>
+        [System.Web.Script.Serialization.ScriptIgnore] public volatile ITurn Turn;
+        internal int SaveDue;      // 1: a save waits for the end of their turn
         public long SaveNumber;          // grows with every save (save_rules.json): at login the newest of MongoDB, the json file and the player's PC copy wins
 
         public long VolCoins;            // the casino's coins, in bronze, shared by the account's characters (casino.json, added 2026-12-23)
@@ -159,6 +166,8 @@ namespace PsuServer.Data
         {
             MagTypes.Settle(s.GameDir);      // before anything knows an item (added 2026-12-26)
             dataDir = s.DataDir;
+            two = s.SaveThreads == 2;      // SavesTwo.cs, added 2026-12-27
+            Log.Info("saves: " + (two ? "the files at once, MongoDB beside them (two threads)" : "files and MongoDB in turn (one thread)"));
             dir = Path.Combine(s.DataDir, "accounts");
             Directory.CreateDirectory(dir);
             LoadKey(s.DataDir);
@@ -720,7 +729,7 @@ namespace PsuServer.Data
                 { "boxes", Zones.Boxes.Where(b => !MissionLayouts.IsLayout(b.Place)).Select(b => (object)new Dictionary<string, object> { { "id", b.Id }, { "place", b.Place }, { "x", b.X }, { "y", b.Y }, { "z", b.Z } }).ToList() },
                 { "enemyLoot", loot.Enemy.Select(CopyOfDrop).ToList() },
                 { "boxLoot", loot.Box.Select(CopyOfDrop).ToList() },
-                { "rewards", Loot.RewardRows().Where(r => r.Mission == m.Group.ToLowerInvariant().Replace(' ', '-')).Select(r => (object)new Dictionary<string, object> { { "rank", r.Rank }, { "code", (long)r.Code }, { "name", r.Name } }).ToList() } };
+                { "rewards", Loot.RewardRows().Where(r => r.Mission == ImportedMissions.Slug(m.Group)).Select(r => (object)new Dictionary<string, object> { { "rank", r.Rank }, { "code", (long)r.Code }, { "name", r.Name } }).ToList() } };
             lock (gate)
             {
                 if (mongo == null) return id;
@@ -1933,7 +1942,7 @@ namespace PsuServer.Data
         {
             var ids = new List<string>();
             if (mongo != null) ids.AddRange(mongo.All(mongo.Collection).Select(d => Str(d, "_id")).Where(x => x.Length > 0));
-            if (Directory.Exists(dir)) ids.AddRange(Directory.GetFiles(dir, "*.json").Select(f => Path.GetFileNameWithoutExtension(f)));
+            if (Directory.Exists(dir)) ids.AddRange(SaveFiles().Select(f => Path.GetFileNameWithoutExtension(f)));
             return ids.Distinct().ToList();
         }
 
@@ -1962,16 +1971,16 @@ namespace PsuServer.Data
                     }
                 }
                 var p = PathFor(xuid);
-                if (File.Exists(p))
+                if (SaveThere(p))
                 {
-                    try { fromFile = Serializer().Deserialize<Account>(File.ReadAllText(p)); }
+                    try { fromFile = Serializer().Deserialize<Account>(ReadSave(p)); }
                     catch (Exception e) { Log.Warn("account " + xuid + " unreadable" + (fromDb == null ? ", starting fresh: " : ": ") + e.Message); }
                 }
                 // MongoDB first, as before (the creator edits it); the json file only when it holds a later save MongoDB missed
                 a = fromDb;
                 if (fromFile != null && (a == null || fromFile.SaveNumber > a.SaveNumber))
                 {
-                    if (a != null) Log.Warn("MongoDB was missing a save of " + xuid + "; the server's json file had it");
+                    if (a != null && !OnItsWay(xuid, fromFile.SaveNumber)) Log.Warn("MongoDB was missing a save of " + xuid + "; the server's json file had it");
                     a = fromFile;
                 }
                 else if (a != null && fromFile != null && fromFile.SaveNumber == a.SaveNumber) BringMagCopies(a, fromFile);
@@ -2058,7 +2067,7 @@ namespace PsuServer.Data
                     spots[s.Key] = new Dictionary<string, object> { { "x", s.Value.X }, { "y", s.Value.Y }, { "z", s.Value.Z }, { "dir", s.Value.Dir } };
                 chars.Add(new Dictionary<string, object> {
                     { "slot", c.Slot }, { "name", c.Name }, { "block", c.Block }, { "options", c.Options }, { "map", c.Map }, { "lastFieldMap", c.LastFieldMap }, { "roomId", c.RoomId }, { "magKey", c.MagKey }, { "roomAoti", c.RoomAoti }, { "roomShop", c.RoomShop }, { "shopInDb", c.ShopInDb }, { "roomLoads", c.RoomLoads }, { "shopGot", c.ShopGot.Select(v => (object)v).ToList() }, { "roomVisitors", VisitDocs(c.RoomVisitors) }, { "roomVisitorCount", c.RoomVisitorCount }, { "roomsVisited", VisitDocs(c.RoomsVisited) }, { "roomLock", c.RoomLock }, { "magLate", MagLate(c) }, { "magForm", c.MagForm }, { "magStats", c.MagStats.Select(v => (object)v).ToList() }, { "magName", c.MagName }, { "magText", c.MagText }, { "magSong", c.MagSong }, { "palette", c.Palette },
-                    { "x", c.X }, { "y", c.Y }, { "z", c.Z }, { "dir", c.Dir }, { "spots", spots }, { "meseta", c.Meseta }, { "level", c.Level }, { "exp", c.Exp }, { "nextItem", c.NextItem }, { "created", c.Created },
+                    { "x", c.X }, { "y", c.Y }, { "z", c.Z }, { "dir", c.Dir }, { "spots", spots }, { "meseta", c.Meseta }, { "level", c.Level }, { "exp", c.Exp }, { "nextItem", c.NextItem }, { "nanoType", c.NanoType }, { "created", c.Created },
                     { "classPoints", c.ClassPoints.Select(v => (object)v).ToList() }, { "restored", c.Restored.Select(v => (object)v).ToList() }, { "classPending", c.ClassPending },
                     { "typeBefore", c.TypeBefore }, { "heldBefore", (c.HeldBefore ?? new List<long>()).Select(v => (object)v).ToList() },      // Clad 6's own type (added 2026-12-26)
                     { "storyCards", c.StoryCards.Select(v => (object)v).ToList() }, { "cardNews", c.CardNews.Select(v => (object)v).ToList() },      // partner cards from the stories (added 2026-12-24)
@@ -2086,7 +2095,7 @@ namespace PsuServer.Data
                     if (!(o is Dictionary<string, object> c)) continue;
                     var character = new Character {
                         Slot = (int)Num(c, "slot"), Name = Str(c, "name"), Block = Str(c, "block"), Options = Str(c, "options"), Map = Str(c, "map"), LastFieldMap = Str(c, "lastFieldMap"), RoomId = (long)Num(c, "roomId"), MagKey = Str(c, "magKey"), RoomAoti = c.TryGetValue("roomAoti", out var rao) && rao is bool aotiRoom && aotiRoom, RoomShop = c.TryGetValue("roomShop", out var rsh) && rsh is bool shopRoom && shopRoom, RoomLoads = (int)Num(c, "roomLoads"), ShopInDb = c.TryGetValue("shopInDb", out var sdb) && sdb is bool shopDb && shopDb, RoomVisitors = VisitsIn(c, "roomVisitors"), RoomVisitorCount = (int)Num(c, "roomVisitorCount"), RoomsVisited = VisitsIn(c, "roomsVisited"), RoomLock = c.ContainsKey("roomLock") ? (int)Num(c, "roomLock") : -1, MagName = Str(c, "magName"), MagText = Str(c, "magText"), MagSong = c.ContainsKey("magSong") ? (int)Num(c, "magSong") : -1, Palette = Str(c, "palette"),
-                        X = (float)Num(c, "x"), Y = (float)Num(c, "y"), Z = (float)Num(c, "z"), Dir = (float)Num(c, "dir"), Meseta = (long)Num(c, "meseta"), Level = Math.Max((int)Num(c, "level"), 1), Exp = (long)Num(c, "exp"), NextItem = Math.Max((long)Num(c, "nextItem"), 0x1000),
+                        X = (float)Num(c, "x"), Y = (float)Num(c, "y"), Z = (float)Num(c, "z"), Dir = (float)Num(c, "dir"), Meseta = (long)Num(c, "meseta"), Level = Math.Max((int)Num(c, "level"), 1), Exp = (long)Num(c, "exp"), NextItem = Math.Max((long)Num(c, "nextItem"), 0x1000), NanoType = (int)Num(c, "nanoType"),
                         Created = c.TryGetValue("created", out var t) && t is DateTime ct ? ct : DateTime.UtcNow,
                         ClassPending = c.TryGetValue("classPending", out var cp0) && cp0 is bool pending && pending };
                     if (c.TryGetValue("typeBefore", out var tb) && tb != null) character.TypeBefore = Convert.ToInt32(tb);      // Clad 6's own type (added 2026-12-26)

@@ -23,7 +23,7 @@ namespace PsuServer.Data
     /// </summary>
     public sealed partial class Storage
     {
-        sealed class Snapshot { public string Xuid; public long Number; public string Body; public string Sig; public DateTime At; }
+        sealed class Snapshot { public string Xuid; public long Number; public string Body; public string Sig; public DateTime At; public long Seq; }
 
         readonly object saves = new object();       // guards the dictionaries below (never held across a file or MongoDB)
         readonly object writing = new object();     // one writer pass at a time (the thread, or Flush)
@@ -91,7 +91,7 @@ namespace PsuServer.Data
 
         /// <summary>A player's save: a snapshot now, written in the background within SaveWriteSeconds.</summary>
         /// <param name="playing">false: somebody else's visit changed an owner who is away. Their save keeps its number, so a newer copy on their own PC still counts (added 2026-12-25).</param>
-        public void Save(Account a, bool playing = true)
+        void TakeSave(Account a, bool playing = true)      // Save (SavesTwo.cs) sees to it that it is that player's own turn
         {
             if (a.Closed) { Log.Warn("saves: an old copy of " + a.Xuid + " was not saved"); return; }      // added 2026-12-25
             long n;
@@ -106,7 +106,7 @@ namespace PsuServer.Data
             lock (saves)
             {
                 var due = sim ? dueSim : dueReal;
-                if (!due.TryGetValue(a.Xuid, out var d) || d.Number < n || !playing && d.Number == n) due[a.Xuid] = snap;
+                if (!due.TryGetValue(a.Xuid, out var d) || d.Number < n || !playing && d.Number == n) { due[a.Xuid] = snap; if (two) QueueTwo(snap, sim); }
                 if (!sim && (!latest.TryGetValue(a.Xuid, out var l) || l.Number < n || !playing && l.Number == n)) latest[a.Xuid] = snap;
                 if (writer == null)
                 {
@@ -227,6 +227,7 @@ namespace PsuServer.Data
             lock (saves)
             {
                 partiesDue[id] = doc;
+                if (two) StartTwo();      // SavesTwo.cs, added 2026-12-27
                 if (writer == null)
                 {
                     writer = new Thread(WriteLoop) { IsBackground = true, Name = "saves" };
@@ -318,7 +319,7 @@ namespace PsuServer.Data
         public bool SaveToFile(Account a)
         {
             for (int tries = 0; ; tries++)
-                try { Save(a); break; }
+                try { TakeSave(a); break; }
                 catch (InvalidOperationException e)      // its bag changed on another connection's thread while it was read
                 {
                     if (tries == 4) { Log.Warn("saves: " + a.Xuid + "'s save couldn't be made: " + e.Message); return false; }
@@ -327,6 +328,7 @@ namespace PsuServer.Data
             Snapshot s;
             lock (saves) (IsSim(a.Xuid) ? dueSim : dueReal).TryGetValue(a.Xuid, out s);
             if (s == null) return true;      // the writer was faster
+            if (two) { if (mongo != null) return FileHas(s); lock (writing) return FileHas(s); }
             try { WriteSaveFile(s.Xuid, s.Number, NewestShops(s.Xuid, s.Body)); return true; }
             catch (Exception e) { Log.Warn("saves: " + a.Xuid + "'s file couldn't be written at once: " + e.Message); return false; }
         }
@@ -384,6 +386,7 @@ namespace PsuServer.Data
         {
             lock (writing)
             {
+                if (two) ForgetFile(xuid);
                 Snapshot waiting;
                 lock (saves) if (!dueReal.TryGetValue(xuid, out waiting)) dueSim.TryGetValue(xuid, out waiting);
                 if (waiting != null) WriteNow(xuid, waiting.Body);
@@ -391,6 +394,7 @@ namespace PsuServer.Data
                 lock (saves)
                 {
                     lock (onFile) onFile.Remove(xuid);
+                    if (two) ForgetFile(xuid);
                     dueReal.Remove(xuid); dueSim.Remove(xuid); latest.Remove(xuid); written.Remove(xuid); offered.Remove(xuid);
                     newest = lastNumber;
                 }
@@ -405,6 +409,7 @@ namespace PsuServer.Data
         /// <summary>Writes everything still waiting now (the server stopping, the profile reset): real players first.</summary>
         public void Flush()
         {
+            if (two) { FlushTwo(); return; }
             int waiting;
             lock (saves) waiting = dueReal.Count + dueSim.Count + partiesDue.Count;
             if (waiting == 0) return;

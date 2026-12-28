@@ -83,6 +83,38 @@ def trip(s, x, y, z):
     return where(enter(s))
 
 
+def gate(s, x, y, z, stop='parum-1'):
+    """Into a spaceport gate and out where it is asked to lead, through the planet select screen where the server has it (gates.py, added 2026-12-27)."""
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gates
+    walk(s, x, y, z)
+
+    def tripped():
+        had = s.gettimeout()
+        s.settimeout(0.7)
+        try:
+            until(s, '021B')
+            return True
+        except (socket.timeout, TimeoutError):
+            return False
+        finally:
+            s.settimeout(had)
+
+    def warp(quest, zone, mp, entry):
+        q = packet(8, 7, 60)
+        q[0x2C:0x36] = struct.pack('<IHHH', quest, zone, mp, entry)
+        s.sendall(q)
+        zone = {}
+        while True:
+            p = recv_packet(s)
+            zone[cmd(p)] = p
+            if cmd(p) == '0236':
+                s.sendall(packet(8, 0x15, 44))
+                return where(zone)
+    return gates.trip(tripped, lambda: where(enter(s)), warp, stop)
+
+
 account = json.load(open(SRC, encoding='utf-8'))
 block = bytearray(base64.b64decode(account['Characters'][0]['Block']))
 block[:0x40] = 'SHOPBOT'.encode('utf-16-le').ljust(0x40, b'\0')
@@ -176,7 +208,7 @@ def to_grm(g):
     print('start   ', where(zone))
     for step, at in (('2F', (192, 34.7, -520)), ('3F', (4.4, 116.9, -891.5)), ('4F', (-2.8, 226.4, -1289.9)),
                      ('Parum', (-482, 280, -1052)), ('shops', (-487, 5.5, 2)), ('GRM', (-572, 0, -245))):
-        print('to', step.ljust(6), trip(g, *at))
+        print('to', step.ljust(6), (gate if step == 'Parum' else trip)(g, *at))
 
 
 g = login()

@@ -675,7 +675,7 @@ namespace PsuServer.Generated
     /// <summary>From sheets/story_partners.json: who fights beside a player alone in a story mission (Lobby.StoryTeam).</summary>
     public static class StoryPartners
     {
-        public static readonly bool On = true; public static readonly int[] Seats = { 4, 3 }; public const double Beside = 5.0, HealReach = 100.0;
+        public static readonly bool On = true; public static readonly int[] Seats = { 4, 3 }; public const double Beside = 5.0, HealReach = 100.0; public static readonly string[] FillsHealth = { "story-1-part-3-2", "story-4-part-9-2" };
         public sealed class Person { public int Npc; public string Name, WeaponName; public byte[] Body, Face, Links; public uint[] Parts; public uint Weapon; public (uint Code, string Name, bool Worn)[] Kit; }      // Kit: AOTI's weapons for them (added 2026-12-24)
         public sealed class Team { public string Mission; public int Block; public int[] Npcs; }
         public static readonly Person[] People =

@@ -1,0 +1,17 @@
+{
+ "sheet": "enemy_part_defence",
+ "about": "Creatures that are harder or softer in one place (added 2026-12-27). Written by tools/enemy_part_defence.py. kind: the number the game knows the creature by; part: what a hit names at +18; parts: how many it has; dfp: what its DFP is multiplied by there (823AD920). All other parts of all 129 creatures read have 1, and no part changes MST. damage_rules part_defence.",
+ "columns": [
+  "kind",
+  "name",
+  "part",
+  "parts",
+  "dfp"
+ ],
+ "rows": [
+  {"kind": 45, "name": "Galvapas", "part": 0, "parts": 4, "dfp": 2.0},
+  {"kind": 75, "name": "Orgdus", "part": 0, "parts": 3, "dfp": 0.5},
+  {"kind": 76, "name": "LutusJigga", "part": 0, "parts": 3, "dfp": 0.5},
+  {"kind": 77, "name": "Zamvapas", "part": 0, "parts": 4, "dfp": 3.0}
+ ]
+}

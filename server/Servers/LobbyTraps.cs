@@ -213,7 +213,7 @@ namespace PsuServer.Servers
                 var st = StateOf(o);
                 var now = DateTime.UtcNow;
                 string not = null;
-                if (target.Player != s && !(magPartners.TryGetValue(s, out var mag) && mag == target.Player)) not = "is not the sender's";
+                if (target.Player != s && !PartnersOf(s).Contains(target.Player)) not = "is not the sender's";
                 else if (st.Gone && (now - st.GoneAt).TotalSeconds > LateHits) not = "comes from a trap that is gone";
                 else if (FromSega(o))
                 {

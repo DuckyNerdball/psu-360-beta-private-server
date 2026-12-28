@@ -28,7 +28,7 @@
   },
   {
    "id": "screen_size",
-   "value": "0x380",
+   "value": "0x308",
    "meaning": "Bytes free there",
    "source": "our choice"
   },

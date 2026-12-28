@@ -1,0 +1,43 @@
+{
+ "sheet": "nanoblast",
+ "about": "The beasts' nanoblast (added 2026-12-27; the user: yes, 2026-12-27). Written by tools/nanoblast.py; what each of the 21 numbers does stands there. type 1 to 4; badge: what the character's block holds for it at +64. partners: the computer partners who are beasts and the type AOTI gives them. damage_rules nanoblast_count: 1 the beta's numbers, 2 AOTI's, 0 no nanoblast.",
+ "partners": [
+  {
+   "npc": 3,
+   "name": "Leogini",
+   "type": 2
+  },
+  {
+   "npc": 6,
+   "name": "Tonnio",
+   "type": 2
+  },
+  {
+   "npc": 12,
+   "name": "Liina",
+   "type": 3
+  },
+  {
+   "npc": 13,
+   "name": "Alfort",
+   "type": 1
+  },
+  {
+   "npc": 25,
+   "name": "Laia",
+   "type": 4
+  }
+ ],
+ "columns": [
+  "type",
+  "badge",
+  "aoti",
+  "beta"
+ ],
+ "rows": [
+  {"type": 1, "badge": 2, "aoti": [50, -4, 90, 35, 3, 60, 35, 3, 25, 30, 30, 35, 10, 10, 10, 10, 16, 10, 27, 35, 2], "beta": [50, -4, 90, 35, 3, 90, 35, 3, 25, 30, 25, 30, 10, 10, 10, 10, 16, 10, 27, 30, 2]},
+  {"type": 2, "badge": 1, "aoti": [50, -4, 90, 35, 3, 60, 35, 3, 30, 40, 40, 50, 10, 20, 10, 10, 8, 10, 27, 55, 2], "beta": [50, -4, 90, 35, 3, 90, 35, 3, 30, 40, 30, 40, 20, 10, 10, 10, 0, 10, 27, 40, 2]},
+  {"type": 3, "badge": 3, "aoti": [50, -4, 90, 35, 3, 60, 35, 3, 25, 30, 25, 30, 80, 20, 40, 40, 8, 10, 27, 55, 2], "beta": [50, -4, 90, 35, 3, 90, 35, 3, 25, 30, 25, 30, 40, 10, 10, 10, 8, 10, 27, 40, 2]},
+  {"type": 4, "badge": 4, "aoti": [50, -4, 90, 35, 3, 60, 35, 3, 25, 30, 25, 30, 20, 40, 40, 20, 9, 10, 27, 55, 2], "beta": [50, -4, 90, 35, 3, 90, 35, 3, 25, 30, 25, 30, 20, 40, 40, 10, 1, 10, 27, 40, 2]}
+ ]
+}

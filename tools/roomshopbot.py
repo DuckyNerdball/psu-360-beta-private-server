@@ -88,7 +88,7 @@ class Server:
 
     def start(s, stop=''):
         with open(WORK + '/server.ini', 'w') as f:
-            f.write('mongo_uri =%s\nmongo_db = %s\ngame_dir = %s\napi_port = %d\npatch_port = %d\nlogin_port = %d\ngame_port = %d\n'
+            f.write('sheets_dir = ' + os.environ.get('PSU_SHEETS', '') + '\n' + 'mongo_uri =%s\nmongo_db = %s\ngame_dir = %s\napi_port = %d\npatch_port = %d\nlogin_port = %d\ngame_port = %d\n'
                     % (' mongodb://127.0.0.1:%d' % MONGO if DB else '', DB or '', os.path.abspath(WORK + '/game').replace('\\', '/'), PORT, PORT + 1, PORT + 2, PORT + 3))
         env = dict(os.environ, MELTY_NET_DIR=os.path.abspath(WORK), PSU_SHOP_STOP=stop)
         s.log = open(WORK + '/out.log', 'a')

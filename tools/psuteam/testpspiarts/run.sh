@@ -1,7 +1,7 @@
 # run.sh <server exe> [first port] [bot]: artsbot.py (or another bot of this folder) on a practice server of its own, json files (DB=PSUCopyArts...: that database on the test server, dropped before and after; the bots need json files, so only cladshop there); DROPS=n: the disks' chance n times as big (added 2026-12-26)
 . /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); O=${2:-50400}; D=$PSU_RUN/arts$O; rm -rf $D; mkdir -p $D/game/dev; python -X utf8 $HERE/cladrows.py "$(cygpath -m $D)/rows.json"
 cp "E:/Emulators/Xbox 360/Xenia PSU Private EMU/dev/Imported Items.json" $D/game/dev/ 2>/dev/null
-printf "sheets_dir =\nmongo_uri = ${DB:+mongodb://127.0.0.1:49709}\n${DB:+mongo_db = $DB\n}max_players = 12\ngame_dir = $(cygpath -m $D)/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
+printf "sheets_dir = ${PSU_SHEETS:-}\nmongo_uri = ${DB:+mongodb://127.0.0.1:49709}\n${DB:+mongo_db = $DB\n}max_players = 12\ngame_dir = $(cygpath -m $D)/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
 export MELTY_NET_DIR="$(cygpath -w $D)" PSU_API_PORT=$O PSU_LOGIN_PORT=$((O+2)) PSU_GAME_PORT=$((O+3)) PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 PSU_TEST_PSPI_ARTS=${DROPS:-1} PSU_TEST_ACCOUNTS="$(cygpath -m $D)/accounts"; [ "$3" != "" ] && export PSU_TEST_MISSIONS="$(cygpath -m $D)/rows.json"
 unset PSU_MONGO
 dropdb(){ [ -n "$DB" ] && python -X utf8 - "$DB" "$HERE/../.." <<'P'

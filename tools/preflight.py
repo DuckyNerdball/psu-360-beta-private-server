@@ -323,6 +323,15 @@ for r in counter_menu['rows']:
             problems.append('counter_menu / %s / missions: %s stands in %s too' % (r['id'], m, listed_in[(r['counter'], m)]))
 if len(menu_ids) != len(counter_menu['rows']):
     problems.append('counter_menu: two menus of one id')
+scene = counter_menu['scene']      # the planets behind Clad 6's counter (added 2026-12-27)
+if scene['counter'] not in numbers or {r['counter'] for r in counter_menu['rows'] if r['background'] is not None} - {scene['counter']}:
+    problems.append('counter_menu / scene / counter: %s, but the patch takes every counter with background %d for it' % (scene['counter'], scene['background']))
+if scene['background'] != 8 or any(r['background'] == 8 for r in counters['rows']):
+    problems.append('counter_menu / scene / background: 8, and no other counter\'s (the game takes 0 to 8 from 1711, and 8 is no picture)')
+if len(scene['fronts']) != 4 or len(set(scene['fronts'])) != 4 or not 900 <= scene['near'] <= scene['far'] <= 1200:
+    problems.append('counter_menu / scene: four different fronts, near and far as the planets\' file is made for')
+if scene['on'] and not any(r['file'] == scene['file'] for r in load('content_share.json')['rows']):
+    problems.append('counter_menu / scene / file: %s is not in content_share.json: friends would not get it' % scene['file'])
 infinity_discs = load('infinity_discs.json')      # Mission Discs and the Code counter (added 2026-12-25)
 if infinity_discs['counter'] in [r['counter'] for r in counters['rows']] or any(d['place'] == infinity_discs['door']['place'] and d['entry'] == infinity_discs['door']['entry'] for d in doors['rows']):
     problems.append('infinity_discs: its counter number or its door entry is another counter\'s')
@@ -400,6 +409,31 @@ for r in infinity_ranks['rows']:
         problems.append('infinity_ranks / %s: 4 bands going up, 5 ranks of 4 points and Meseta, lines of time, defeated or incapacitated' % r['id'])
     if sum(l['most'] for l in r['lines']) <= r['bands'][2]:
         problems.append('infinity_ranks / %s: its lines never reach an S' % r['id'])
+rank_rewards = load('rank_rewards.json')      # what a clear pays at each result, as Sega's quest file has it (added 2026-12-27)
+for r in rank_rewards['rows']:
+    for what in ('points', 'meseta'):
+        if len(r[what]) != 5 or any(len(x) != 4 or sorted(x) != x or x[0] < 0 and (what, x) != ('points', [-1] * 4) or x[3] > {'points': 1000, 'meseta': 99999999}[what] for x in r[what]):
+            problems.append('rank_rewards / %s / %s: 5 ranks of 4 results (C, B, A, S), none below the one before' % (r['id'], what))
+if len({r['mission'] for r in rank_rewards['rows']}) != len(rank_rewards['rows']) or any(r['mission'].endswith('(Infinity)') for r in rank_rewards['rows']):
+    problems.append('rank_rewards: a mission twice, or one of Clad 6')
+clear_items = load('clear_items.json')      # the things a clear gives for an S, as Sega's quest file has them (added 2026-12-27)
+_ci_known = {r['item'].lower() for r in load('item_details.json')['rows']}
+for r in clear_items['rows']:
+    if len(r['given']) != 5 or any(t['item'] not in _ci_known or not t['name'] or not 1 <= t['count'] <= 99 or not 0 <= t['from'] <= t['to'] <= 99 for g in r['given'] for t in g):
+        problems.append('clear_items / %s: 5 ranks of things that are among our items (item_details), with a name, a count and a roll' % r['id'])
+if len({r['mission'] for r in clear_items['rows']}) != len(clear_items['rows']) or any(r['mission'].endswith('(Infinity)') for r in clear_items['rows']):
+    problems.append('clear_items: a mission twice, or one of Clad 6')
+mission_times = load('mission_times.json')      # each mission's own time, as Sega's quest file has it (added 2026-12-27)
+for r in mission_times['rows']:
+    clocks = [x for l in r['lines'] if l['kind'] in ('time', 'left') for x in (l['of'] if isinstance(l['of'], list) else [l['of']])]
+    if r['rule'] not in ('sega', 'no-time', 'ours') or (r['rule'] == 'no-time') == bool(clocks) or any(x <= 0 for x in clocks) or r['rule'] != 'sega' and r['our_seconds'] <= 0:
+        problems.append('mission_times / %s: a time above 0 (sega, ours), or no time line and our_seconds (no-time)' % r['id'])
+    if len(r['bands']) != 4 or sorted(r['bands']) != r['bands'] or sum(l['most'] for l in r['lines']) <= r['bands'][2] or any(l['kind'] not in ('time', 'left', 'defeated', 'incapacitated', 'purified') for l in r['lines']):
+        problems.append('mission_times / %s: its lines never reach an S' % r['id'])
+    if not 1 <= r['clock'][0] <= r['clock'][1] <= r['blocks'] or r['clock_from'] not in ('arrival', 'fight'):
+        problems.append('mission_times / %s: its clock starts and stops in one of its %d blocks' % (r['id'], r['blocks']))
+if len({r['mission'] for r in mission_times['rows']}) != len(mission_times['rows']) or any(r['mission'].endswith('(Infinity)') for r in mission_times['rows']):
+    problems.append('mission_times: a mission twice, or one of Clad 6')
 for d in doors['rows']:
     if d['only'] not in ('always', 'new-character'):
         problems.append('doors / %s / only: always or new-character' % d['id'])
@@ -501,6 +535,8 @@ for m in talk_menus['rows']:
                     problems.append(where + ': door %s shares its entry with another door to the same counter' % door['id'])
                 continue
         if does == 'type-window':
+            continue
+        if kind == 'nano' and rest in ('1', '2', '3', '4'):      # another type of nanoblast (added 2026-12-27)
             continue
         if kind == 'counter':
             npc = next((n for n in talk_npcs['rows'] if n['id'] == m['npc']), None)
@@ -918,10 +954,36 @@ if len({r['item'] for r in stacks['rows']}) != len(stacks['rows']):
     problems.append('stack_limits: an item has two rows')
 rules = load('damage_rules.json')
 check_columns(rules, 'damage_rules')
-for need in ('damage_scale', 'evade_factor', 'crit_percent', 'crit_per_luck', 'crit_multiplier', 'enemy_hp_percent', 'enemy_atp_percent', 'art_exp_per_hit', 'sega_enemy_hits', 'ailments_from_enemies', 'ailments_from_players', 'reactions_from_players', 'used_items', 'units_count', 'shields_count', 'shield_element_most', 'art_parts_count', 'technics_count', 'partner_arts_count', 'friend_arts', 'technic_boosts', 'support_learns', 'heals_count', 'drains_count', 'bullets_count', 'suv_count'):
+for need in ('damage_scale', 'evade_factor', 'crit_percent', 'crit_per_luck', 'crit_multiplier', 'enemy_hp_percent', 'enemy_atp_percent', 'art_exp_per_hit', 'sega_enemy_hits', 'ailments_from_enemies', 'ailments_from_players', 'reactions_from_players', 'used_items', 'units_count', 'shields_count', 'shield_element_most', 'art_parts_count', 'technics_count', 'partner_arts_count', 'partner_swing_area', 'partner_gets_up', 'partners_fall', 'own_health', 'friend_arts', 'technic_boosts', 'support_learns', 'heals_count', 'drains_count', 'bullets_count', 'suv_count', 'nanoblast_count', 'partner_armour', 'part_defence', 'sure_from_behind', 'creature_marks'):
     if need not in {r['id'] for r in rules['rows']}:
         problems.append('damage_rules: no row for ' + need)
 # the ailments (ailments.json, added 2026-12-26)
+marks = load('enemy_marks.json')      # Sega's leaders and creatures with a weapon or a shield (added 2026-12-27)
+_mk_enemies = {r['id'] for r in load('enemies.json')['rows']}
+for r in marks['fights']:
+    who = [w.split('*') for w in r['who'].split()]
+    if len(who) != len(r['on']) or any(len(w) != 2 or w[0] not in _mk_enemies or not 1 <= int(w[1]) <= 10 for w in who) or any(not -1 <= o < 32 for o in r['on']):
+        problems.append('enemy_marks / %s: creature*count and as many switches of -1 to 31' % r['fight'])
+    if any(o > 0 and o & 1 and int(w[1]) != 1 for w, o in zip(who, r['on'])):
+        problems.append('enemy_marks / %s: a leader is one creature, the game makes no more of its entry' % r['fight'])
+if len({r['fight'] for r in marks['fights']}) != len(marks['fights']):
+    problems.append('enemy_marks: a fight twice')
+for r in marks['rows']:
+    if not 0 <= r['switch'] < 5 or any(not 0.1 <= r.get(k, 1) <= 5 for k in ('atp', 'dfp', 'ata', 'evp', 'sta', 'luck', 'tp', 'mst', 'element')):
+        problems.append('enemy_marks / kind %d switch %d: five switches, no number under a tenth or over five times' % (r['kind'], r['switch']))
+# a switch for a part the creature doesn't have shows nothing, unless an effect hangs on that part (it would stand anywhere) or a package has a 17th model (that one would show); proven with the game's own code, all creatures: tools/enemy_parts_there.py (added 2026-12-27)
+_mk_kinds, _mk_sent, _mk_row = {}, {(r['kind'], p) for r in load('enemy_parts.json')['rows'] for p in r['parts']}, {r['id']: r['row'] for r in load('enemies.json')['rows']}
+for r in load('enemy_forms.json')['rows']:
+    _mk_kinds.setdefault(r['row'], set()).add(r['kind'])
+for r in marks['fights']:
+    _mk_sent |= {(k, i) for w, on in zip(r['who'].split(), r['on']) if on > 0 for k in _mk_kinds.get(_mk_row.get(w.split('*')[0]), ()) for i in range(5) if on >> i & 1}
+for t in load('own_types_data.json')['types']:
+    _mk_none = [i for i in range(5) if 0xFFFFFFFF in (t['words'][31 + 11 * i], t['words'][33 + 11 * i])]      # the type's description from +8 on: +0x84 + 0x2C a part, its package and which model
+    for i in _mk_none:
+        if (t['type'], i) in _mk_sent and any(e[5] == i or i < 3 and e[1] == 0xFFFFFFFE - i for e in t['effects']):
+            problems.append('enemy_marks / %s (%d) switch %d: it has no such part, but an effect hangs on it' % (t['name'], t['type'], i))
+    if any(t['words'][o] != 0xFFFFFFFF and 16 <= t['words'][o + 2] < 0xFFFFFFFF for o in [0, 5] + [31 + 11 * i for i in range(5)]):
+        problems.append('own_types_data / %s: a 17th model of a package: creatures without a part would show it' % t['name'])
 al = load('ailments.json')
 check_columns(al, 'ailments')
 if len(al['rows']) != 22 or any(len(r['levels']) != 5 for r in al['rows']):

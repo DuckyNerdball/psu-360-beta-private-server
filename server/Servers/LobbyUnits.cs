@@ -61,7 +61,7 @@ namespace PsuServer.Servers
                 {
                     long now = ailTime.ElapsedMilliseconds;
                     all = players.ToList();
-                    var wearers = all.Where(p => p.HealStep != 0 && p.HealIn == this).ToList();
+                    var wearers = all.Concat(magPartners.Values).Concat(PartnersFall ? storyMates.Values.SelectMany(l => l) : new List<Session>()).Where(p => p.HealStep != 0 && p.HealIn == this).ToList();      // a mag's unit too (2026-12-27)
                     if (wearers.Count == 0) { unitClock?.Dispose(); unitClock = null; return; }
                     foreach (var p in wearers)
                     {

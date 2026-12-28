@@ -63,6 +63,9 @@ One sheet row -> one generated piece of code:
   season_enemies.json -> the season number and the enemy rows it swaps -> server/Generated/Zones.g.cs (Season*)
   lobby_decorations.json -> the 16 lobby decorations, the host's picks, the date calendar -> server/Generated/Zones.g.cs (Decoration*)
   infinity_ranks.json -> Clad 6's (Infinity) missions as the PSP rates them -> server/Generated/InfinityRanks.g.cs
+  clear_items.json -> the things a clear gives for an S, as Sega's quest file has them -> server/Generated/ClearItems.g.cs
+  rank_rewards.json -> what a clear pays at each result, as Sega's quest file has it -> server/Generated/RankRewards.g.cs
+  mission_times.json -> each mission's own time and rating, as Sega's quest file has them -> server/Generated/MissionTimes.g.cs
   infinity_discs.json -> Mission Discs and Clad 6's Code counter -> server/Generated/InfinityDiscs.g.cs
   new_class.json   -> Braver, Clad 6's own type (job 15)                  -> server/Generated/NewClass.g.cs
   unused_weapons.json -> what creatures drop of the weapons Sega left unused -> server/Generated/UnusedWeapons.g.cs (their other rows: tools/unused_weapons.py sheets)
@@ -75,6 +78,7 @@ One sheet row -> one generated piece of code:
   technic_boosts.json -> what the technics that strengthen give -> server/Generated/TechnicBoosts.g.cs
   aoti_bullets.json -> AOTI's rows for the guns' shots -> server/Generated/AotiBullets.g.cs
   suv.json         -> the SUV units' weapons -> server/Generated/Suv.g.cs
+  planet_select.json -> the spaceport gates' planet select screen -> server/Generated/PlanetSelect.g.cs
   drains.json      -> what gives its user health, costs some or hits harder for it -> server/Generated/Drains.g.cs
   unit_sources.json -> what creatures, bosses and boxes after a mission drop of the units nobody could get -> server/Generated/UnitSources.g.cs (its shops: tools/unit_sources.py sheets)
   aoti_weapons.json -> what creatures and bosses drop of AOTI's weapons nobody could get -> server/Generated/AotiWeapons.g.cs (their other rows: tools/aoti_weapons.py sheets)
@@ -265,7 +269,7 @@ def gen_systems():
             '        public const int SaveWriteSeconds = %d, SaveCheckMinutes = %d, CopyEverySeconds = %d, StopWaitSeconds = %d;' % (
                 int(rules['write-every']), int(rules['check-every']), int(rules['copy-every']), int(rules['stop-wait'])),
             '        public const string SaveKeyFile = %s, CopyFolder = %s, DeletedFolder = %s;' % (cs_str(rules['key-file']), cs_str(rules['copy-folder']), cs_str(rules['deleted-folder'])),
-            '        public const int DeletedMarginSeconds = %d;' % int(rules['deleted-margin'])]
+            '        public const int DeletedMarginSeconds = %d, SaveThreads = %d;' % (int(rules['deleted-margin']), int(rules['threads']))]
     net = {r['id']: r['value'] for r in load('net_rules.json')['rows']}
     out += ['        /// <summary>sheets/net_rules.json: outgoing queues, write timeout, ready threads, MongoDB read memory, the log\'s writing.</summary>',
             '        public const int SendQueueBytes = %d * 1024 * 1024, SendTimeoutMs = %d * 1000, PoolThreads = %d, DbRememberSeconds = %d;' % (
@@ -502,7 +506,7 @@ def gen_zones():
            '        public sealed class ScoreRow { public string Id, Label, Kind; public int Points, Step, Limit; }',
            '        public sealed class ClassLevel { public int Job, Level, Points, HpRate; public int[] StatRates, RaceRates; }',
            '        /// <summary>Element: the entry\'s own (1-6, elements.json), 0 = none; Level: added to the rank\'s creature level (server/Data/SpawnFields.cs, added 2026-12-23).</summary>',
-           '        public sealed class WaveEnemy { public int Row, Count, Element, Level; public string Enemy; public int[] Starts; }',
+           '        public sealed class WaveEnemy { public int Row, Count, Element, Level, Marks = -1; public string Enemy; public int[] Starts; }',
            '        /// <summary>enemy_forms.json: one form of an EnemyLVTable row. Skins: bit = 1 << element number (bit 0 its plain one); Element: its byte in a hit.</summary>',
            '        public sealed class EnemyForm { public int Row, Kind, From, To, Skins, Element, ElementPercent; public string Name; }',
            '        public sealed class Wave { public int Formation, Delay, AtOnce; public WaveEnemy[] Enemies; }',
@@ -888,6 +892,37 @@ def gen_infinity_ranks():
     return '\n'.join(out + ['        };', '    }', '}']) + '\n'
 
 
+def gen_rank_rewards():
+    """What a clear pays at each result, by mission and rank, as Sega's quest file has it (added 2026-12-27)."""
+    d = load('rank_rewards.json'); lists = lambda v: 'new[] { %s }' % ', '.join('new[] { %s }' % ', '.join(map(str, x)) for x in v)
+    out = [HEADER.format('rank_rewards.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class RankRewardRows', '    {',
+           '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'), '        public static readonly RankRewards.Row[] Rows =', '        {']
+    out += ['            new RankRewards.Row { Mission = %s, Points = %s, Meseta = %s },' % (cs_str(r['mission']), lists(r['points']), lists(r['meseta'])) for r in d['rows']]
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
+def gen_clear_items():
+    """The things a clear gives for an S, by mission and rank, as Sega's quest file has them (added 2026-12-27)."""
+    d = load('clear_items.json'); thing = lambda t: 'new ClearItems.Thing { Code = 0x%s, Name = %s, Count = %d, From = %d, To = %d }' % (t['item'].upper(), cs_str(t['name']), t['count'], t['from'], t['to'])
+    out = [HEADER.format('clear_items.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class ClearItemRows', '    {',
+           '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'), '        public static readonly ClearItems.Row[] Rows =', '        {']
+    out += ['            new ClearItems.Row { Mission = %s, Given = new[] { %s } },' % (cs_str(r['mission']), ', '.join('new ClearItems.Thing[] { %s }' % ', '.join(map(thing, g)) for g in r['given'])) for r in d['rows'] if any(r['given'])]
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
+def gen_mission_times():
+    """Each mission's own time and rating, as Sega's quest file has them (added 2026-12-27)."""
+    d = load('mission_times.json'); ints = lambda v: 'new[] { %s }' % ', '.join(str(x) for x in (v if isinstance(v, list) else [v])); b = lambda v: 'true' if v else 'false'
+    out = [HEADER.format('mission_times.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class MissionTimeRows', '    {',
+           '        public static readonly bool On = %s, OurTimes = %s;' % (b(d['on']), b(d['our_time_where_sega_has_none'])), '        public const int LateSeconds = %d;' % d['late_seconds'],
+           '        public static readonly MissionTimes.Row[] Rows =', '        {']
+    for r in d['rows']:
+        out.append('            new MissionTimes.Row { Mission = %s, Sega = %s, NoTime = %s, From = %d, To = %d, Fight = %s, Flag = %d, OurSeconds = %d, Bands = %s, Lines = new[] { %s } },' % (cs_str(r['mission']), b(r['rule'] == 'sega'), b(r['rule'] == 'no-time'), *r['clock'],
+            b(r['clock_from'] == 'fight'), r['clock_flag'], r['our_seconds'], ints(r['bands']),
+            ', '.join('new MissionTimes.Line { Label = %s, Kind = %s, Most = %d, Least = %d, Each = %d, Of = %s }' % (cs_str(l['label']), cs_str(l['kind']), l['most'], l['least'], l['each'], ints(l['of'])) for l in r['lines'])))
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
 def gen_infinity_discs():
     """Mission Discs and the Code counter that takes them (added 2026-12-25)."""
     d = load('infinity_discs.json'); door = d['door']; menus = load('counter_menu.json')
@@ -1026,8 +1061,53 @@ def gen_suv():
         r['number'], r['most'], r['least'], r['accuracy'], r['element'], r['element_percent'], r['reaction'], r['bit'], r['level'], r['flags'], r['angle'], r['height'], r['reach'], r['every'], *(r['aoti'] or (0, 0)))
     return '\n'.join([HEADER.format('suv.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class SuvRows', '    {',
         '        /// <summary>From this percent of the target\'s full health on, a hit gives this much to the gauge.</summary>', '        public static readonly int[][] Dealt = %s;' % steps(d['dealt']), '        public static readonly int[][] Taken = %s;' % steps(d['taken']),
-        '        /// <summary>A computer partner\'s or mag form\'s number: the shield and the SUV unit they wear.</summary>', '        public static readonly System.Collections.Generic.Dictionary<int, uint[]> Partners = new System.Collections.Generic.Dictionary<int, uint[]> { %s };' % ', '.join('{ %d, new uint[] { 0x%s, 0x%s } }' % (r['npc'], r['shield'].upper(), r['unit'].upper()) for r in d['partners']),
         '        public static readonly Suv.Row[] Rows =', '        {'] + ['            %s,      // %s' % (row(r), r['name']) for r in d['rows']] + ['        };', '    }', '}']) + '\n'
+
+
+def gen_enemy_marks():
+    """Sega's leader marks and switched-on parts (added 2026-12-27; server/Data/EnemyMarks.cs)."""
+    d = load('enemy_marks.json'); S = ('atp', 'dfp', 'ata', 'evp', 'sta', 'luck', 'tp', 'mst')
+    out = [HEADER.format('enemy_marks.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class EnemyMarkRows', '    {', '        /// <summary>kind << 3 | switch -> what it multiplies ATP, DFP, ATA, EVP, STA, luck, TP and MST by.</summary>',
+           '        public static readonly Dictionary<int, float[]> Times = new Dictionary<int, float[]> {'] + ['            { %d << 3 | %d, new[] { %s } },      // %s' % (r['kind'], r['switch'], ', '.join('%sf' % r.get(s, 1) for s in S), r['name']) for r in d['rows']]
+    out += ['        };', '        /// <summary>an enemy group -> its rows as they were, and the switches of each (EnemyMarks.Put).</summary>', '        public static readonly Dictionary<string, (string Who, int[] On)> Fights = new Dictionary<string, (string, int[])> {']
+    out += ['            { %s, (%s, new[] { %s }) },' % (cs_str(r['fight']), cs_str(r['who']), ', '.join(map(str, r['on']))) for r in d['fights']]
+    return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
+def gen_enemy_part_defence():
+    """Creatures that are harder or softer in one place (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('enemy_part_defence.json')
+    return '\n'.join([HEADER.format('enemy_part_defence.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class EnemyPartRows', '    {', '        /// <summary>By the creature\'s kind and the part struck (kind << 8 | part): what its DFP is multiplied by.</summary>', '        public static readonly Dictionary<int, float> Dfp = new Dictionary<int, float> { %s };' % ', '.join('{ %d << 8 | %d, %gf }' % (r['kind'], r['part'], r['dfp']) for r in d['rows']), '    }', '}']) + '\n'
+
+
+def gen_partner_armour():
+    """The shields and units of the mags' forms and of some partners (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('partner_armour.json')
+    return '\n'.join([HEADER.format('partner_armour.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class PartnerArmourRows', '    {', '        /// <summary>By the partner\'s number.</summary>', '        public static readonly Dictionary<int, uint[]> Items = new Dictionary<int, uint[]>', '        {'] +
+        ['            { %d, new uint[] { %s } },      // %s: %s' % (r['npc'], ', '.join('0x' + x.upper() for x in r['items']), r['who'], r['names']) for r in d['rows']] + ['        };', '    }', '}']) + '\n'
+
+
+def gen_nanoblast():
+    """The beasts' nanoblast (added 2026-12-27). A file of its own: nothing but the server needs it."""
+    d = load('nanoblast.json'); row = lambda v: 'new sbyte[] { %s }' % ', '.join(map(str, v)); L = sorted(d['rows'], key=lambda r: r['type'])
+    return '\n'.join([HEADER.format('nanoblast.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class NanoblastRows', '    {', '        /// <summary>What the character\'s block holds for each type, from 0: none.</summary>', '        public static readonly byte[] Badges = { 0, %s };' % ', '.join(str(r['badge']) for r in L),
+        '        /// <summary>The type of each computer partner who is a beast.</summary>', '        public static readonly Dictionary<int, int> Partners = new Dictionary<int, int> { %s };' % ', '.join('{ %d, %d }' % (r['npc'], r['type']) for r in d['partners'])] +
+        ['        public static readonly sbyte[][] %s = { %s };' % (n, ', '.join(row(r[k]) for r in L)) for n, k in (('Aoti', 'aoti'), ('Beta', 'beta'))] + ['    }', '}']) + '\n'
+
+
+def gen_planet_select():
+    """The spaceport gates and what their screen offers (added 2026-12-27)."""
+    d = load('planet_select.json'); p = d['spaceport']; yes = lambda v: 'true' if v else 'false'; fl = lambda v: 'new[] { %s }' % ', '.join('%sf' % x for x in v)
+    gate = lambda g: ('new PlanetSelect.Gate { Id = %s, Name = %s, Place = %s, First = %s, Exit = %s, Planets = new[] { %s }, BackX = %sf, BackY = %sf, BackZ = %sf, BackDir = %sf,\n                Door = new Zones.BlockDoor { Id = %s, Place = %s, To = %s, Ends = "travel", Number = %d, Entry = %d, Anim = %d, X = %sf, Y = %sf, Z = %sf, Ry = %sf, ArriveX = %sf, ArriveY = %sf, ArriveZ = %sf, ArriveDir = %sf, Box = %s, Move = %s, CameraBox = %s, CameraMove = %s } },' % (
+        cs_str(g['id']), cs_str(g['name']), cs_str(g['place']), cs_str(g['first']), cs_str(g['exit']), ', '.join(cs_str(x) for x in g['planets']), *g['back'], g['back_dir'],
+        cs_str('gate-' + g['id']), cs_str(g['place']), cs_str(p['id']), g['number'], p['entry'], g['anim'], *g['pos'], g['ry'], *p['spawn'], p['dir'], fl(g['box']), fl(g['move']), fl(g['camera_box']), fl(g['camera_move'])))
+    return '\n'.join([HEADER.format('planet_select.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class PlanetSelectSheet', '    {',
+        '        public static readonly bool On = %s, Places = %s, Movies = %s;' % tuple(yes(d[k]) for k in ('on', 'places', 'movies')), '        public const string Cancel = %s;' % cs_str(d['cancel']),
+        '        public static readonly Zones.Map Port = new Zones.Map { Id = %s, Quest = %d, Zone = %d, Area = %d, MapId = %d, Music = -1, File = %s, Name = %s, Entry = %d, X = %sf, Y = %sf, Z = %sf, Dir = %sf, Kind = PlanetSelect.Kind, Menu = %s, Title = %s, Init = new uint[] { %s } };' % (
+            cs_str(p['id']), p['quest'], p['zone'], p['area'], p['map'], cs_str(p['file']), cs_str(p['name']), p['entry'], *p['spawn'], p['dir'], cs_str(p['name']), cs_str(p['name']), ', '.join('0x%X' % v for v in p['init'])),
+        '        public static readonly PlanetSelect.Gate[] Gates =', '        {'] + ['            ' + gate(g) for g in d['gates']] + ['        };', '        public static readonly PlanetSelect.Planet[] Planets =', '        {'] +
+        ['            new PlanetSelect.Planet { Id = %s, Title = %s, Number = %d, Movie = %d },' % (cs_str(x['id']), cs_str(x['title']), x['number'], x['movie']) for x in d['planets']] + ['        };', '        public static readonly PlanetSelect.Stop[] Stops =', '        {'] +
+        ['            new PlanetSelect.Stop { Id = %s, Planet = %s, Order = %d, Name = %s, To = %s, Gate = %s },' % (cs_str(r['id']), cs_str(r['planet']), r['order'], cs_str(r['name']), cs_str(r['to']), cs_str(r['gate']) if r['gate'] else 'null') for r in d['rows']] + ['        };', '    }', '}']) + '\n'
 
 
 def gen_drains():
@@ -1138,6 +1218,8 @@ def gen_counters():
             ('' if r.get('moved_to') is None else ', MovedTo = %d' % r['moved_to']) + ('' if not r['missions'] else ', Missions = ' + strs(r['missions'])) + (', BackHere = true' if r.get('back_here') else '') + (', InOrder = true' if r.get('in_order') else '')))
     menus = load('counter_menu.json')
     out += ['        };', '        /// <summary>A kind\'s missions come only when it is picked (counter_menu.json own_lists).</summary>', '        public const bool OwnLists = %s;' % ('true' if menus['own_lists'] else 'false'),
+            '        /// <summary>The planets themselves behind one counter (counter_menu.json scene, added 2026-12-27).</summary>', '        public static readonly bool SceneOn = %s;' % ('true' if menus['on'] and menus['scene']['on'] else 'false'),
+            '        public const int SceneCounter = %d, SceneBackground = %d;' % (menus['scene']['counter'], menus['scene']['background']), '        public const string SceneFile = %s;' % cs_str(menus['scene']['file']),
             '        public static readonly Menu[] Menus =', '        {']
     number = {r['id']: i + 1 for i, r in enumerate(menus['rows'])}
     for r in sorted(menus['rows'] if menus['on'] else [], key=lambda r: (r['counter'], r['order'])):
@@ -1277,7 +1359,7 @@ def gen_room_data():
     hx = lambda h: 'new byte[] { %s }' % ', '.join('0x%02X' % b for b in bytes.fromhex(h)) if h else 'new byte[0]'
     out += ['', '    /// <summary>From sheets/story_partners.json: who fights beside a player alone in a story mission (Lobby.StoryTeam).</summary>',
             '    public static class StoryPartners', '    {',
-            '        public static readonly bool On = %s; public static readonly int[] Seats = { %s }; public const double Beside = %r, HealReach = %r;' % ('true' if sp['on'] else 'false', ', '.join(map(str, sp['seats'])), float(sp['beside']), float(sp['heal_reach'])),
+            '        public static readonly bool On = %s; public static readonly int[] Seats = { %s }; public const double Beside = %r, HealReach = %r; public static readonly string[] FillsHealth = { %s };' % ('true' if sp['on'] else 'false', ', '.join(map(str, sp['seats'])), float(sp['beside']), float(sp['heal_reach']), ', '.join('"%s"' % x for x in sp['fills_health'])),
             '        public sealed class Person { public int Npc; public string Name, WeaponName; public byte[] Body, Face, Links; public uint[] Parts; public uint Weapon; public (uint Code, string Name, bool Worn)[] Kit; }      // Kit: AOTI\'s weapons for them (added 2026-12-24)',
             '        public sealed class Team { public string Mission; public int Block; public int[] Npcs; }',
             '        public static readonly Person[] People =', '        {'] + [
@@ -1555,7 +1637,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {'Packets.g.cs': gen_packets(), 'Systems.g.cs': gen_systems(), 'GamePatch.g.cs': gen_game_patch(),
              'XeniaLaunch.g.cs': gen_xenia_launch(), 'XeniaApi.g.cs': gen_xenia_api(), 'Zones.g.cs': gen_zones(),
-             'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
+             'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'MissionTimes.g.cs': gen_mission_times(), 'EnemyMarks.g.cs': gen_enemy_marks(), 'RankRewards.g.cs': gen_rank_rewards(), 'ClearItems.g.cs': gen_clear_items(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'PartnerArmour.g.cs': gen_partner_armour(), 'EnemyPartDefence.g.cs': gen_enemy_part_defence(), 'Nanoblast.g.cs': gen_nanoblast(), 'PlanetSelect.g.cs': gen_planet_select(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
     pdir = os.path.join(ROOT, 'dist', 'pkg', 'patches')
     os.makedirs(pdir, exist_ok=True)
     with open(os.path.join(pdir, '534507E9 - PSU Private Server.patch.toml'), 'w', encoding='utf-8', newline='\n') as f:

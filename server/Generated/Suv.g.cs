@@ -8,8 +8,6 @@ namespace PsuServer.Generated
         /// <summary>From this percent of the target's full health on, a hit gives this much to the gauge.</summary>
         public static readonly int[][] Dealt = new[] { new[] { 0, 25 }, new[] { 5, 40 }, new[] { 10, 60 }, new[] { 20, 90 }, new[] { 33, 150 }, new[] { 50, 300 } };
         public static readonly int[][] Taken = new[] { new[] { 0, 20 }, new[] { 5, 80 }, new[] { 10, 280 }, new[] { 20, 500 }, new[] { 33, 700 }, new[] { 50, 1000 } };
-        /// <summary>A computer partner's or mag form's number: the shield and the SUV unit they wear.</summary>
-        public static readonly System.Collections.Generic.Dictionary<int, uint[]> Partners = new System.Collections.Generic.Dictionary<int, uint[]> { { 4, new uint[] { 0x02010401, 0x08040800 } }, { 7, new uint[] { 0x02010401, 0x08040A00 } }, { 16, new uint[] { 0x02010701, 0x08040800 } }, { 48, new uint[] { 0x02010900, 0x08040C00 } }, { 50, new uint[] { 0x02010900, 0x08042100 } }, { 52, new uint[] { 0x02010900, 0x08040C00 } }, { 54, new uint[] { 0x02010900, 0x08042200 } }, { 56, new uint[] { 0x02010900, 0x08040C00 } }, { 58, new uint[] { 0x02010900, 0x08042300 } }, { 60, new uint[] { 0x02010900, 0x08040C00 } }, { 62, new uint[] { 0x02010900, 0x08042400 } }, { 64, new uint[] { 0x02010900, 0x08040C00 } }, { 66, new uint[] { 0x02010900, 0x08042500 } } };
         public static readonly Suv.Row[] Rows =
         {
             new Suv.Row { Number = 1, Most = 6.5f, Least = 550, Accuracy = 100, Element = 0, ElementPercent = 20, Reaction = 4, Bit = 0x4000, Level = 2, Flags = 2, Angle = 5461, Height = 100, Reach = 25, Every = 10, AotiMost = 900, AotiLeast = 800 },      // Hegel Buster

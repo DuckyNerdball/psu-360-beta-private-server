@@ -2,6 +2,10 @@
 
 A private server for the Xbox 360 beta (demo) of Phantasy Star Universe, played through the Xenia emulator (Xenia PSU Private EMU), with the tools made for it. Published on Melty: https://melty.gg/m/psu-360-beta-private-server
 
+**Players:** the guide to everything in the game is the [player wiki](https://phantasystartuniversema.miraheze.org/wiki/Main_Page).
+
+**Version 0.6.476** (2026-12-27). It is a fan project, not connected to or approved by SEGA. The newest features have passed the tests in `tools/`, but not all of them have been seen in the real game yet. The wiki's [Known Gaps](https://phantasystartuniversema.miraheze.org/wiki/Known_Gaps) says which.
+
 This repository holds source code only. No game files: every tool reads the game from the player's own copy.
 
 ## What you need
@@ -34,7 +38,8 @@ To build: see [Building](#building).
 4. **The server builds the game's world files as players need them** (`server/Data/ZoneFiles.cs`). The beta loads each lobby, room and mission block from archives the server sends: the place, its doors, shops, NPCs, enemies, boxes, teleporters, dressing rooms and so on. The map art itself is always read from the player's own game files.
 5. **Saves.** Characters, bags, storage, mags and missions go to MongoDB when it answers at `mongo_uri`, and to JSON files otherwise (`server/Data/Storage.cs`, `Saves.cs`).
    - The data folder is `%LOCALAPPDATA%\PSUPrivateServer`. It holds `server.ini`, `dev.ini` (overrides on a dev PC), `server.log`, and earlier logs in `logs/`.
-   - `server.ini` keys: `max_players`, `mongo_uri` (default `mongodb://localhost:27017`), `mongo_db`, `mongo_collection`, `motd`.
+   - `server.ini` keys: `max_players`, `mongo_uri` (default `mongodb://localhost:27017`), `mongo_db`, `mongo_collection`, `motd`, `save_threads`, `planet_select`.
+   - A save goes to its JSON file at once, on a thread of its own, and to MongoDB beside that (`server/Data/SavesTwo.cs`). `save_threads = 1` brings the old order back.
 6. **Missions** made with the Level Editor are saved into MongoDB (`<db>-Missions`), and the server reads them at start.
 
 ### The sheets: the source of truth
@@ -44,17 +49,41 @@ Every game system is a JSON sheet in `sheets/`: zones, doors, spawns, enemies, d
 - `tools/preflight.py` checks every sheet's rows.
 - `tools/gen.py` turns the sheets into C# (`server/Generated/*.g.cs`, `gamelauncher/Generated/`, `dlcimporter/Generated/`).
 - To change a number, change the sheet, never the generated code.
+- `sheets/damage_rules.json` holds the combat rules and their switches. Setting one to 0, then running `gen.py` and building, brings the earlier behaviour back.
+- Many sheets are written by a tool of their own from the game's files (their `about` line says which). Run that tool instead of editing them by hand.
 
 ### Main features (see MODLOG.md for every version)
 
-- **Lobbies and Your Room.** The Guardians Colony, Parum and Neudaiz cities, Your Room with its mag and storage, and the Type Counter (class pick).
-- **Shops, grinding and synthesis.**
-- **Missions and counters.** Party missions, block doors, keys, laser fences, boxes, drops and rewards, party teleporters.
-- **Bosses.** De Ragan, Onmagoug and Tengohg, among others.
-- **Combat.** Elements, per-rank enemy health, damage and exp, and healing items.
-- **The roll** (RT): forward and side rolls (LB + right stick + RT), using PSPI's motions. Stamina scales with EVP. Settings are in `sheets/roll.json`; the patch is `tools/roll_patch.py`.
-- **The dressing room** at Your Room's east doorway. It is the beta's own clothes window: Put on and Take off use the clothes in your bag, and the server saves the new look (`server/Data/Clothes.cs`, `sheets/dressing_room.json`, `sheets/clothes_suits.json`).
-- **DLC.** Phantasy Star Portable maps in `DATA/DLC-PSP`, and PSPI maps, motions and missions in `DATA/DLC-PSPI`. PSPI missions are kept off the mission counters.
+The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever the beta's client allows it.
+
+**The world**
+
+- **Four cities and their field lobbies:** the Guardians Colony, Parum, Neudaiz and Moatoob, with shops, townspeople, a casino and the spaceports' planet select screen (`sheets/planet_select.json`).
+- **Clad 6**, the end-game area of Phantasy Star Portable 2 Infinity, with its own mission counter, missions, creatures and music.
+- **My Room:** storage, dressing room, jukebox, a bigger room, player shops and visits.
+
+**Missions**
+
+- **Party missions** for up to six, with keys, switches, laser fences, traps, healing pads, boxes, drops and boss arenas.
+- **All ten stories** in two parts each, with scenes and partners.
+- **Ratings and rewards from SEGA's quest files:** each mission's own time (`sheets/mission_times.json`), Meseta and class points for each result (`rank_rewards.json`), and items for an S (`clear_items.json`).
+- **The Level Editor** makes new missions, and **Mission Explorer Online** shares them between players.
+
+**Combat**
+
+- **SEGA's own sums** for weapons, photon arts, technics, bullets, healing, line shields, units, elements and status effects. They were read from the client's program and are tested against it (`tools/ppc_emu.py`).
+- **Creatures** with their own attacks, body parts, status effects and drops. Some carry a weapon or a shield, as in SEGA's missions (`enemy_marks.json`).
+- **SUV weapons** for CASTs and the **nanoblast** for beasts.
+- **Partners and mags** that fight, heal, fall and get up again.
+- **The roll** (RT), with motions from Infinity. Settings are in `sheets/roll.json`; the patch is `tools/roll_patch.py`.
+
+**Characters**
+
+- **15 classes**, level 300, and photon arts without a limit.
+- **Items** of the beta, Ambition of the Illuminus and the PSP games: weapons, line shields, units, clothes, CAST parts, room goods and photon arts.
+- **Synthesis, grinding and mags** that grow and fight.
+
+**Other games' files.** The DLC Importer brings maps, models, motions and missions of the PSP games into folders of their own under `DATA`. It never writes over the game's own files.
 
 ## What is here
 
@@ -62,7 +91,7 @@ Every game system is a JSON sheet in `sheets/`: zones, doors, spawns, enemies, d
 | --- | --- |
 | `server/` | The server (C#, .NET Framework 4.8). `Servers/`: the network side (API, patch, login/game, lobby, party, bosses). `Data/`: storage, bags, combat, loot, world files, missions, clothes. `Generated/` is written from the sheets. |
 | `sheets/` | The source of truth: one JSON sheet per game system. |
-| `tools/` | Python: `preflight.py`, `gen.py`, `package.sh` (build and zip a release), the game-patch writers (`roll_*.py` and others), `nbl.py` (reads and dumps the game's NBL archives, textures included), the practice players (`*bot.py`), and the reverse-engineering helpers. |
+| `tools/` | Python: `preflight.py`, `gen.py`, `package.sh` (build and zip a release), the game-patch writers (`roll_*.py` and others), `nbl.py` (reads and dumps the game's NBL archives, textures included), the practice players (`*bot.py`), and the reverse-engineering helpers. `psuteam/test*/` holds the test suites, most with a `run.sh` that starts a server of its own. |
 | `gamelauncher/` | Game Launcher.exe. `xinput/` is the controller remap module (C). |
 | `missionimporter/` | Level Editor.exe (File and Server menus): builds missions from the game's maps (sky view, doors, boxes, enemies, drops, rewards, music, counters) into MongoDB, and edits the lobbies. |
 | `mapviewer/` | Map Viewer.exe: walk or fly through every map in your game, PC and PSP maps included. **Open folder...** / **Open file...** open map archives from anywhere; picked folders are remembered in `dev/MapFolders.json`. |
@@ -92,7 +121,7 @@ From the repository root, in Git Bash:
 
 ```bash
 # 1. set the version in server/Program.cs (the "PSU Private Server 0.6.x" line), then:
-bash tools/package.sh 0.6.340
+bash tools/package.sh 0.6.476
 ```
 
 `package.sh` runs these steps and stops at the first error:
@@ -114,6 +143,10 @@ gamelauncher/xinput/build.cmd                # xinput1_4.dll (MSVC)
 ```
 
 Run `preflight.py` and `gen.py` again after changing any sheet, before building.
+
+### Testing
+
+The practice players are bots that log in like a real game and check every answer. Most suites live in `tools/psuteam/test*/`. The first lines of each `run.sh` say how to call it. Many of them expect folders and practice accounts of the original development PC (`E:/psu-work`), so set your own paths first. Use a throwaway database, never the one with your players' characters.
 
 ### Installing a build
 

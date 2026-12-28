@@ -10,8 +10,9 @@ using PsuServer.Net;
 namespace PsuServer.Servers
 {
     /// <summary>Per-connection state on the login and game ports.</summary>
-    public sealed class Session
+    public sealed class Session : ITurn
     {
+        bool ITurn.Over => Ended;
         public Conn Conn;
         public uint Gid;
         public uint AuthKey;
@@ -26,6 +27,11 @@ namespace PsuServer.Servers
         public BagItem Used;        // the last item used: the game then reports a hit naming it
         public readonly Dictionary<uint, uint> Laid = new Dictionary<uint, uint>();      // the traps they laid: item id -> code (added 2026-12-26)
         public DateTime UsedAt;     // when: the game's report of an item's hit names no weapon (0xFFFFFFFF), so only a hit soon after counts as the item's
+        public sealed class OwnHealth { public string Instance = ""; public int Hp; public Ailments.State Ail; public long At; }
+        public OwnHealth Health;      // what they left the last block with, until the next one is there (LobbyOwnHealth.cs, added 2026-12-27); never saved
+        public DateTime ToldHealthAt;
+        public sealed class PartnerHealth { public string Instance = ""; public int Hp, Full; }
+        public readonly Dictionary<int, PartnerHealth> PartnersHealth = new Dictionary<int, PartnerHealth>();      // by partner: the health they left the last block of a mission with (LobbyPartnerUp.cs, added 2026-12-27)
         public int HealStep; public long HealAt; public Lobby HealIn;      // the unit in their shield that gives health back, when next, and by which place's clock (LobbyUnits.cs, added 2026-12-26)
         public bool WasAiling;      // left a block with an ailment: their game is told that it is gone (LobbyAilments.cs, added 2026-12-26)
         public Zones.PhotonArt Cast;    // the technic this player last cast (0E01 with a rod or wand), so its hit on a player can heal (Resta) rather than hurt
@@ -33,6 +39,7 @@ namespace PsuServer.Servers
         public BagItem CastBy;      // the left hand's T-Mag it came from, null for every other cast (added 2026-12-26)
         public int CastMore;       // and what further technics of its element on that weapon add to its element percent (TechnicHits.SameElementMore, added 2026-12-26)
         public readonly Dictionary<int, int> PartnerGauge = new Dictionary<int, int>();      // what their partners' and mag's gauges hold from block to block (LobbySuv.cs, added 2026-12-27)
+        public int Beast; public object BeastMark; public DateTime BeastUntil, BeastTold; public bool BeastRemind;      // the nanoblast that is on, 1 to 4, which one it was, when it ends, when they were last told that it is over, and whether they left a place as a beast (LobbyNanoblast.cs, added 2026-12-27)
         public int SuvOut; public object SuvMark;      // the SUV weapon that is out, 1 to 12, and which call it was (LobbySuv.cs, added 2026-12-27)
         public int CastLevel;      // a computer partner's cast: its level on their weapon; 0 for a player, whose own counts (added 2026-12-24)
         public readonly List<DateTime> PpDrawn = new List<DateTime>();      // what Diverse has drawn in this beat, and when it last did (LobbyPspiTechnics.cs, added 2026-12-26)
@@ -68,6 +75,7 @@ namespace PsuServer.Servers
         public HeldMission Held;            // a mission they went back to the lobby from when downed (0.6.248): kept open, so the counter takes them in again
         public sealed class HeldMission { public Counters.Mission Mission; public string Instance; public Zones.Door Door; }
         public int Entry;                   // the entrance they came in by
+        public PlanetSelect.Gate Gate;      // the spaceport gate they went through, while they are at the planet select screen (added 2026-12-27)
         public bool Leaving;                // gone through a block's door, new block not loaded yet
         public byte[] PartyName, PartyComment;     // the party settings window's name and comment (1706), as the game sent them (utf16); null: the leader's name, no comment
         public byte PartyStatus, PartySecond;      // the join setting (170A): status 2 = locked, the counter's list shows a lock and nobody joins from it
@@ -162,7 +170,7 @@ namespace PsuServer.Servers
                 handlers["1328"] = (s, p) => SendRoomStorage(s);
                 handlers["0811"] = (s, p) => EnterCounter(s, p);
                 handlers["0812"] = (s, p) => LeaveCounter(s);
-                handlers["1710"] = (s, p) => s.Conn.Send(CounterBg.Build(s.Lid, s.Gid, (byte)(s.Counter?.Background ?? 0xFF)));
+                handlers["1710"] = (s, p) => s.Conn.Send(CounterBg.Build(s.Lid, s.Gid, (byte)(s.Counter == null ? 0xFF : CounterFiles.BackgroundOf(s.Counter))));
                 handlers["0C05"] = (s, p) => { s.CounterMenu = s.Counter == null ? 0 : CounterFiles.MenuAsked(s.Counter, CounterPackRequest.Counter(p)); SendCounterPack(s); };
                 handlers["0C0F"] = (s, p) => SendCounterOptions(s);
                 handlers["0C01"] = (s, p) => StartMission(s, p);
@@ -173,7 +181,7 @@ namespace PsuServer.Servers
                 handlers["0815"] = (s, p) => MapLoaded(s, false);
                 handlers["0808"] = (s, p) => { if (!s.LoadAnswered) MapLoaded(s, s.Lobby != null && HasObjects(s.Lobby.Map)); };
                 handlers["0402"] = (s, p) => { if (!s.Leaving) s.Lobby?.SetState(p); };     // what a block's spawns write as it unloads would land on the next block's slots
-                handlers["0E00"] = (s, p) => { s.Lobby?.NoteHits(p); s.Lobby?.Attack(s, p); s.Lobby?.ShowBrokenBoxes(); if (s.Lobby != null && fights.TryGetValue(s.Lobby, out var f)) { f.Struck(s, p); f.AfterHits(p); } };     // Attack itself is as in 0.6.61
+                handlers["0E00"] = (s, p) => { s.Lobby?.NoteHits(p); s.Lobby?.NoteOwnReports(s, p); s.Lobby?.Attack(s, p); s.Lobby?.ShowBrokenBoxes(); if (s.Lobby != null && fights.TryGetValue(s.Lobby, out var f)) { f.Struck(s, p); f.AfterHits(p); } };     // Attack itself is as in 0.6.61
                 handlers["0105"] = (s, p) => { if (s.Lobby != null && s.Lobby.IsGrind(s, p)) s.Lobby.Grind(s, p); else if (s.Lobby != null) s.Lobby.ItemUse(s, p); else if (s.Character != null) Lobby.EquipAway(s, p); };     // a grind at a grind counter never reaches ItemUse
                 handlers["0A09"] = (s, p) => s.Lobby?.GrindQuestion(s, p);
                 handlers["0109"] = (s, p) => SavePalette(s, p);
@@ -735,13 +743,32 @@ namespace PsuServer.Servers
         Timer casinoClock, casinoLights;
         readonly object casinoLightsGate = new object();
 
+        /// <summary>A beast picks at a type clerk which of the four a nanoblast makes of them (talk_menus nano:; added 2026-12-27; free, no price of Sega's is known). The answer picks what the clerk says (Nanoblast.Says).</summary>
+        int NanoPicked(Session s, int type)
+        {
+            const int Done = 1, NoBeast = 2, TheSame = 3, NotNow = 4, Lost = -1;
+            var c = s.Character;
+            if (c == null || s.Lobby == null || type < Nanoblast.First || type > Nanoblast.Types) return Lost;
+            if (!Counters.TalkNpcs.Any(n => n.Place == s.Lobby.Map.Id && Counters.TalkMenus.Any(m => m.Npc == n.Id && m.Does.Contains("nano:" + type)))) return Lost;      // nobody here offers it
+            if (Nanoblast.Rule == 0) return NotNow;
+            if (!Nanoblast.Is(c)) return NoBeast;
+            if (Nanoblast.TypeOf(c) == type) return TheSame;
+            Log.Info(c.Name + " will become a beast of type " + type + ", no longer " + Nanoblast.TypeOf(c));
+            c.NanoType = type;
+            storage.Save(s.Account);
+            s.Lobby.TypeChanged(s, new List<BagItem>());      // the new sheet, with the badge in it, for everybody here (010D)
+            Melty.Pass("nanoblast-type");
+            return Done;
+        }
+
         /// <summary>A script's question to the server (0D04, q.work.partyworknum_get / _set; added 2026-12-23 for the casino): the answer is the number the script goes on with.</summary>
         void WorkNumber(Session s, byte[] p)
         {
             const byte PartyNumber = 3;
             if (WorkNumberAsk.Kind(p) != PartyNumber) { Log.Info(s.Conn.Name + " unhandled 0D04 kind " + WorkNumberAsk.Kind(p)); return; }
             int answer;
-            try { answer = casino.Answer(s, WorkNumberAsk.Op(p), WorkNumberAsk.Id(p), (int)WorkNumberAsk.Value(p), (code, name) => s.Lobby.GivePrize(s, code, name)); }
+            if (WorkNumberAsk.Id(p) == Nanoblast.AskNumber) answer = NanoPicked(s, (int)WorkNumberAsk.Value(p));      // the type clerk's (added 2026-12-27)
+            else try { answer = casino.Answer(s, WorkNumberAsk.Op(p), WorkNumberAsk.Id(p), (int)WorkNumberAsk.Value(p), (code, name) => s.Lobby.GivePrize(s, code, name)); }
             catch (Exception e) { Log.Warn(s.Character?.Name + "'s casino question " + WorkNumberAsk.Id(p) + " failed: " + e.Message); answer = -1; }
             s.Conn.Send(WorkNumberAnswer.Build(s.Lid, s.Gid, WorkNumberAsk.Name(p), WorkNumberAsk.Kind(p), WorkNumberAsk.Op(p), WorkNumberAsk.Spare(p), WorkNumberAsk.Id(p), WorkNumberAsk.Spare2(p), (uint)answer));
         }
@@ -811,7 +838,7 @@ namespace PsuServer.Servers
                 Log.QuietHere = true;
             }
             storage.PlayingFrom(xuid, s.Conn.Remote.Address.ToString());
-            lock (storage.RoomGate(xuid)) { s.Account = storage.LoadAccount(xuid, playing: true); Lobby.OwnerCameIn(storage, s.Account); s.InGame = true; }      // whoever stands in their room now gets this account as its owner (added 2026-12-25)
+            lock (storage.RoomGate(xuid)) { s.Account = storage.LoadAccount(xuid, playing: true); s.Account.Turn = s; Lobby.OwnerCameIn(storage, s.Account); s.InGame = true; }      // whoever stands in their room now gets this account as its owner (added 2026-12-25)
             s.Gid = KeyAuthRequest.AuthGid(p);
             string signedIn = sim ? null : GamertagFrom?.Invoke(s.Conn.Remote.Address.ToString());      // the Xbox Live name this address signed in with (the Player Account Manager lists it)
             s.Account.Gamertag = !string.IsNullOrEmpty(signedIn) ? signedIn : s.Account.Gamertag.Length > 0 ? s.Account.Gamertag : xuid;
@@ -982,11 +1009,11 @@ namespace PsuServer.Servers
         /// </summary>
         Lobby CopyOf(Zones.Map map, Character c, string instance = "", Counters.Mission mission = null, Session who = null)
         {
-            string key = map.Kind == RoomKind ? map.Id + ":" + c.RoomId : map.Kind == ZoneFiles.MissionKind ? map.Id + ":" + instance : map.Id;
+            string key = map.Kind == RoomKind || map.Kind == PlanetSelect.Kind ? map.Id + ":" + c.RoomId : map.Kind == ZoneFiles.MissionKind ? map.Id + ":" + instance : map.Id;
             Lobby l;
             lock (lobbies)
             {
-                if (who != null && IsSim(who.Xuid) && map.Kind != RoomKind && map.Kind != ZoneFiles.MissionKind)
+                if (who != null && IsSim(who.Xuid) && map.Kind != RoomKind && map.Kind != PlanetSelect.Kind && map.Kind != ZoneFiles.MissionKind)
                     for (int copy = 1; ; copy++)
                     {
                         string k = copy == 1 ? map.Id : map.Id + "#" + copy;
@@ -1618,6 +1645,7 @@ namespace PsuServer.Servers
             }
             if (kind == DownKind)
             {
+                if (s.Lobby.StandsHere(s)) return;      // added 2026-12-27
                 s.Lobby.SuvFell(s);
                 if (s.Lobby.DollRaises(s)) return;      // a Scape Doll in the bag (LobbyUsedItems.cs, added 2026-12-26)
                 s.Conn.Send(PlayerDownAnswer.Build(s.Gid, s.Gid, s.Lid, DownWindowKind, 1));
@@ -1659,7 +1687,7 @@ namespace PsuServer.Servers
         /// </summary>
         void TypeWindowAsked(Session s, byte[] p)
         {
-            const byte Opened = 2, Picked = 3;
+            const byte Opened = 2, Picked = 3, UpKind = 4; const int WhoLidAt = 0x30;
             byte kind = TypeWindowAsk.Kind(p);
             uint arg = TypeWindowAsk.Arg(p);
             if (kind == ShakeKind && TypeWindowAsk.Who(p) == s.Gid) { s.Lobby?.Shakes(s, arg); return; }      // frozen, hitting buttons (added 2026-12-26)
@@ -1668,13 +1696,14 @@ namespace PsuServer.Servers
             {
                 if (s.Lobby == null) s.Conn.Send(PlayerDownAnswer.Build(s.Gid, s.Gid, s.Lid, 0, 0));
                 else if (kind == SuvKind) s.Lobby.SuvAsked(caller, caller == s ? null : s);
-                else s.Lobby.SuvCancelled(caller, caller == s ? null : s);
+                else s.Lobby.SuvCancelled(caller, caller == s ? null : s, arg != 0);
                 return;
             }
             var fallen = kind == DownKind && TypeWindowAsk.Who(p) != s.Gid ? s.Lobby?.SuvWho(s, TypeWindowAsk.Who(p)) : null;      // their partner or mag
             if (fallen != null) s.Lobby.SuvFell(fallen, s);
             if (kind == DownKind || kind == BackKind) { PlayerDown(s, kind, TypeWindowAsk.Who(p)); return; }
-            if (Lobby.IsMagPartnerGid(TypeWindowAsk.Who(p))) return;      // the downed mag partner's own asks (kind 4, many a second): the game's, no line each
+            if (Lobby.IsMagPartnerGid(TypeWindowAsk.Who(p))) { if (kind == UpKind) s.Lobby?.PartnerUp(s, TypeWindowAsk.Who(p), R.U32(p, WhoLidAt)); return; }      // a downed mag, after 20 seconds (LobbyPartnerUp.cs, added 2026-12-27); no line for her other asks
+            if (kind == UpKind && TypeWindowAsk.Who(p) != s.Gid) { if (s.Lobby != null) s.Lobby.PartnerUp(s, TypeWindowAsk.Who(p), R.U32(p, WhoLidAt)); else Lobby.PartnerOnTheWay(s, TypeWindowAsk.Who(p), R.U32(p, WhoLidAt)); return; }      // a fallen story partner (added 2026-12-27)
             var c = s.Character;
             if (c == null || s.Lobby == null || kind != Opened && kind != Picked)
             {
@@ -1930,6 +1959,7 @@ namespace PsuServer.Servers
             uint quest = AreaChange.Quest(p);
             ushort zone = AreaChange.Zone(p), mapId = AreaChange.Map(p);
             Log.Info(s.Conn.Name + " area change quest " + quest + " zone " + zone + " map " + mapId + " entry " + AreaChange.Entry(p));
+            if (PlanetTrip(s, quest, zone, mapId, AreaChange.Entry(p))) return;      // a spaceport gate, or a choice on its screen (PlanetTrips.cs, added 2026-12-27)
             if (LobbyDoor(s, quest, zone, mapId)) return;
             if (s.Mission == null) return;
             var home = Zones.Maps.FirstOrDefault(m => m.Quest == quest && m.Zone == zone && m.MapId == mapId && m.Kind == "lobby");
@@ -2114,6 +2144,8 @@ namespace PsuServer.Servers
         void MapLoaded(Session s, bool mission)
         {
             s.LoadAnswered = true;
+            s.Lobby?.HealthArrives(s);      // LobbyOwnHealth.cs (added 2026-12-27)
+            if (s.Lobby != null && s.Lobby.Map.Kind == ZoneFiles.MissionKind) s.Lobby.HasArrived();      // the mission's clock (LobbyTimes.cs, added 2026-12-27)
             SendBagIds(s);
             if (s.TypeSheetDue && s.Lobby != null)
             {

@@ -156,7 +156,7 @@ namespace PsuServer.Data
         /// <summary>Up to three different rewards of a rank.</summary>
         public static List<Zones.Reward> ChooseRewards(List<Zones.Reward> rows, string mission, string rank, Random dice)
         {
-            string key = mission.ToLowerInvariant().Replace(' ', '-');       // the sheet's name for the group of ranks
+            string key = ImportedMissions.Slug(mission);       // the sheet's name for the group of ranks, as the rows are named: an apostrophe or a bracket is a dash too (2026-12-27)
             return rows.Where(r => r.Mission == key && r.Rank == rank).OrderBy(r => dice.Next()).Take(RewardsGiven).ToList();
         }
     }

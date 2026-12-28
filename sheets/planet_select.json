@@ -1,0 +1,535 @@
+{
+ "sheet": "planet_select",
+ "about": "The spaceport's planet select screen (added 2026-12-27; the user: 'for the transfer terminals for Neudaiz, moatoob, parum from guardians colony instead of it just taking you to the planet it is supposed to bring up the planet select screen', 'the screen opened with a delay after you walked into the gate, and yes you could also pick guardians colony from the other planets space ports as well. in a party everyone picked for themselves'). It is Sega's own screen, in the beta's program: TLobbyCounterManager with xa_planet_all.nbl, opened by the script call lobby.start (356), again by lobby.select_planet (358), closed by lobby.end (357). A gate is one of Sega's own doors (gates: numbers, boxes and places as the full game's Extra Mode has them); it asks for the PPT Spaceport, a place of its own (quest 1104000 map 900, xf_sn_cg0900_00), whose script opens the screen, then the list of the city's places, flies the shuttle and asks for the place (0807). server/Data/PlanetSelect.cs writes the script. on: false brings back the exits named in gates (exit), which take a player straight to the planet, as before; planet_select = 0 or 1 in server.ini does the same without a new build. places: false leaves out the second window (Sega's 'where in the city'): the planet's first row is taken. movies: false leaves out the shuttle's flight from the Colony; a flight whose clip the game's DATA lacks is left out anyway. gates planets: which planets a gate lists (Sega's 2010 script: at the Colony's gates only the Colony and that gate's planet, everywhere else all four; here all four everywhere, as the user asked); first: the one the screen shows first. Rows: the places of each planet's list; gate: the gate in front of which the player arrives, 'from' = the Colony gate that belongs to the planet they come from; null = the place's own arrival point. A place whose map the game's DATA lacks is left out.",
+ "on": true,
+ "places": true,
+ "movies": true,
+ "cancel": "Return",
+ "spaceport": {
+  "id": "ppt-spaceport",
+  "quest": 1104000,
+  "zone": 0,
+  "area": 2,
+  "map": 900,
+  "entry": 0,
+  "file": "xf_sn_cg0900_00",
+  "name": "PPT Spaceport",
+  "spawn": [
+   0.0,
+   14.98,
+   4.98
+  ],
+  "dir": 0.0,
+  "init": [
+   1024,
+   0,
+   0,
+   0,
+   5120
+  ]
+ },
+ "gates": [
+  {
+   "id": "colony-parum",
+   "name": "the Colony's Parum gate",
+   "place": "colony-4",
+   "number": 2,
+   "first": "parum",
+   "planets": [
+    "colony",
+    "parum",
+    "neudaiz",
+    "moatoob"
+   ],
+   "exit": "parum-door",
+   "pos": [
+    -415.0,
+    280.0,
+    -1050.0
+   ],
+   "ry": 270.0,
+   "box": [
+    10.0,
+    90.0,
+    20.0,
+    20.0
+   ],
+   "move": [
+    -15.0,
+    0.0,
+    100.0
+   ],
+   "camera_box": [
+    20.0,
+    180.0,
+    20.0,
+    150.0
+   ],
+   "camera_move": [
+    0.0,
+    30.0,
+    -150.0
+   ],
+   "anim": 2,
+   "back": [
+    -310.0,
+    280.0,
+    -1050.0
+   ],
+   "back_dir": 90.0
+  },
+  {
+   "id": "colony-moatoob",
+   "name": "the Colony's Moatoob gate",
+   "place": "colony-4",
+   "number": 3,
+   "first": "moatoob",
+   "planets": [
+    "colony",
+    "parum",
+    "neudaiz",
+    "moatoob"
+   ],
+   "exit": "moatoob-door",
+   "pos": [
+    -415.0,
+    280.0,
+    -1490.0
+   ],
+   "ry": 270.0,
+   "box": [
+    10.0,
+    90.0,
+    20.0,
+    20.0
+   ],
+   "move": [
+    -15.0,
+    0.0,
+    100.0
+   ],
+   "camera_box": [
+    20.0,
+    180.0,
+    20.0,
+    150.0
+   ],
+   "camera_move": [
+    0.0,
+    30.0,
+    -150.0
+   ],
+   "anim": 2,
+   "back": [
+    -310.0,
+    280.0,
+    -1490.0
+   ],
+   "back_dir": 90.0
+  },
+  {
+   "id": "colony-neudaiz",
+   "name": "the Colony's Neudaiz gate",
+   "place": "colony-4",
+   "number": 4,
+   "first": "neudaiz",
+   "planets": [
+    "colony",
+    "parum",
+    "neudaiz",
+    "moatoob"
+   ],
+   "exit": "neudaiz-door",
+   "pos": [
+    -415.0,
+    280.0,
+    -1930.0
+   ],
+   "ry": 270.0,
+   "box": [
+    10.0,
+    90.0,
+    20.0,
+    20.0
+   ],
+   "move": [
+    -15.0,
+    0.0,
+    100.0
+   ],
+   "camera_box": [
+    20.0,
+    180.0,
+    20.0,
+    150.0
+   ],
+   "camera_move": [
+    0.0,
+    30.0,
+    -150.0
+   ],
+   "anim": 2,
+   "back": [
+    -310.0,
+    280.0,
+    -1930.0
+   ],
+   "back_dir": 90.0
+  },
+  {
+   "id": "parum",
+   "name": "Holtes City's spaceport",
+   "place": "parum-1",
+   "number": 0,
+   "first": "colony",
+   "planets": [
+    "colony",
+    "parum",
+    "neudaiz",
+    "moatoob"
+   ],
+   "exit": "parum-back",
+   "pos": [
+    0.0,
+    -10.0,
+    330.0
+   ],
+   "ry": -90.0,
+   "box": [
+    0.0,
+    40.0,
+    57.0,
+    150.0
+   ],
+   "move": [
+    70.0,
+    31.7148,
+    0.0
+   ],
+   "camera_box": [
+    0.0,
+    130.0,
+    40.0,
+    166.0
+   ],
+   "camera_move": [
+    -170.0,
+    50.0,
+    0.0
+   ],
+   "anim": 2,
+   "back": [
+    0.0,
+    0.0,
+    240.0
+   ],
+   "back_dir": 180.0
+  },
+  {
+   "id": "neudaiz",
+   "name": "Ohtoku City's spaceport",
+   "place": "neudaiz-1",
+   "number": 0,
+   "first": "colony",
+   "planets": [
+    "colony",
+    "parum",
+    "neudaiz",
+    "moatoob"
+   ],
+   "exit": "neudaiz-back",
+   "pos": [
+    900.0,
+    0.0,
+    480.0
+   ],
+   "ry": 0.0,
+   "box": [
+    80.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "move": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "camera_box": [
+    10.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "camera_move": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "anim": 0,
+   "back": [
+    770.0,
+    0.0,
+    480.0
+   ],
+   "back_dir": 270.0
+  },
+  {
+   "id": "moatoob",
+   "name": "Dagora City's spaceport",
+   "place": "dagora-1",
+   "number": 0,
+   "first": "colony",
+   "planets": [
+    "colony",
+    "parum",
+    "neudaiz",
+    "moatoob"
+   ],
+   "exit": "moatoob-back",
+   "pos": [
+    0.0,
+    0.0,
+    -590.0
+   ],
+   "ry": 0.0,
+   "box": [
+    0.0,
+    80.0,
+    25.0,
+    20.0
+   ],
+   "move": [
+    0.0,
+    0.0,
+    -70.0
+   ],
+   "camera_box": [
+    0.0,
+    70.0,
+    20.0,
+    100.0
+   ],
+   "camera_move": [
+    0.0,
+    30.0,
+    150.0
+   ],
+   "anim": 2,
+   "back": [
+    0.0,
+    0.0,
+    -480.0
+   ],
+   "back_dir": 0.0
+  }
+ ],
+ "planets": [
+  {
+   "id": "colony",
+   "number": 0,
+   "title": "Clyez City",
+   "movie": 0
+  },
+  {
+   "id": "parum",
+   "number": 1,
+   "title": "Holtes City",
+   "movie": 20107
+  },
+  {
+   "id": "neudaiz",
+   "number": 2,
+   "title": "Ohtoku City",
+   "movie": 70108
+  },
+  {
+   "id": "moatoob",
+   "number": 3,
+   "title": "Dagora City",
+   "movie": 90110
+  }
+ ],
+ "columns": [
+  "id",
+  "planet",
+  "order",
+  "name",
+  "to",
+  "gate",
+  "purpose",
+  "source"
+ ],
+ "rows": [
+  {
+   "id": "colony-1",
+   "planet": "colony",
+   "order": 1,
+   "name": "1st Floor: Central Table",
+   "to": "colony-1",
+   "gate": null,
+   "purpose": "Sega's code 1: map 1",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "colony-2",
+   "planet": "colony",
+   "order": 2,
+   "name": "2nd Floor: Shopping Mall A",
+   "to": "colony-2",
+   "gate": null,
+   "purpose": "code 2: map 2",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "colony-3",
+   "planet": "colony",
+   "order": 3,
+   "name": "3rd Floor: Shopping Mall B",
+   "to": "colony-3",
+   "gate": null,
+   "purpose": "code 3: map 3",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "colony-4",
+   "planet": "colony",
+   "order": 4,
+   "name": "4th Floor: PPT Spaceport",
+   "to": "colony-4",
+   "gate": "from",
+   "purpose": "code 4: map 4, in front of the gate of the planet the player comes from (Sega's entrances 2, 4, 3); from a gate of the Colony itself, back in front of it",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "colony-5",
+   "planet": "colony",
+   "order": 5,
+   "name": "5th Floor: GUARDIANS Headquarters",
+   "to": "colony-5",
+   "gate": null,
+   "purpose": "code 5: map 5",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "colony-6",
+   "planet": "colony",
+   "order": 6,
+   "name": "GUARDIANS Barracks",
+   "to": "my-room",
+   "gate": null,
+   "purpose": "code 0: the player's own room (Sega's 1120000)",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "parum-1",
+   "planet": "parum",
+   "order": 1,
+   "name": "Central Square",
+   "to": "parum-1",
+   "gate": "parum",
+   "purpose": "code 6: map 1, entrance 0; where the gate led before",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "parum-2",
+   "planet": "parum",
+   "order": 2,
+   "name": "East District",
+   "to": "parum-3",
+   "gate": null,
+   "purpose": "code 7: map 3 (the flyer base)",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "parum-3",
+   "planet": "parum",
+   "order": 3,
+   "name": "West District",
+   "to": "parum-2",
+   "gate": null,
+   "purpose": "code 8: map 2 (the shops)",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "parum-4",
+   "planet": "parum",
+   "order": 4,
+   "name": "GRM Shop",
+   "to": "parum-grm",
+   "gate": null,
+   "purpose": "code 9: map 200",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "parum-5",
+   "planet": "parum",
+   "order": 5,
+   "name": "GUARDIANS Branch",
+   "to": "parum-guardians",
+   "gate": null,
+   "purpose": "code 10: map 4",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "neudaiz-1",
+   "planet": "neudaiz",
+   "order": 1,
+   "name": "Central District",
+   "to": "neudaiz-1",
+   "gate": "neudaiz",
+   "purpose": "code 11: map 1, entrance 0; where the gate led before",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "neudaiz-2",
+   "planet": "neudaiz",
+   "order": 2,
+   "name": "Yohmei Shop",
+   "to": "neudaiz-yohmei",
+   "gate": null,
+   "purpose": "code 12: map 200",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "neudaiz-3",
+   "planet": "neudaiz",
+   "order": 3,
+   "name": "GUARDIANS Branch",
+   "to": "neudaiz-guardians",
+   "gate": null,
+   "purpose": "code 13: map 3",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "moatoob-1",
+   "planet": "moatoob",
+   "order": 1,
+   "name": "Central District",
+   "to": "dagora-1",
+   "gate": "moatoob",
+   "purpose": "code 14: map 1, entrance 0; where the gate led before",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "moatoob-2",
+   "planet": "moatoob",
+   "order": 2,
+   "name": "TENORA WORKS Shop",
+   "to": "dagora-tenora",
+   "gate": null,
+   "purpose": "code 15: map 200",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  },
+  {
+   "id": "moatoob-3",
+   "planet": "moatoob",
+   "order": 3,
+   "name": "GUARDIANS Branch",
+   "to": "dagora-guardians",
+   "gate": null,
+   "purpose": "code 16: map 2",
+   "source": "Sega's PPT Spaceport: quest 1104000 map 900 and its script (the PC server's captured Planet-Transfer zone, the 360 full game's xf_qe_off_extra_lobby01.afs zone10)"
+  }
+ ]
+}

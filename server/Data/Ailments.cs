@@ -51,6 +51,13 @@ namespace PsuServer.Data
 
             public State(Table table, uint immune) { this.table = table; Immune = immune; }
 
+            /// <summary>Every clock of it runs on from this many milliseconds later: none runs while a block loads (added 2026-12-27).</summary>
+            public void Later(long ms)
+            {
+                for (int i = 0; i < runs.Length; i++) if (runs[i].End != 0) { runs[i].End += ms; runs[i].Next += ms; }
+                for (int i = 0; i < statEnd.Length; i++) if (statEnd[i] != 0) statEnd[i] += ms;
+            }
+
             static int RunOf(int ailment) { return ailment < 3 ? 0 : ailment < 5 ? ailment - 2 : ailment < 10 ? 3 : ailment - 8; }
             static uint GroupOf(int run) { return run == 0 ? 7u : run == 1 ? 8u : run == 2 ? 0x10u : run == 3 ? 0x3E0u : run == 4 ? 0x1000u : 0x2000u; }
 

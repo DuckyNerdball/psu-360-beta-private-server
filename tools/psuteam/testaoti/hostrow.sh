@@ -6,7 +6,7 @@ import sys; db = sys.argv[1]; sys.path.insert(0, sys.argv[2]); assert db.startsw
 m = D.Mongo('127.0.0.1', 49709); [m.cmd(x['name'], {'dropDatabase': 1}) for x in m.cmd('admin', {'listDatabases': 1, 'nameOnly': True})['databases'] if x['name'] == db or x['name'].startswith(db + '-')]
 P
 }; dropdb; FOES="rappy delsaban" python -X utf8 $HERE/../testunused/rows.py "$(cygpath -m $D)/rows.json"
-printf "mongo_uri = ${DB:+mongodb://127.0.0.1:49709}\n${DB:+mongo_db = $DB\n}max_players = 12\ngame_dir = $(cygpath -m $D)/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
+printf "sheets_dir = ${PSU_SHEETS:-}\nmongo_uri = ${DB:+mongodb://127.0.0.1:49709}\n${DB:+mongo_db = $DB\n}max_players = 12\ngame_dir = $(cygpath -m $D)/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\nplanet_select = 0\n" > $D/server.ini
 export MELTY_NET_DIR="$(cygpath -w $D)" PSU_TEST_ACCOUNTS="$(cygpath -m $D)/accounts" PSU_API_PORT=$O PSU_LOGIN_PORT=$((O+2)) PSU_GAME_PORT=$((O+3)) PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 PSU_TEST_MISSIONS="$(cygpath -m $D)/rows.json" PSU_TEST_DB="$DB" PSU_TEST_LIST="$(cygpath -m $D)/list.json" PSU_TEST_NOTE="$(cygpath -m $D)/who.json"; unset PSU_MONGO
 export PYTHONPATH="$HERE/../.."
 for part in 0 1 0 1; do F="$1"; [ $part = 1 ] && F="$2"

@@ -26,7 +26,7 @@ def sheet(name):
 
 
 SHOPS, ITEMS, MISSIONS, ZONES = sheet('shops'), sheet('shop_items'), sheet('missions'), sheet('zones')
-DOORS, BLOCK_DOORS, HEALS = sheet('doors'), sheet('block_doors'), [r for r in sheet('consumables') if r['heals_hp']]
+DOORS, BLOCK_DOORS, HEALS = sheet('doors'), sheet('block_doors'), [r for r in sheet('consumables') if r['heals_hp'] and not r['revive']]      # one that raises does nothing for somebody who stands, since 2026-12-26
 MOVED = {c['counter']: c.get('moved_to') for c in sheet('counters')}      # where a counter's missions list now (added 2026-12-22)
 home = lambda n: n if MOVED.get(n) is None else MOVED[n]
 problems = []
@@ -342,6 +342,30 @@ def walk(P, x, y, z):
     P.send(q)
 
 
+def gate(P, at):
+    """Into the Colony's Parum gate and out on Parum, through the planet select screen where the server has it (gates.py, added 2026-12-27)."""
+    import gates
+    walk(P, *at)
+
+    def tripped():
+        end = time.time() + 0.7
+        while time.time() < end:
+            try:
+                if cmd(P.rd(max(0.01, end - time.time()))) == '021B':
+                    return True
+            except (socket.timeout, TimeoutError):
+                break
+        return False
+
+    def warp(quest, zone, mp, entry):
+        q = packet(8, 7, 60)
+        q[0x2C:0x36] = struct.pack('<IHHH', quest, zone, mp, entry)
+        P.send(q)
+        P.until('0236')
+        P.loaded()
+    gates.trip(tripped, P.arrive, warp)
+
+
 ROUTE = [('2F', (192, 34.7, -520)), ('3F', (4.4, 116.9, -891.5)), ('4F', (-2.8, 226.4, -1289.9)),
          ('Parum', (-482, 280, -1052)), ('shops', (-487, 5.5, 2)), ('GRM', (-572, 0, -245))]
 for P in players:
@@ -350,6 +374,9 @@ for P in players:
         P.until('021B')
         P.arrive()
     for step, at in ROUTE:
+        if step == 'Parum':
+            gate(P, at)
+            continue
         walk(P, *at)
         P.until('021B')
         P.arrive()

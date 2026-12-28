@@ -34,14 +34,14 @@ namespace PsuServer.Servers
         static int StaOf(Fighter f)
         {
             uint[] nature;
-            return f.Player != null ? BagFile.StatsOf(f.Player.Character, 0).Sta : Zones.EnemyNature.TryGetValue(f.Type, out nature) ? (int)nature[0] : 0;
+            return f.Player != null ? (f.Player.Beast != 0 ? Nanoblast.Defence(f.Player.Character, f.Player.Beast) : BagFile.StatsOf(f.Player.Character, 0)).Sta : Zones.EnemyNature.TryGetValue(f.Type, out nature) ? (int)nature[0] : 0;
         }
 
         static uint ImmuneOf(Fighter f)
         {
             uint[] nature;
             if (f.Player == null) return Zones.EnemyNature.TryGetValue(f.Type, out nature) ? nature[1] : 0;
-            uint kept = 0;
+            uint kept = f.Player.Beast != 0 ? Nanoblast.Immune : 0;      // 823D6B18 (added 2026-12-27)
             foreach (var i in f.Player.Character.Items) if (i.Equipped != 0 && i.Type == BagFile.UnitType && Zones.UnitKeepsOut.TryGetValue((uint)i.Code, out uint m)) kept |= m;      // the unit in their line shield (823A7A30)
             return kept;
         }
@@ -180,7 +180,7 @@ namespace PsuServer.Servers
                         if (f.Ail != null && f.Ail.Word == 0 && f.AilTold && f.Hp > 0) tell.Add(new KeyValuePair<uint, uint[]>(kv.Key, new[] { 0u, (uint)f.Hp }));
                         f.AilTold = false;
                         if (f.Ail == null || f.Ail.Word == 0) continue;
-                        if (f.Player != null && !players.Contains(f.Player) && !magPartners.ContainsValue(f.Player)) { f.Ail = null; continue; }
+                        if (f.Player != null && !players.Contains(f.Player) && !IsPartner(f.Player)) { f.Ail = null; continue; }
                         if (f.Hp == 0) { f.Ail.Take(AllButDeath); continue; }
                         f.Ail.Take(Ailments.Death);
                         uint over = f.Ail.Over(now) | f.Ail.BreaksFree(now);
@@ -231,9 +231,15 @@ namespace PsuServer.Servers
         /// <summary>Their game may still have it on their own character: it is told, once that stands in the new place, that there is nothing.</summary>
         void TellWell(Session s)
         {
+            uint area = s.AreaNb;
+            if (OwnHealth && map.Kind == ZoneFiles.MissionKind)      // how they are, not that they are well (added 2026-12-27)
+            {
+                s.WasAiling = false;
+                Guarded.After(Math.Max(ZoneStart.HoldMs, ZoneStart.BlockHoldMs) + TellWellMs, "their health told", () => { if (s.AreaNb == area && s.LoadAnswered) HealthArrives(s); });
+                return;
+            }
             if (!s.WasAiling) return;
             s.WasAiling = false;
-            uint area = s.AreaNb;
             Guarded.After(Math.Max(ZoneStart.HoldMs, ZoneStart.BlockHoldMs) + TellWellMs, "an ailment told", () =>
             {
                 if (s.AreaNb != area) return;

@@ -1,0 +1,3 @@
+# moment.sh <server exe folder> [pause ms] [seconds]: moment.cs with both orders (added 2026-12-27)
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); D=$PSU_RUN/moment$$; mkdir -p $D; cp "$1"/PSUPrivateServer.exe $D/; cd $D && /c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe -nologo -out:moment.exe -r:PSUPrivateServer.exe "$(cygpath -w $HERE/moment.cs)" | grep -i error
+for n in 1 2; do mkdir -p $D/data$n; printf "mongo_uri =\ngame_dir = $(cygpath -m $D)\nsave_threads = $n\n" > $D/data$n/server.ini; MELTY_NET_DIR="$(cygpath -w $D/data$n)" ./moment.exe ${2:-3} ${3:-20} | grep "save_threads"; done; cd /; rm -rf $D

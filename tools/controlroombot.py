@@ -170,7 +170,9 @@ def open_counter():
     g.sendall(q)
     until(g, '0236')
     g.sendall(packet(0x17, 0x10, 48))
-    until(g, '1711')
+    picture = until(g, '1711')['1711'][0x2C]
+    if os.environ.get('PSU_BACKGROUND'):      # 8: the planets themselves (counter_menu.json scene), 0: the flat picture (added 2026-12-27)
+        check('the counter is told picture %s' % os.environ['PSU_BACKGROUND'], picture == int(os.environ['PSU_BACKGROUND']), picture)
     return ask_list()
 
 

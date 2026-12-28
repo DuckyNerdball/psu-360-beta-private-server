@@ -31,10 +31,9 @@ namespace PsuServer.Servers
             }
         }
 
-        /// <summary>The shield and SUV unit of a partner, put on in the game that runs them (the short form, as their weapons), and in another player's game that shows them as a character (under: the id they have there).</summary>
-        static void SendSuvGear(Session to, Session mate, uint under, bool remote)
+        /// <summary>The shield and units of a partner, put on in the game that runs them (the short form, as their weapons), and in another player's game that shows them as a character (under: the id they have there).</summary>
+        static void SendArmour(Session to, Session mate, uint under, bool remote)
         {
-            if (Suv.NumberOf(mate.Character) == 0) return;
             foreach (var item in mate.Character.Items.Where(i => i.Equipped != 0 && (i.Type == BagFile.LineType || i.Type == BagFile.UnitType)))
             {
                 var reply = ItemActionReply.Build(to.Lid, to.Gid, under, mate.Lid, (byte)mate.Character.Items.IndexOf(item), ActEquip, (byte)(item.Code >> 24), 0, (uint)item.Id, Units.Shown(mate.Character, item));
@@ -43,12 +42,34 @@ namespace PsuServer.Servers
             }
         }
 
+        /// <summary>
+        /// A partner puts on a shield or a unit out of their own bag, or takes it off: their brain asks at the start (823166C0) and gets the answer a player gets. The others see a mag's.
+        /// Which units a shield throws out does not come up: no kit has more than one unit. (added 2026-12-27)
+        /// </summary>
+        void PartnerArmourAsked(Session owner, Session mate, BagItem item, bool on)
+        {
+            List<Session> others = null;
+            MagView view;
+            lock (gate)
+            {
+                if (on) Wear(mate.Character, item); else item.Equipped = 0;
+                if (magViews.TryGetValue(owner, out view) && view.View.Character == mate.Character) others = view.ShownTo.Where(o => o != owner && players.Contains(o)).ToList();
+            }
+            byte place = (byte)mate.Character.Items.IndexOf(item);
+            Func<Session, uint, byte[]> answer = (to, under) => ItemActionReply.Build(to.Lid, to.Gid, under, mate.Lid, place, on ? ActEquip : ActUnequip, (byte)(item.Code >> 24), 0, (uint)item.Id, on ? Units.Shown(mate.Character, item) : new byte[BagFile.EquipBytes]);
+            owner.Conn.Send(answer(owner, mate.Gid));
+            if (others != null && on) foreach (var o in others) { var reply = RemoteEquipReply(answer(o, view.View.Gid), (uint)item.Code); reply[UnitsOffAt] = 0; o.Conn.Send(reply); }
+            UnitsWatch(mate);
+            Log.Info(owner.Character.Name + "'s partner " + mate.Character.Name + (on ? " puts on " : " takes off ") + item.Name);
+        }
+
         /// <summary>The id a character has in a player's game: a mag's is her card's in every game but her owner's (ShowMag).</summary>
         uint SuvIdIn(Session to, Session who, Session owner) { return owner == null || to == owner ? who.Gid : MagCardGid(owner); }
 
         /// <summary>The game asks to call it (kind 1). owner: whose partner who is, or null.</summary>
         public void SuvAsked(Session who, Session owner = null)
         {
+            if (Nanoblast.Is(who.Character)) { NanoAsked(who, owner); return; }      // a beast's nanoblast (LobbyNanoblast.cs, added 2026-12-27)
             var s = who; var game = owner ?? who;      // game: the one that asked and is told
             int number = Suv.NumberOf(s.Character);
             string why = null;
@@ -86,8 +107,9 @@ namespace PsuServer.Servers
         }
 
         /// <summary>The game wants it over (kind 6: a scene, or something it could not do).</summary>
-        public void SuvCancelled(Session s, Session owner = null)
+        public void SuvCancelled(Session s, Session owner = null, bool byAction = false)
         {
+            if (s.Beast != 0) { NanoOver(s, owner, byAction, "their game ends it"); return; }      // byAction: what the ask itself says (+0x38; 823D7E78)
             var game = owner ?? s;
             lock (gate) s.SuvOut = 0;
             game.Conn.Send(PlayerDownAnswer.Build(game.Gid, s.Gid, s.Lid, SuvOver, 0));
@@ -118,6 +140,7 @@ namespace PsuServer.Servers
         /// <summary>Down: the gauge is empty (823D6E58).</summary>
         public void SuvFell(Session s, Session owner = null)
         {
+            NanoOver(s, owner, false, "they fell");
             lock (gate) s.SuvOut = 0;
             if (owner != null) lock (owner.PartnerGauge) owner.PartnerGauge.Remove((int)s.Gid);
             if (s.Character.Gauge == 0) return;
@@ -126,17 +149,17 @@ namespace PsuServer.Servers
         }
 
         /// <summary>A partner comes into a block: their gauge as it was in the last one.</summary>
-        static void SuvComes(Session owner, Session mate) { int held; lock (owner.PartnerGauge) if (Suv.Fills(mate.Character) && owner.PartnerGauge.TryGetValue((int)mate.Gid, out held)) mate.Character.Gauge = held; }
+        static void SuvComes(Session owner, Session mate) { int held; lock (owner.PartnerGauge) if ((Suv.Fills(mate.Character) || Nanoblast.Fills(mate.Character, true)) && owner.PartnerGauge.TryGetValue((int)mate.Gid, out held)) mate.Character.Gauge = held; }
 
         /// <summary>A hit's share for the gauges of who dealt and who took it (823A5EE0); whose numbers must go out again is put in told. Called with nothing held.</summary>
         void SuvGauge(Fighter a, Fighter t, int lost, HashSet<Session> told)
         {
-            if (Suv.Rule == 0 || lost <= 0 || map.Kind != ZoneFiles.MissionKind) return;
+            if (Suv.Rule == 0 && Nanoblast.Rule == 0 || lost <= 0 || map.Kind != ZoneFiles.MissionKind) return;
             lock (gate)
                 foreach (var side in new[] { a, t })
                 {
                     var s = side.Player;
-                    if (s == null || s.SuvOut != 0 || !players.Contains(s) && SuvOwner(s) == null || side == t && t.Hp <= 0 || s.Character.Gauge >= Suv.Full || !Suv.Fills(s.Character)) continue;
+                    if (s == null || s.SuvOut != 0 || s.Beast != 0 || !players.Contains(s) && SuvOwner(s) == null || side == t && t.Hp <= 0 || s.Character.Gauge >= Suv.Full || !Suv.Fills(s.Character) && !Nanoblast.Fills(s.Character, !players.Contains(s))) continue;
                     s.Character.Gauge = Math.Min(Suv.Full, s.Character.Gauge + Suv.Gain(side == a, lost, t.MaxHp));
                     if (!players.Contains(s)) lock (SuvOwner(s).PartnerGauge) SuvOwner(s).PartnerGauge[(int)s.Gid] = s.Character.Gauge;
                     told.Add(s);

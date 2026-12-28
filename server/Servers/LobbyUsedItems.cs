@@ -25,13 +25,12 @@ namespace PsuServer.Servers
         /// What a trap of a player's does to a creature (823A8BF8, then the sum every hit goes through, 823AB410): stronger with their level and in steps with their LUCK, a Protranser's own LUCK counted
         /// as 250; the creature's DFP counts, it can't be evaded. Nothing to a player. Until now it did no damage at all. Its status and the fall are PlayerAilment's.
         /// </summary>
-        Combat.Outcome TrapBlow(Session s, Fighter t, uint code)
+        Combat.Outcome TrapBlow(Session s, Fighter t, uint code, Combat.Stats against)
         {
             (int Power, bool PastDefence) row;
             if (t.Player != null || !Zones.PlayerTraps.TryGetValue(code, out row)) return new Combat.Outcome();
             int luck = BagFile.JobOf(s.Character) == ProtranserJob ? ProtranserLuck : BagFile.StatsOf(s.Character, 0).Luck;
             int strength = (int)((float)((float)(luck / TrapPercent) + 1f) * (float)(BagFile.ShownLevel(s.Character) + TrapLevels) * (float)row.Power / TrapTenths);
-            var against = StatsOf(t, 0);
             var blow = EnemyHits.Strike(EnemyHits.Hits | EnemyHits.NoMiss | (row.PastDefence ? EnemyHits.NoDefence : 0), Math.Min(strength, short.MaxValue), 0, TrapPercent, 1, against.Dfp, against.Evp, against.Luck, 0, false, TrapPercent, dice.Next);
             return new Combat.Outcome { Damage = blow.Damage, Critical = blow.Critical };
         }

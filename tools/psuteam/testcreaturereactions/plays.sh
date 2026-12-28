@@ -1,6 +1,6 @@
 # plays.sh <server exe> <port> <story> ... : whole stories (every fight that keeps a way on shut, each wave, the way on as the last one falls: the story team's exitbot.py) with every blow sent as one that throws the creature back (added 2026-12-26)
 . /e/psu-work/env.sh; X=$1; O=$2; shift 2; D=$PSU_RUN/eneplay$O; rm -rf $D; mkdir -p $D
-printf "mongo_uri =\ngame_dir = E:/PSU backups/clad6cr-scratch/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
+printf "sheets_dir = ${PSU_SHEETS:-}\nmongo_uri =\ngame_dir = E:/PSU backups/clad6cr-scratch/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
 export MELTY_NET_DIR="$(cygpath -w $D)" PSU_API_PORT=$O PSU_LOGIN_PORT=$((O+2)) PSU_GAME_PORT=$((O+3)) PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 PSU_TEST_MISSIONS=E:/psu-work/lumia/scenes/work/story_rows.json; unset PSU_MONGO
 python - "$(cygpath -m $D)/throws.py" <<'P'
 import sys; t = open('E:/psu-work/lumia/scenes/tools/exitbot.py', encoding='utf-8').read(); i = t.index('_part=part')

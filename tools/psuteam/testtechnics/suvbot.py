@@ -59,7 +59,8 @@ else:
     C.gauge = 0; fill(C, 500); was = C.gauge
     for k in range(400):
         if blow(C, C.id, foes[k % 3], 0)[3] == 0: break
-    C.drain(.1); r = ask(C, 7); ok('down: the gauge is empty (it held %d)' % was, gauges(r, C)[-1:] == [0], gauges(r, C)); again_in(C)
+    C.drain(.1); r = ask(C, 7); ok('down: the gauge is empty (it held %d)' % was, gauges(r, C)[-1:] == [0], gauges(r, C))
+    q = packet(1, 0x10, 0x3C); q[0x2C:0x34] = struct.pack('<II', C.gid, C.id); q[0x34] = 8; C.send(q); C.until('021B'); C.arrive(); to_counter(C, M['counter']); q = packet(0xC, 1, 48); q[0x2C:0x30] = struct.pack('<I', QUEST); C.send(q); C.until('0C02'); again_in(C)      # by the lobby: since 2026-12-27 who lies lies in the next block, too
     C.gauge = 0; fill(C); A.gauge = 0; fill(A); [o.drain(.05) for o in L]
     for P in (A, C): q = packet(1, 0x10, 0x3C); q[0x2C:0x34] = struct.pack('<II', P.gid, P.id); q[0x34] = 1; P.send(q)
     time.sleep(.4); got = [(len(hears(ps, A)), len(hears(ps, C))) for ps in (o.drain(.3) for o in L)]; ok('two CASTs at once: every game sees both', got == [(1, 1)] * 3, got)

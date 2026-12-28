@@ -1,6 +1,6 @@
 {
  "sheet": "story_partners",
- "about": "Story partners (added 2026-12-23): the game's own computer partners beside a player who plays a mission of category story alone (the originals are party 1-1). The block's script calls them (apc.create, apc.team_into) as it calls the mag, the server answers with their look and weapon. on: false = nobody comes. Their hits on enemies count since 2026-12-24 (Lobby.MateSwing); enemies' hits on them count for nothing.",
+ "about": "Story partners (added 2026-12-23): the game's own computer partners beside a player who plays a mission of category story alone (the originals are party 1-1). The block's script calls them (apc.create, apc.team_into) as it calls the mag, the server answers with their look and weapon. on: false = nobody comes. Their hits on enemies count since 2026-12-24 (Lobby.MateSwing); enemies' hits on them count since 2026-12-27 (LobbyPartnerUp.cs, damage_rules partners_fall).",
  "on": true,
  "seats": [
   4,
@@ -8,6 +8,8 @@
  ],
  "beside": 5.0,
  "heal_reach": 100,
+ "fills_health": ["story-1-part-3-2", "story-4-part-9-2"],
+ "fills_health_about": "Coming into these places fills the partners' health (added 2026-12-27): their zone's row in Sega's quest file has bit 200 at +C (823E42F0). Everywhere else in a mission it stays as it was in the last block.",
  "heal_about": "How far from the player a story partner's Resta or Giresta still reaches them (our choice; added 2026-12-24, 'Yes, let them heal'). The partner brain walks up to whoever it heals first.",
  "cards_about": "Partner cards (added 2026-12-24: 'rehaul the whole partner card system for aoti'): whose card a player gets for finishing a story's second half, with or without its scenes. From Sega's own scripts (cwStoryClearPartnerCard, story numbers 13-22: apc.guildcard_enable). The card is in the party menu's Partner Card list for good; its owner, playing without other players, may have two of them in the party (seats) in any mission that isn't a story's.",
  "cards": [
