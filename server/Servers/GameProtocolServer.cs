@@ -26,6 +26,7 @@ namespace PsuServer.Servers
         public bool GunDrawn;       // the left hand's gun is out: 0104
         public BagItem Used;        // the last item used: the game then reports a hit naming it
         public readonly Dictionary<uint, uint> Laid = new Dictionary<uint, uint>();      // the traps they laid: item id -> code (added 2026-12-26)
+        public DateTime ActedAt, GrindAskedAt;      // their last blow, shot or cast, and when they asked a grind's chance: nothing is taken out of their hands then (LobbyInventory.cs, added 2026-12-29)
         public DateTime UsedAt;     // when: the game's report of an item's hit names no weapon (0xFFFFFFFF), so only a hit soon after counts as the item's
         public sealed class OwnHealth { public string Instance = ""; public int Hp; public Ailments.State Ail; public long At; }
         public OwnHealth Health;      // what they left the last block with, until the next one is there (LobbyOwnHealth.cs, added 2026-12-27); never saved
@@ -87,6 +88,7 @@ namespace PsuServer.Servers
         public bool LoadAnswered = true;    // the game said its map loaded (0814/0815); a party member's game never does (822079B8), only 0808
         public string Instance = "";       // its row in the database
         public string TimedIn = ""; public DateTime InMissionSince = DateTime.UtcNow;      // when they came into the mission TimedIn, its instance (added 2026-12-25)
+        public string RareTold = ""; public Lobby RareDue;      // the run whose rare mission they have been told of, and the block their game is loading that says it (LobbyRare.cs, added 2026-12-29)
         public string Notice = "";         // a line for the chat once the room has loaded (what was given back at login)
         public bool HasPosition;
         public bool ClassPicked;           // picked a class at the Type Counter: the character goes again on the way out
@@ -181,9 +183,9 @@ namespace PsuServer.Servers
                 handlers["0815"] = (s, p) => MapLoaded(s, false);
                 handlers["0808"] = (s, p) => { if (!s.LoadAnswered) MapLoaded(s, s.Lobby != null && HasObjects(s.Lobby.Map)); };
                 handlers["0402"] = (s, p) => { if (!s.Leaving) s.Lobby?.SetState(p); };     // what a block's spawns write as it unloads would land on the next block's slots
-                handlers["0E00"] = (s, p) => { s.Lobby?.NoteHits(p); s.Lobby?.NoteOwnReports(s, p); s.Lobby?.Attack(s, p); s.Lobby?.ShowBrokenBoxes(); if (s.Lobby != null && fights.TryGetValue(s.Lobby, out var f)) { f.Struck(s, p); f.AfterHits(p); } };     // Attack itself is as in 0.6.61
+                handlers["0E00"] = (s, p) => { if (s.Lobby != null && (p = s.Lobby.BoardHits(s, p)) == null) return; s.Lobby?.NoteHits(p); s.Lobby?.NoteOwnReports(s, p); s.Lobby?.Attack(s, p); s.Lobby?.ShowBrokenBoxes(); if (s.Lobby != null && fights.TryGetValue(s.Lobby, out var f)) { f.Struck(s, p); f.AfterHits(p); } };     // Attack itself is as in 0.6.61
                 handlers["0105"] = (s, p) => { if (s.Lobby != null && s.Lobby.IsGrind(s, p)) s.Lobby.Grind(s, p); else if (s.Lobby != null) s.Lobby.ItemUse(s, p); else if (s.Character != null) Lobby.EquipAway(s, p); };     // a grind at a grind counter never reaches ItemUse
-                handlers["0A09"] = (s, p) => s.Lobby?.GrindQuestion(s, p);
+                handlers["0A09"] = (s, p) => { s.GrindAskedAt = DateTime.UtcNow; s.Lobby?.GrindQuestion(s, p); };
                 handlers["0109"] = (s, p) => SavePalette(s, p);
                 Lobby.Reload = ReloadHere;
                 StoryScripts.Warm();      // added 2026-12-24
@@ -195,6 +197,7 @@ namespace PsuServer.Servers
                 handlers["0403"] = (s, p) => s.Lobby?.SwitchA(p);
                 handlers["0404"] = (s, p) => s.Lobby?.SwitchB(s, p);
                 handlers["0F0A"] = (s, p) => ObjectHappened(s, p);
+                foreach (var cmd in Lobby.VehicleCommands) handlers[cmd] = (s, p) => s.Lobby?.VehicleSays(s, p);      // LobbyVehicles.cs (added 2026-12-28)
                 handlers["1112"] = (s, p) => { BossMayStart(s, p); FightFor(s, p, null)?.Asked(); };
                 handlers["1105"] = (s, p) => BossMade(s, p);
                 handlers["1102"] = (s, p) => { var f = FightFor(s, p, "1102"); if (f != null && p.Length >= 0x40) f.Ready(s, R.U16(p, 0x3C)); };
@@ -215,6 +218,7 @@ namespace PsuServer.Servers
                 handlers["0503"] = (s, p) => Moved(s, p, 0x44);
                 handlers["0514"] = (s, p) => Moved(s, p, 0x38);
                 foreach (var cmd in RelayedCommands) handlers[cmd] = (s, p) => s.Lobby?.Relay(s, p);
+                handlers["010F"] = (s, p) => s.Lobby?.MovingAct(s, p);      // passed on as well; a rider's shot is looked at first (LobbyRiderGun.cs, added 2026-12-28)
                 handlers["100A"] = (s, p) => Invite(s, p, PartyInvite.Target(p));
                 handlers["101B"] = (s, p) => Invite(s, p, PartyInviteCard.Target(p));
                 handlers["080C"] = (s, p) => s.Lobby?.PartnerAsked(s, (int)PartnerAsk.Npc(p));      // a mission script's apc.create (the mag)
@@ -234,8 +238,8 @@ namespace PsuServer.Servers
                 storage.LiveAccount = xuid => { lock (sessions) return sessions.Values.Concat(leaving).Where(x => x.Account != null && string.Equals(x.Xuid, xuid, StringComparison.OrdinalIgnoreCase)).OrderByDescending(x => x.Gid).FirstOrDefault()?.Account; };      // rooms and their owners (RoomVisits.cs, added 2026-12-25)
                 Lobby.VisitorsSoFar = c => c.RoomVisitorCount;
                 storage.RoomInUse = room => { lock (sessions) return sessions.Values.Select(x => x.RoomOwner).FirstOrDefault(o => o != null && Lobby.RoomGid(o) == room); };
-                handlers["0102"] = (s, p) => s.Lobby?.PlayerAction(s, p);
-                handlers["0104"] = (s, p) => s.Lobby?.PlayerStance(s, p);
+                handlers["0102"] = (s, p) => { s.ActedAt = DateTime.UtcNow; s.Lobby?.PlayerAction(s, p); };
+                handlers["0104"] = (s, p) => s.Lobby?.PlayerStance(s, s.Character == null ? p : s.Lobby.RiderStance(s, p));      // a rider's held button is looked at first (LobbyRiderGun.cs, added 2026-12-29)
                 casino = new Casino(storage, settings.DataDir);
                 handlers["0D04"] = (s, p) => WorkNumber(s, p);
                 foreach (var cmd in QuietCommands) handlers[cmd] = (s, p) => { };      // replaces any handler above (0.6.205 lost 130D's this way; 1506's is replaced too, as before)
@@ -768,6 +772,7 @@ namespace PsuServer.Servers
             if (WorkNumberAsk.Kind(p) != PartyNumber) { Log.Info(s.Conn.Name + " unhandled 0D04 kind " + WorkNumberAsk.Kind(p)); return; }
             int answer;
             if (WorkNumberAsk.Id(p) == Nanoblast.AskNumber) answer = NanoPicked(s, (int)WorkNumberAsk.Value(p));      // the type clerk's (added 2026-12-27)
+            else if (WorkNumberAsk.Id(p) == Races.AskNumber) answer = s.Lobby?.RaceNews(s) ?? 0;      // a race's news routine (added 2026-12-28)
             else try { answer = casino.Answer(s, WorkNumberAsk.Op(p), WorkNumberAsk.Id(p), (int)WorkNumberAsk.Value(p), (code, name) => s.Lobby.GivePrize(s, code, name)); }
             catch (Exception e) { Log.Warn(s.Character?.Name + "'s casino question " + WorkNumberAsk.Id(p) + " failed: " + e.Message); answer = -1; }
             s.Conn.Send(WorkNumberAnswer.Build(s.Lid, s.Gid, WorkNumberAsk.Name(p), WorkNumberAsk.Kind(p), WorkNumberAsk.Op(p), WorkNumberAsk.Spare(p), WorkNumberAsk.Id(p), WorkNumberAsk.Spare2(p), (uint)answer));
@@ -893,11 +898,22 @@ namespace PsuServer.Servers
                 var typeDoor = Zones.Doors.FirstOrDefault(d => d.Only == "new-character");
                 if (typeDoor != null) c.Map = typeDoor.Place;
             }
+            if (TestLevels.Length > 0) StartAt(c);
             s.Account.Characters.Add(c);
             storage.Save(s.Account);
             Log.Info(s.Conn.Name + " created character \"" + name + "\" in slot " + slot + ", job " + block[BagFile.JobAt] + (chosen != null ? " (" + chosen.Name + ": " + string.Join(", ", given) + ")" : "") + (storage.UsingMongo ? " (saved to MongoDB)" : ""));
             if (chosen != null) Melty.Pass("class-picked");
             Melty.Pass("character-created");
+        }
+
+        /// <summary>Practice servers only: PSU_TEST_LEVEL="100" or "NAME:99,100" is the level a new character starts at (added 2026-12-29).</summary>
+        static readonly string TestLevels = Environment.GetEnvironmentVariable("PSU_TEST_LEVEL") ?? "";
+        static void StartAt(Character c)
+        {
+            string of = TestLevels.Split(',').FirstOrDefault(x => x.StartsWith(c.Name + ":")) ?? TestLevels.Split(',').FirstOrDefault(x => !x.Contains(":"));
+            if (of == null || !int.TryParse(of.Split(':').Last(), out int level) || level < 2 || level > Zones.Levels[0].Length) return;
+            c.Level = level;
+            c.Exp = Zones.Levels[0][level - 1][0];
         }
 
         void SaveOptions(Session s, byte[] p)
@@ -964,6 +980,7 @@ namespace PsuServer.Servers
             // A mission or a removed map is never resumed; the Colony is the safe fallback.
             var previous = p.Length == CharacterSelect.Size && p[49] != 0;
             var saved = LastField(c);
+            if (!MayBeIn(s, saved, c)) saved = null;      // it has a level now that they don't have yet: the Colony, a Braver back in their own type (added 2026-12-29)
             s.RoomOwner = null;
             s.Going = previous ? (saved ?? ColonyMap) : RoomOf(c);      // which of its rooms is worked out again on entering
             if (!previous) c.Spots.Remove(s.Going.Id);
@@ -1026,7 +1043,7 @@ namespace PsuServer.Servers
             int music = map.Kind == ZoneFiles.MissionKind && mission != null ? storage.MissionMusic(mission, map) : -1;      // the mission's music in MongoDB, if it says one
             if (map.Kind == ZoneFiles.MissionKind) map = MissionLayouts.Pick(map, instance, mission?.Rank);      // this run's layout of the block (added 2026-12-23)
             var fresh = new Lobby(map, storage, music) { Command = ChatCommand, Debug = settings.DebugOverlay };
-            var loot = map.Kind == ZoneFiles.MissionKind && mission != null ? storage.MissionLoot(mission.City, mission.Id) : null;
+            var loot = map.Kind == ZoneFiles.MissionKind && mission != null ? RareMissions.Loot(instance, mission, storage.MissionLoot(mission.City, mission.Id)) : null;      // a rare one's own (added 2026-12-29)
             lock (lobbies)
             {
                 if (lobbies.TryGetValue(key, out l)) return l;
@@ -1067,6 +1084,7 @@ namespace PsuServer.Servers
                 foreach (var b in blocks) lobbies.Remove(b.Key);
             }
             MissionLayouts.Forget(instance);
+            RareMissions.Forget(instance);
         }
 
         List<Lobby> BlocksOfNow(string instance) { lock (lobbies) return BlocksOf(instance); }
@@ -1088,6 +1106,7 @@ namespace PsuServer.Servers
             }
             foreach (var city in Counters.Rows.Select(r => r.City).Distinct()) storage.DeleteMissionInstance(city, instance);     // its row is under its counter's city
             MissionLayouts.Forget(instance);
+            RareMissions.Forget(instance);
             lock (backs) backs.Remove(instance);
             lock (clad6Runs) clad6Runs.Remove(instance);
             Log.Info("instance " + instance + " cleaned up");
@@ -1116,6 +1135,16 @@ namespace PsuServer.Servers
         /// <summary>The copy of a place this player goes to; a room: its owner's (added 2026-12-25).</summary>
         Lobby CopyFor(Session s, Zones.Map map) => CopyOf(map, map.Kind == RoomKind ? s.RoomOwner ?? s.Character : s.Character, who: s);
         static Zones.Map Clad6Map { get { return Zones.Maps.FirstOrDefault(m => m.Id == Clad6Id && ImportedMissions.MapInGame(m.File)); } }      // only when its map copy is in the game, as SendFloors checks (added 2026-12-22)
+        /// <summary>
+        /// Whether this character may be there: a place with a min_level (zones.json: Clad 6, 100) is neither listed nor reached below it, and its counter's missions
+        /// are not joined through the party either. Added 2026-12-29, the user: 'locking PSPI's location for clad 6 behind level 100 ... It will not show it in the my room until you reach level 100'.
+        /// </summary>
+        bool MayBeIn(Session s, Zones.Map map, Character of = null) => map == null || map.MinLevel <= 0 || (of ?? s.Character) == null || (of ?? s.Character).Level >= map.MinLevel || settings.HostAnyLevel && OnThisPc(s);
+        /// <summary>The host's own game: it reaches the server from this very PC (server.ini host_any_level, added 2026-12-29).</summary>
+        static bool OnThisPc(Session s) => (s.Conn?.Name ?? "").Contains(" 127.0.0.1:");
+        static string OnlyFrom(Zones.Map map) => map.Menu + " opens at level " + map.MinLevel + ".";
+        /// <summary>The place a run belongs to when it was taken at a counter there (clad6Runs): Clad 6, else null.</summary>
+        Zones.Map PlaceOfRun(string instance) { lock (clad6Runs) return clad6Runs.Contains(instance ?? "") ? Zones.Maps.FirstOrDefault(m => m.Id == Clad6Id) : null; }
         static Zones.Map TerminalMap { get { return Zones.Maps.FirstOrDefault(m => m.Id == TerminalId); } }
 
         /// <summary>The game finished reading the character: put them where they were, or where they chose to go.</summary>
@@ -1126,6 +1155,7 @@ namespace PsuServer.Servers
             if (s.RoomOwner != null) s.RoomOwner = storage.RoomHostOf(Lobby.RoomGid(s.RoomOwner)).Owner ?? s.RoomOwner;      // the owner may have come into the game on the way here (added 2026-12-25)
             var map = s.Going ?? Zones.Maps.FirstOrDefault(m => m.Id == s.Character.Map && m.Kind != ZoneFiles.MissionKind) ?? ColonyMap;
             s.Going = null;
+            if (!MayBeIn(s, map)) { Log.Info(s.Conn.Name + " may not be in " + map.Name + " yet: to the Colony"); map = ColonyMap; }      // saved there before it had a level (added 2026-12-29)
             if (map.Kind == RoomKind) map = RoomOf(s.RoomOwner ?? s.Character, s.Character); else s.RoomOwner = null;      // the room as it is now: bought up or not (added 2026-12-25)
             s.Lobby = CopyFor(s, map);
             s.Lobby.Enter(s);
@@ -1143,6 +1173,7 @@ namespace PsuServer.Servers
             if (LiftHere(s, p) != null) { SendFloors(s); return; }      // a lift button: the other floors (added 2026-12-21)
             var entries = new List<byte[]>();
             var clad6 = Clad6Map;
+            if (!MayBeIn(s, clad6)) clad6 = null;      // not shown below its level (added 2026-12-29)
             if (s.Lobby.Map.Kind == RoomKind)
             {
                 entries.Add(LobbyEntry(ColonyUni, ColonyMap));
@@ -1304,6 +1335,7 @@ namespace PsuServer.Servers
                 if (s.BagStale && Lobby.SendBag(s)) return;        // the disks are done: one reload, and this step belonged to the old place
             }
             s.Lobby.Moved(s, p, posAt);
+            s.Lobby.OnFoot(s);      // a race's lines (added 2026-12-28)
             s.Lobby.NearKeys(s);
             s.Lobby.Relay(s, p);
             if (settings.DebugOverlay) WatchSpawns(s);
@@ -1339,6 +1371,12 @@ namespace PsuServer.Servers
         /// <summary>Takes a player to a place. Through an exit they arrive at its far end, and the top of the stairs is not kept as a spot to come back to.</summary>
         void Travel(Session s, Zones.Map to, Zones.Exit through = null, Character room = null)
         {
+            if (!MayBeIn(s, to))      // whatever brought them: a list from before, a door (added 2026-12-29)
+            {
+                Log.Info(s.Conn.Name + " may not go to " + to.Name + " below level " + to.MinLevel);
+                Lobby.Say(s, OnlyFrom(to));
+                to = ColonyMap; through = null; room = null;
+            }
             s.Going = to;
             if (to.Kind != ZoneFiles.MissionKind) s.Character.Gauge = 0;      // before the character goes out for the new place (LobbySuv.cs, added 2026-12-27)
             s.RoomDue = to.Kind == RoomKind && s.Lobby.Map.Kind == RoomKind;
@@ -1525,7 +1563,7 @@ namespace PsuServer.Servers
         }
 
         /// <summary>The counter's list comes from the database every time, so a change there shows the next time someone opens it.</summary>
-        List<Counters.Mission> MissionsAt(Session s) => WithDiscs(s, InfinityRanks.Shown(MissionsHere(s)));       // Clad 6's (Infinity) missions with the PSP's own ranks (added 2026-12-25)
+        List<Counters.Mission> MissionsAt(Session s) => WithDiscs(s, InfinityRanks.Shown(MissionsHere(s).Where(m => !RareMissions.Hidden(m)).ToList()));      // without those that come only as rare ones; nor can they be asked for (Picked; added 2026-12-29)       // Clad 6's (Infinity) missions with the PSP's own ranks (added 2026-12-25)
 
         List<Counters.Mission> MissionsHere(Session s)
         {
@@ -1803,6 +1841,13 @@ namespace PsuServer.Servers
             s.Lobby.Enter(s);
         }
 
+        /// <summary>Sega's rules of the race: no partner characters, and one player alone in the single player mode (added 2026-12-28).</summary>
+        static string RaceRefuses(Session s, Counters.Mission m)
+        {
+            var members = Party.Of(s);
+            return Party.Size(members) > members.Count ? "No partner characters in this race." : members.Count > m.PartyMax ? "This is for " + m.PartyMax + " player" + (m.PartyMax > 1 ? "s" : "") + " only." : null;
+        }
+
         void StartMission(Session s, byte[] p)
         {
             uint quest = MissionStartRequest.Quest(p);
@@ -1812,12 +1857,13 @@ namespace PsuServer.Servers
             var leader = LeaderInMission(s);
             if (leader != null && s.Counter != null)
             {
+                if (!MayJoin(s, leader)) { s.Conn.Send(MissionStartReply.Build(s.Lid, s.Gid, MissionNotMet)); return; }
                 JoinPartyMission(s, leader);
                 s.Conn.Send(MissionStartReply.Build(s.Lid, s.Gid, 0));
                 return;
             }
             var m = s.Counter == null ? null : Picked(s, quest);
-            if (m != null && s.Held != null && s.Held.Mission.Quest == m.Quest && BlocksOfNow(s.Held.Instance).Count > 0)
+            if (m != null && s.Held != null && (s.Held.Mission.Quest == m.Quest || RareMissions.PickedFor(s.Held.Instance) == m.Quest) && BlocksOfNow(s.Held.Instance).Count > 0)
             {
                 var held = s.Held;      // the mission they went back to the lobby from when down: the same run, every block as they left it
                 s.Held = null;
@@ -1826,7 +1872,7 @@ namespace PsuServer.Servers
                 s.Instance = held.Instance;
                 var again = CounterFiles.MissionFile(s.Mission, s.Counter);
                 s.Conn.Send(MissionSetup.Build(s.Gid));
-                s.Conn.Send(MissionQuest.Build(s.Gid, quest, (uint)again.Length, again));
+                s.Conn.Send(MissionQuest.Build(s.Gid, (uint)s.Mission.Quest, (uint)again.Length, again));
                 s.Conn.Send(MissionStartReply.Build(s.Lid, s.Gid, 0));
                 Log.Info(s.Conn.Name + " goes back into " + s.Mission.Title + ", instance " + s.Instance + " (left when down)");
                 Melty.Pass("mission-resumed");
@@ -1838,13 +1884,23 @@ namespace PsuServer.Servers
                 s.Conn.Send(MissionStartReply.Build(s.Lid, s.Gid, MissionNotMet));
                 return;
             }
+            RareMissions.Rule rare = null;
+            if (Races.Is(m) && RaceRefuses(s, m) is string no)      // added 2026-12-28
+            {
+                Lobby.Say(s, no);
+                s.Conn.Send(MissionStartReply.Build(s.Lid, s.Gid, MissionNotMet));
+                return;
+            }
+            var picked = m;      // now and then it turns out to be another one, for the whole party (added 2026-12-29)
+            m = (IsSim(s.Xuid) ? null : RareMissions.Roll(picked, s.Character.Level, Party.Of(s).Select(x => x.Conn).ToList(), x => storage.Missions(x.City).FirstOrDefault(y => y.Id == x.Id), out rare)) ?? picked;
             ReleaseHeld(s);                    // another mission: the one left when down closes
             DropUnvisited(s.Instance, s);      // a mission started before and never gone into
             s.Mission = m;
             s.Instance = storage.StartMissionInstance(string.IsNullOrEmpty(m.City) ? s.Counter.City : m.City, m, s.Xuid, s.Character.Name);      // the GUARDIANS counter lists every city's
+            if (rare != null) { RareMissions.Began(s.Instance, rare, picked); Log.Info("rare missions: " + picked.Title + " is " + m.Title + " for " + s.Character.Name + (Party.Of(s).Count > 1 ? "'s party of " + Party.Of(s).Count : "")); Melty.Pass("rare-mission"); }
             var file = CounterFiles.MissionFile(m, s.Counter);
             s.Conn.Send(MissionSetup.Build(s.Gid));
-            s.Conn.Send(MissionQuest.Build(s.Gid, quest, (uint)file.Length, file));
+            s.Conn.Send(MissionQuest.Build(s.Gid, (uint)m.Quest, (uint)file.Length, file));
             s.Conn.Send(MissionStartReply.Build(s.Lid, s.Gid, 0));
             if (s.Counter.BackHere && s.Door != null) lock (backs) backs[s.Instance] = s.Door;
             if (NewClass.Counter(s.Counter.Number)) lock (clad6Runs) clad6Runs.Add(s.Instance);
@@ -1852,6 +1908,22 @@ namespace PsuServer.Servers
             if (ZoneStart.BlocksAtStart) BuildBlocks(s, m);
             Melty.Pass("mission-started");
             foreach (var member in Party.Of(s).Where(x => x != s && x.Counter != null)) JoinPartyMission(member, s);
+        }
+
+        /// <summary>Whether a member may go with the leader into this run: one taken in Clad 6 only from its level (added 2026-12-29).</summary>
+        bool MayJoin(Session s, Session leader)
+        {
+            if (RareMissions.Of(leader.Instance) != null && !RareMissions.HasMaps(s.Conn, leader.Mission.Quest))      // it came by luck, and their game may not have its maps: better told than left hanging (added 2026-12-29)
+            {
+                Log.Info(s.Conn.Name + " may not follow " + leader.Character?.Name + " into " + leader.Mission.Title + ": their game hasn't said that it has its maps");
+                Lobby.Say(s, "Your party found a rare mission whose maps your game lacks.");
+                return false;
+            }
+            var place = PlaceOfRun(leader.Instance);
+            if (MayBeIn(s, place)) return true;
+            Log.Info(s.Conn.Name + " may not follow " + leader.Character?.Name + " into " + leader.Mission?.Title + " below level " + place.MinLevel);
+            Lobby.Say(s, OnlyFrom(place));
+            return false;
         }
 
         /// <summary>
@@ -1863,7 +1935,7 @@ namespace PsuServer.Servers
         void JoinPartyMission(Session s, Session leader)
         {
             var m = leader.Mission;
-            if (m == null || s.Counter == null || s.Character == null || s.Lobby != null) return;
+            if (m == null || s.Counter == null || s.Character == null || s.Lobby != null || !MayJoin(s, leader)) return;
             s.Mission = m;
             s.Instance = leader.Instance;
             var file = CounterFiles.MissionFile(m, leader.Counter ?? s.Counter);
@@ -2144,8 +2216,9 @@ namespace PsuServer.Servers
         void MapLoaded(Session s, bool mission)
         {
             s.LoadAnswered = true;
+            s.Lobby?.RareArrives(s);      // LobbyRare.cs (added 2026-12-29)
             s.Lobby?.HealthArrives(s);      // LobbyOwnHealth.cs (added 2026-12-27)
-            if (s.Lobby != null && s.Lobby.Map.Kind == ZoneFiles.MissionKind) s.Lobby.HasArrived();      // the mission's clock (LobbyTimes.cs, added 2026-12-27)
+            if (s.Lobby != null && s.Lobby.Map.Kind == ZoneFiles.MissionKind) s.Lobby.HasArrived(s);      // the mission's clock (LobbyTimes.cs, added 2026-12-27)
             SendBagIds(s);
             if (s.TypeSheetDue && s.Lobby != null)
             {
@@ -2153,6 +2226,7 @@ namespace PsuServer.Servers
                 s.Lobby.TypeChanged(s, new List<BagItem>());
             }
             if (s.Lobby != null && s.Lobby.Map.Kind != RoomKind) SayType(s);
+            s.Lobby?.ShowVehicles(s);      // added 2026-12-28
             if (!mission) { s.Lobby?.ShowGround(s); s.Lobby?.LoanCheck(s); return; }      // a lent tool goes back (added 2026-12-25)
             s.Leaving = false;
             s.Lobby?.SendState(s);

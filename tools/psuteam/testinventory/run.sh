@@ -1,0 +1,6 @@
+# run.sh <folder of PSUPrivateServer.exe> <"Player Account Manager.exe"> [first port] [json] [levels | rush <seconds>]: inventorybot.py on practice servers of its own (added 2026-12-29; mongo.sh start for the database; without json: with a database PSUCopyInv<port>)
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); O=${3:-46100}; for i in 0 1 2 3; do netstat -ano | grep -q ":$((O+i)) .*LISTEN" && { echo "port $((O+i)) is in use, another test runs there"; exit 1; }; done
+export PSU_RUN_W=$(cygpath -m $PSU_RUN) ITEMS="${ITEMS:-E:/Emulators/Xbox 360/Xenia PSU Private EMU/dev/Imported Items.json}" PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1; unset PSU_MONGO; W=$PSU_RUN_W/invrows$O.json; B=$PSU_RUN/invbeside$O; mkdir -p $B; cp "$2" "$B/Manager.exe"
+cp "$2" "$B/Player Account Manager.exe"; /c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe -nologo -out:"$(cygpath -w $B)\\Beside.exe" -r:"$(cygpath -w "$B")\\Player Account Manager.exe" "$(cygpath -w $HERE/Beside.cs)" || exit 1; rm "$B/Manager.exe"
+FOE_HP=4000 python -X utf8 $HERE/../testunused/rows.py "$W" 5
+nice -n 19 python -u -B -X utf8 $HERE/inventorybot.py "$(cygpath -m "$1")" "$PSU_TESTER" $O "$W" "$(cygpath -m $B)" "${@:4}"; r=$?; rm -rf "$W" "$B"; exit $r

@@ -1,0 +1,25 @@
+{
+ "sheet": "rare_missions",
+ "about": "Rare missions (added 2026-12-29, the user: 'in the mission unsafe passage let's have it where the mission has a 10% chance of it becoming plant recovery ... It will also play a opening sound saying rare mission found'; 'Only as a rare one'; 'be sure to also add in that functionality into the level editor as well'). Whoever starts the mission at its counter gets, with the chance given, the other one instead, at the same rank, the whole party together. These rows are the server's own; what the Level Editor saves with a mission (its document's rareMission and onlyRare) counts instead. on: 0 = no rare missions at all; then those of only_rare show at their counters again. rare_mission_percent in server.ini takes the place of every rule's chance (100 to see one at once, 0 for none).",
+ "on": 1,
+ "rows": [
+  {"id": "unsafe-passage", "mission": "Unsafe Passage", "into": "Plant Recovery", "percent": 10.0, "sound": 98, "words": "Rare mission found!"}
+ ],
+ "only_rare": [
+  {"id": "plant-recovery", "mission": "Plant Recovery", "meaning": "in no counter's list and not to be asked for, only by a rule above; as long as no rule leads to it, it shows again"}
+ ],
+ "sounds": [
+  {"id": -1, "name": "No sound", "file": ""},
+  {"id": 98, "name": "Signal: Mystery", "file": "xa_SIGNAL_MISTERY", "seconds": 6.6},
+  {"id": 99, "name": "Signal: Event", "file": "xa_SIGNAL_IVENT", "seconds": 7.2},
+  {"id": 97, "name": "Signal: Affair", "file": "xa_SIGNAL_AFFIAR", "seconds": 6.0},
+  {"id": 100, "name": "Signal: Progress", "file": "xa_SIGNAL_PGR", "seconds": 6.1},
+  {"id": 101, "name": "Signal: Cleared", "file": "xa_SIGNAL_CLEARED", "seconds": 7.0},
+  {"id": 0, "name": "Mission start", "file": "xa_QUEST_IN", "seconds": 3.9},
+  {"id": 1, "name": "Party joined", "file": "xa_JOIN_PARTY", "seconds": 4.3},
+  {"id": 2, "name": "Event item", "file": "xa_GET_IVENT_ITEM", "seconds": 3.7},
+  {"id": 3, "name": "Level up", "file": "xa_LEVEL_UP", "seconds": 2.0},
+  {"id": 4, "name": "Type level up", "file": "xa_LEVEL_UP_JOB", "seconds": 2.5}
+ ],
+ "sounds_about": "Jingles of xa_SoundAdx.afs, a file of the beta's own disc, by their place in it: sound.play_jingle (822F8080 -> 822DCEC8) takes the number, up to 128. No game on this PC (beta, full game and AOTI on the PC, 3,394 sounds) has a voice or a jingle for a rare mission. Mystery is what Sega's own scripts play when something strange begins (three scenes of the full game's story, by its shared routine cw_Se_Play_Jingle)."
+}

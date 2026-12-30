@@ -62,6 +62,7 @@ namespace PsuServer.Data
             List<Dictionary<string, object>> missions;
             try { missions = db.All(MissionList); }
             catch (Exception e) { Log.Warn("imported missions: " + MissionList + " unreadable (" + e.Message + ")"); return; }
+            RareMissions.Read(missions);      // which may turn into another, and which come only so (added 2026-12-29)
             sharedCounters.Clear();
             CustomModelMaps.BeginLoad();
             foreach (var m in missions)
@@ -128,6 +129,8 @@ namespace PsuServer.Data
             public HashSet<string> GoalsAny = new HashSet<string>();
             public Dictionary<string, int> BoxesAfter = new Dictionary<string, int>();
             public Dictionary<string, string> DoorsAfter = new Dictionary<string, string>();
+            public Dictionary<string, Races.Race> Races = new Dictionary<string, Races.Race>();      // by place (added 2026-12-28)
+            public Dictionary<string, List<Vehicles.Spot>> Vehicles = new Dictionary<string, List<Vehicles.Spot>>();      // by place (added 2026-12-28)
             public Dictionary<string, string> FencesAfter = new Dictionary<string, string>();      // fight fence -> the spawn whose group opens it (added 2026-12-21)      // fight door -> the spawn whose group opens it (added 2026-12-21)
         }
 
@@ -303,6 +306,8 @@ namespace PsuServer.Data
                     Id = slug + "-" + (i + 1), Quest = quest, Zone = i, Area = area, MapId = mapId, Entry = 0, File = file, Name = Text(m, "location", name), Kind = ZoneFiles.MissionKind,
                     Menu = Clip(Text(m, "location", name), 15), Title = Text(b, "title", "Block " + (i + 1)), Music = I(b, "music", -1),
                     X = F(b, "x"), Y = F(b, "y"), Z = F(b, "z"), Dir = F(b, "facing"), Init = new uint[] { 0x50006, 0x1, 0x400, 0x100, 0x1400 } });
+                r.Vehicles[slug + "-" + (i + 1)] = Vehicles.Read(List(b, "vehicles"), (d, k) => F(d, k), i + 1);      // the block's vehicles (added 2026-12-28)
+                r.Races[slug + "-" + (i + 1)] = Races.Read(b.TryGetValue("race", out var course) ? course as Dictionary<string, object> : null, (d, k) => F(d, k), i + 1);
             }
             // a boss row that names a map (sheets/bosses.json, map) counts only while its place is on it: a mission's blocks can be put in another order, and both orders have their rows (added 2026-12-25)
             if (Zones.Bosses.Any(x => x.Map != null && r.Maps.Any(p => p.Id == x.Place && p.File != x.Map)))
@@ -318,7 +323,7 @@ namespace PsuServer.Data
                 int at = Array.IndexOf(Ranks, rank);
                 if (at < 0) throw new Exception("rank \"" + rank + "\" (C, B, A, S or S2)");
                 r.Missions.Add(new Counters.Mission {
-                    Id = slug + "-" + rank.ToLowerInvariant(), City = city, Group = name, Rank = rank, Title = name + " " + rank, Location = Text(m, "location", name),
+                    Id = slug + "-" + rank.ToLowerInvariant(), City = city, Group = name, Rank = rank, Title = Text(k, "title", name + " " + rank), Location = Text(m, "location", name),
                     Orders = Text(m, "orders", "Clear the area."), ClearText = Text(m, "clearText", "Mission cleared!"), Counter = I(m, "counter"), Order = Ranks.Length - 1 - at,
                     Quest = quest + at, RequiredLevel = I(k, "requiredLevel"), EnemyLevel = Math.Max(1, I(k, "enemyLevel", 1)), Difficulty = at, PartyMin = Math.Max(1, I(k, "partyMin", 1)),
                     PartyMax = Math.Min(6, Math.Max(1, I(k, "partyMax", 6))), Reward = I(k, "reward"), HpPercent = Boost(k, "hpPercent", at), DamagePercent = Boost(k, "damagePercent", at), ExpPercent = Math.Max(1, I(k, "expPercent", 100)) });
@@ -743,6 +748,12 @@ namespace PsuServer.Data
                     after = g.Id;
                     key = -1;
                 }
+                else if (Text(f, "opensWith") == "race")      // a race's start fence: no key, no terminal, the server opens it (added 2026-12-28)
+                {
+                    if (!r.Races.TryGetValue(place, out var race) || race == null) throw new Exception("laser fence " + raw + " opens with a race, block " + block + " has none");
+                    after = "";
+                    key = -1;
+                }
                 else if (key < 0 || key >= Zones.KeyKinds) throw new Exception("laser fence " + raw + ": its key must be 0-12");
                 int n = count.TryGetValue(place, out int c) ? c : 0;
                 if (n >= FenceFlags) throw new Exception("block " + block + ": at most " + FenceFlags + " laser fences");
@@ -750,7 +761,8 @@ namespace PsuServer.Data
                 var t = f.TryGetValue("terminal", out var to) ? to as Dictionary<string, object> : null;
                 if (t == null && after == null) throw new Exception("laser fence " + raw + " has no terminal");
                 t = t ?? new Dictionary<string, object>();
-                if (after != null) r.FencesAfter[slug + "-" + raw] = after;
+                if (after == "") r.Races[place].Fence = FirstFenceFlag + n;
+                else if (after != null) r.FencesAfter[slug + "-" + raw] = after;
                 r.Fences.Add(new Zones.Fence { Id = slug + "-" + raw, Place = place, Model = I(f, "model"), Wall = I(f, "wall"), Key = key, Flag = FirstFenceFlag + n, TerminalModel = after != null ? -1 : I(t, "model"),
                     AX = F(f, "x"), AY = F(f, "y"), AZ = F(f, "z"), BX = F(f, "x2"), BY = F(f, "y2"), BZ = F(f, "z2"),
                     TX = F(t, "x"), TY = F(t, "y"), TZ = F(t, "z"), TRy = F(t, "facing"), Reach = F(f, "reach", 30) });
@@ -917,7 +929,7 @@ namespace PsuServer.Data
                 int at = Array.IndexOf(Ranks, rank);
                 if (at < 0) throw new Exception("rank \"" + rank + "\" (C, B, A, S or S2)");
                 var was = own.FirstOrDefault(x => x.Rank == rank);
-                var row = was != null ? Clone(was) : new Counters.Mission { Id = slug + "-" + rank.ToLowerInvariant(), City = city, Group = name, Rank = rank, Title = name + " " + rank,
+                var row = was != null ? Clone(was) : new Counters.Mission { Id = slug + "-" + rank.ToLowerInvariant(), City = city, Group = name, Rank = rank, Title = Text(k, "title", name + " " + rank),
                     Order = Ranks.Length - 1 - at, Quest = quest + at, Difficulty = at, Location = c.Location, Orders = c.Orders, ClearText = c.ClearText, Counter = c.Counter };
                 row.Location = Text(m, "location", row.Location); row.Orders = Text(m, "orders", row.Orders); row.ClearText = Text(m, "clearText", row.ClearText);
                 row.Counter = I(m, "counter", row.Counter);
@@ -1140,6 +1152,8 @@ namespace PsuServer.Data
             foreach (var kv in r.BoxesAfter) BoxesAfter[kv.Key] = kv.Value;
             foreach (var kv in r.DoorsAfter) DoorsAfter[kv.Key] = kv.Value;
             foreach (var kv in r.FencesAfter) FencesAfter[kv.Key] = kv.Value;
+            foreach (var kv in r.Vehicles) Vehicles.Set(kv.Key, kv.Value);
+            foreach (var kv in r.Races) Races.Set(kv.Key, kv.Value);      // added 2026-12-28
             ImportedRewards.AddRange(r.Rewards);
             npcs.AddRange(r.Npcs);
         }

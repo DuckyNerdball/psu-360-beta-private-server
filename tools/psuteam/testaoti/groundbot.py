@@ -18,7 +18,7 @@ DROP, FLOOR, PICK = (0x3E, 0x6C, 0x84), (0x2E, 0x5C, 0x74), 0x3C      # name, de
 grind_, element_ = (lambda b: b[0x12] >> 4), (lambda b: (b[0x14], b[0x15])); code_ = lambda b: int.from_bytes(b[4:8], 'big'); G = {c: v for c, _, _, v in THINGS}
 def shown(b, detail=None):      # what the game reads of it: grind, element and its percent (a critical's percent counts on top), full PP less what is used
     v = G[code_(b)]; el = v.get('Element', 0); own_ = not el or element_(b) == (el, v['ElementPercent'] + (v.get('CritElement', 0) if v.get('Grind') else 0)); used = int.from_bytes(b[0xC:0xE], 'little') - int.from_bytes(b[0xE:0x10], 'little')
-    return grind_(b) == v.get('Grind', 0) and own_ and (code_(b) >> 24 != 1 or abs(used) == v.get('PpUsed', 0)) and (detail is None or not el or (detail[0xF], detail[0x10]) == (el, v['ElementPercent']))
+    return grind_(b) == v.get('Grind', 0) and own_ and (code_(b) >> 24 != 1 or abs(used) == v.get('PpUsed', 0)) and (detail is None or not el or ((detail[0x10] & 15, detail[0x11]) if code_(b) >> 24 == 2 else (detail[0xF], detail[0x10])) == (el, v['ElementPercent']))      # a shield has it elsewhere (2026-12-29)
 def put_down(P, item, n, k):
     q = packet(1, 5, 80); q[0x2C:0x30] = struct.pack('<I', P.gid); q[0x35] = 5; q[0x3C:0x40] = struct.pack('<I', n); q[0x40:0x4C] = struct.pack('<3f', 10 + k * 3, 0, 5)
     if item is None: q[0x37] = 0x12

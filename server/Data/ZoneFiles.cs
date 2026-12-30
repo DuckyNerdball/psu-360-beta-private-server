@@ -157,7 +157,7 @@ namespace PsuServer.Data
             var mission = Counters.Missions.FirstOrDefault(m => m.Quest == questId);
             if (mission == null) return null;
             var lines = new List<string> { mission.Group, mission.ClearText };
-            lines.AddRange(InfinityRanks.Labels(mission) ?? MissionTimes.Labels(mission) ?? Loot.ScoreLines().Select(r => r.Label));
+            lines.AddRange(Races.Labels(mission) ?? InfinityRanks.Labels(mission) ?? MissionTimes.Labels(mission) ?? Loot.ScoreLines().Select(r => r.Label));
             return new NblFile { Name = "text_result.bin", Data = TextBin(lines) };
         }
 
@@ -240,7 +240,7 @@ namespace PsuServer.Data
                 w.U16(0);
                 w.U8((byte)Math.Min(255, EnemyLevelOf(questId)));        // enemy level: the game names and makes its enemies at it
                 w.U8(LobbyDecorations.Of(z.First()));      // +0xB the lobby's decoration (8216D464, signed: 0xFF none, 0-15 xf_ob_<name>.nbl): sheets/lobby_decorations.json, added 2026-12-22
-                w.U32(z.First().Kind == PlanetSelect.Kind ? CounterZoneFlags : LobbyZoneFlags);      // the spaceport's is 0x100 on Sega's server and in Extra Mode (added 2026-12-27)
+                w.U32(z.First().Kind == PlanetSelect.Kind ? CounterZoneFlags : LobbyZoneFlags | z.Aggregate(0u, (bits, m) => bits | Vehicles.ZoneBit(m.Id)));      // Vehicles: the kind of vehicle to load (added 2026-12-28); the spaceport's is 0x100 on Sega's server and in Extra Mode (added 2026-12-27)
                 w.Ptr(setsPtr[z.Key]);
                 w.U32(first.Kind == MissionKind && Zones.Spawns.Any(s => z.Any(m => m.Id == s.Place)) ? ZoneHasEnemies : 0);
                 w.Zero(start + ZoneSize - w.Position);
@@ -330,7 +330,8 @@ namespace PsuServer.Data
             w.U16(b.FlagEnd);                   // +8 set when the fight is over, or at once with no boss
             w.U16(b.Variant);                   // +0xA (added 2026-12-23) 65535: the boss speaks, and Adahna Degahna and Magas Maggahna (ctor 8214B980) show the other of their two pilot parts; anything else is silent
             w.U8((byte)(b.Kind + 1));           // +0xC the boss table's row + 1 (82175B50 takes it less one); 8239EF28 gets it at the defeat
-            w.Zero(3);                          // +0xD..+0xF, each less one goes into the boss's description (only passed along in messages)
+            w.U8((byte)b.Look);                 // +0xD which body it has on that row's program (sheets/boss_looks.json, added 2026-12-27); 0 its own, and the game only passes it along
+            w.Zero(2);                          // +0xE, +0xF, each less one goes into the boss's description (only passed along in messages)
             w.U32(unchecked((uint)(SceneInGame(b.Cutscene) ? b.Cutscene : -1)));     // +0x10 the scene the boss plays at its entrance, +0x14 the one at its death: ids of the scene table 82726130, -1 none (821765B8 hands both
             w.U32(unchecked((uint)(SceneInGame(b.DefeatScene) ? b.DefeatScene : -1)));  // to the boss, 82172718 loads them; one the pack doesn't hold is a disc error, so it isn't sent); as in the full game's gates, added 2026-12-23
             w.U16(b.SaveBit);                   // +0x18 the save's boss-defeated bit (82207F18), 65535 none
@@ -621,7 +622,7 @@ namespace PsuServer.Data
             w.U32((uint)warpCount);
             enter(w);
             leave(w);
-            w.U32(look.Options);
+            w.U32(look.Options | Races.Options(questId));      // a race: the game's own stopwatch (added 2026-12-28)
             w.Zero(0x20);
             w.U32((uint)look.Reward);
             w.U16(look.Picture >= 0 ? look.Picture : 0xFFFF);      // the loading picture (was always 0xFFFF; added 2026-12-22: AotiLoadingPicture)
@@ -926,10 +927,10 @@ namespace PsuServer.Data
         public sealed class PartnerCall { public int Npc, Slot; public float X, Y, Z, Dir; public bool Story; public Zones.Map Onward; public PartnerCall Next; }      // Next: another one called after it (story partners); Story: the block's staged scenes play first; Onward: then the game goes to this block by itself; Npc 0: nobody to call (added 2026-12-23)
 
         /// <summary>The zone of one block, that block as this run lays it out (MissionLayouts, added 2026-12-23).</summary>
-        public static byte[] ZoneNbl(Zones.Map at, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, PlanetSelect.Gate through = null) =>
-            ZoneNbl(at.Quest, at.Zone, saved, gone, newCharacter, music, partner, at, through);
+        public static byte[] ZoneNbl(Zones.Map at, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, PlanetSelect.Gate through = null, RareMissions.Rule rare = null) =>
+            ZoneNbl(at.Quest, at.Zone, saved, gone, newCharacter, music, partner, at, through, rare);
 
-        public static byte[] ZoneNbl(int questId, int zone, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, Zones.Map block = null, PlanetSelect.Gate through = null)      // through: the spaceport gate somebody came in by; the zone's script then opens the planet select screen (added 2026-12-27)
+        public static byte[] ZoneNbl(int questId, int zone, Character saved = null, ISet<string> gone = null, bool newCharacter = false, int music = -1, PartnerCall partner = null, Zones.Map block = null, PlanetSelect.Gate through = null, RareMissions.Rule rare = null)      // rare: this player hears here that it is a rare mission (added 2026-12-29); through: the spaceport gate somebody came in by; the zone's script then opens the planet select screen (added 2026-12-27)
         {
             var homes = MapsOf(questId).Where(m => m.Zone == zone).ToList();
             var maps = MissionLayouts.In(homes, block);      // block: the one being made, as this run lays it out (added 2026-12-23)
@@ -1170,11 +1171,11 @@ namespace PsuServer.Data
             }
             int track = music >= 0 ? music : maps[0].Music;       // music: the mission's own choice in MongoDB (0 = none), or -1 for the zones sheet's
             if (track > 0 && !TrackInGame(track)) track = 0;      // a track whose file the game lacks (the full game's, before the DLC Importer copies it): none, added 2026-12-21
-            if (track > 0 || partner != null || through != null || plays.Any(p => p.Routines.Length > 0) || GoesOnAt(maps[0]).Any() || homes.Any(m => m.Kind == "room" || TalkersAt(m.Id).Count > 0 || SpeakersAt(m.Id).Count > 0 || CaptionsAt(m.Id).Count > 0 || Zones.StoryScenes.Any(x => x.Place == m.Id)))
+            if (track > 0 || rare != null || homes.Any(m => Races.At(m.Id) != null) || partner != null || through != null || plays.Any(p => p.Routines.Length > 0) || GoesOnAt(maps[0]).Any() || homes.Any(m => m.Kind == "room" || TalkersAt(m.Id).Count > 0 || SpeakersAt(m.Id).Count > 0 || CaptionsAt(m.Id).Count > 0 || Zones.StoryScenes.Any(x => x.Place == m.Id)))
             {
                 var texts = new List<string> { maps[0].Name };
                 StoryScripts.AddTexts(staged.Concat(plays).ToList(), texts);      // at the numbers the scenes' routines use (added 2026-12-23)
-                files.Add(new NblFile { Name = "script.bin", Data = ZoneScript(track, homes, texts, partner, staged, plays, through) });     // music, the people you talk to, the mag's Talk
+                files.Add(new NblFile { Name = "script.bin", Data = ZoneScript(track, homes, texts, partner, staged, plays, through, rare == null ? null : MissionLayouts.Home(block ?? maps[0]), rare) });     // music, the people you talk to, the mag's Talk
                 files.Add(new NblFile { Name = "text.bin", Data = CounterFiles.Text(texts) });     // the script runs only when the zone has a text.bin too (82308A7C); its talk lines too
             }
             return Nbl.Pack(files);
@@ -1193,7 +1194,7 @@ namespace PsuServer.Data
         /// TSB2 as the original server's compiler wrote it (EGS egs_script_compiler), in the 360's byte order: 825A4128 reads the words natively and the routine kind as a byte.
         /// A lobby zone's flags have bit 8 set, so 82308A7C unpacks it first: {u32 size, u32 packed size, 5 words} then PRS (825FB768).
         /// </summary>
-        static byte[] ZoneScript(int track, List<Zones.Map> maps, List<string> texts, PartnerCall partner = null, List<StoryScripts.Scene> staged = null, List<StoryScripts.Scene> plays = null, PlanetSelect.Gate through = null)
+        static byte[] ZoneScript(int track, List<Zones.Map> maps, List<string> texts, PartnerCall partner = null, List<StoryScripts.Scene> staged = null, List<StoryScripts.Scene> plays = null, PlanetSelect.Gate through = null, Zones.Map rareAt = null, RareMissions.Rule rare = null)
         {
             plays = plays ?? new List<StoryScripts.Scene>();
             var events = new List<string> { "EVENT.entr_zone", "EVENT.entr_unit" };
@@ -1301,7 +1302,17 @@ namespace PsuServer.Data
                 foreach (var l in r.Links) Link(events.Count - 1, l.Key, l.Value);
                 codes.Add(r.Words.ToList());
             }
-            if ((through != null || GoesOnAt(maps[0]).Any()) && !events.Contains(WaitRoutine))      // Sega's shared routine as its scripts carry it: counts the frames given to it down by system.frame_adjust (added 2026-12-23)
+            foreach (var m in maps.Where(m => Races.At(m.Id) != null))      // a race's words on the screen (added 2026-12-28)
+            {
+                events.Add(Races.EventName(m.MapId));
+                Routine(Races.Script(texts, "q.work.partyworknum_set", WaitRoutine));
+            }
+            if (rare != null)      // a rare mission's words and jingle (added 2026-12-29)
+            {
+                events.Add(RareMissions.EventName(rareAt.MapId));
+                Routine(RareMissions.Script(rare, texts, WaitRoutine));
+            }
+            if ((rare != null || through != null || GoesOnAt(maps[0]).Any() || maps.Any(m => Races.At(m.Id) != null)) && !events.Contains(WaitRoutine))      // Sega's shared routine as its scripts carry it: counts the frames given to it down by system.frame_adjust (added 2026-12-23)
             {
                 events.Add(WaitRoutine);
                 Routine(new CasinoScript.Routine { Words = new List<uint> { 0x60, 0xFFFFFFFF, 0x1A, 0x02, 0, 0x15, 0x2D, 4, 0x0F, 0x55, 0x2C, 2, 0x2C, 2, 0x2C, unchecked((uint)-14), 0x1B, 0 },

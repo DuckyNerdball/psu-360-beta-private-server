@@ -4,7 +4,7 @@ PICK  jumped to from 825B5138, the one place a model's shaders are picked (r31 =
 LOAD  called instead of 825C5620 at 825F1C00: loads cmcels.csb, or the game's own cmpsdr.csb when it isn't there (then nothing else happens)
 DRAW  the four model draw functions go through here: the model, then once more as its outline (flag 0x40 = back faces)"""
 import struct
-CODE,END,DATA=0x8270BCC0,0x8270C000,0x82975300
+CODE,END,DATA=0x8270BCC0,0x8270BF54,0x82975300
 OK,LIT,LINE,BONES=0x5300,0x5304,0x5308,0x530C          # low halves of DATA's words
 FN=[0x825BC3A0,0x825BD0B0,0x825BD4B8,0x825BDC78]
 class A:

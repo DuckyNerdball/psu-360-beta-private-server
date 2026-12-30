@@ -129,6 +129,15 @@ namespace GameLauncher
             }
         }
 
+        /// <summary>The host names the maps its rare missions are on; this PC says which of them its game has, so nobody is taken by luck to a place their game can't load (added 2026-12-29). An older host names none.</summary>
+        static void SayMaps(string root, Dictionary<string, object> list, string data)
+        {
+            var maps = (list.TryGetValue("rare_maps", out var m) ? m as System.Collections.ArrayList : null)?.OfType<string>().Where(f => System.Text.RegularExpressions.Regex.IsMatch(f, @"^xf_sn_[a-z]{2}\d{4}_00$")).Take(64).ToList();
+            if (maps == null || maps.Count == 0 || data == null) return;
+            var have = maps.Where(f => File.Exists(Path.Combine(data, "Scene", f + ".nbl")) || File.Exists(Path.Combine(data, "Scene2", f + ".nbl")));
+            try { Get(root + "content?have_maps=" + string.Join(",", have), 5000); } catch (Exception) { }      // it only means no rare missions for them
+        }
+
         const int Tries = 3, TryAgainMs = 2000;
 
         /// <summary>Makes this PC's shared content the host's: first looks which files differ, then takes those. say: each step, for the launcher's log.</summary>
@@ -144,6 +153,7 @@ namespace GameLauncher
                 result.Unreachable = e is WebException w && w.Response == null;
                 return Note("Could not ask the host for its content (" + e.Message + ")" + (result.Unreachable ? "." : "; the host's server may be older. Using this PC's files."));
             }
+            if (list != null) SayMaps(root, list, DataFolder(gameDir));
             if (list == null || !(list.TryGetValue("enabled", out var en) && en is bool on && on)) return Note("The host shares no content; using this PC's files.");
             var rows = (list.TryGetValue("files", out var fs) ? fs as System.Collections.ArrayList : null)?.OfType<Dictionary<string, object>>().ToList() ?? new List<Dictionary<string, object>>();
             string data = DataFolder(gameDir);

@@ -173,6 +173,10 @@
    "question": "What would you like?",
    "choices": [
     [
+     "Missions",
+     "counter:door-dagora-branch-missions"
+    ],
+    [
      "Change type",
      "type-window"
     ],
@@ -186,7 +190,7 @@
     ]
    ],
    "back": "leave",
-   "purpose": "The type-change menu of type-clerk-dagora-guardians (a copy of type-main)",
+   "purpose": "The type-change menu of type-clerk-dagora-guardians (a copy of type-main); Missions first, since 2026-12-28: the branch's counter 118",
    "source": "request 2026-12-21 (the full conversion's branch type clerks)"
   },
   {

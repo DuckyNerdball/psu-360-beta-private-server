@@ -23,6 +23,7 @@ namespace PsuServer.Data
             public string Xuid = "", Gamertag = "";
             public DateTime LastLogin;
             public List<Tuple<int, string, int>> Characters = new List<Tuple<int, string, int>>();   // slot, name, level
+            public Dictionary<int, string> Types = new Dictionary<int, string>();      // slot -> "Hunter 8": the type played and its level (added 2026-12-29)
             public bool Sim => Xuid.StartsWith(Systems.SimXuidPrefix, StringComparison.OrdinalIgnoreCase);
             /// <summary>The Xbox Live name the player signed in with, once the server has seen it (0.6.165 on).</summary>
             public string Name => Gamertag.Length > 0 && !string.Equals(Gamertag, Xuid, StringComparison.OrdinalIgnoreCase) ? Gamertag : "";
@@ -54,6 +55,20 @@ namespace PsuServer.Data
             catch { return 0; }
         }
 
+        /// <summary>The type a saved character plays and its level by the points it has, "" when the record doesn't say (added 2026-12-29).</summary>
+        static string TypeIn(IDictionary<string, object> c)
+        {
+            try
+            {
+                var points = Get(c, "classPoints", "ClassPoints") as IEnumerable;
+                var who = new Character { Block = Convert.ToString(Get(c, "block", "Block") ?? ""), ClassPoints = points == null ? new List<int>() : points.Cast<object>().Select(x => (int)Long(x)).ToList() };
+                if (who.Block.Length == 0) return "";
+                int job = BagFile.JobOf(who);
+                return (job < BagFile.JobNames.Length ? BagFile.JobNames[job] : "type " + job) + " " + (BagFile.ClassLevelOf(who, job)?.Level ?? 1);
+            }
+            catch (Exception e) when (e is FormatException || e is IndexOutOfRangeException) { return ""; }
+        }
+
         /// <summary>Every account: MongoDB's and the json files' (the record with the higher save number shown when both have it).</summary>
         public static List<Listed> List(MongoLite mongo, string dataDir)
         {
@@ -67,7 +82,10 @@ namespace PsuServer.Data
                 if (Get(d, "characters", "Characters") is IEnumerable cs)
                     foreach (var o in cs)
                         if (o is IDictionary<string, object> c)
+                        {
                             l.Characters.Add(Tuple.Create((int)Long(Get(c, "slot", "Slot")), Convert.ToString(Get(c, "name", "Name") ?? "?"), Math.Max(1, (int)Long(Get(c, "level", "Level")))));
+                            l.Types[(int)Long(Get(c, "slot", "Slot"))] = TypeIn(c);
+                        }
                 long n = Long(Get(d, "saveNumber", "SaveNumber"));
                 if (!found.TryGetValue(l.Xuid, out var had) || had.Item1 < n || (had.Item1 == n && had.Item2.Name.Length == 0)) found[l.Xuid] = Tuple.Create(n, l);
             }

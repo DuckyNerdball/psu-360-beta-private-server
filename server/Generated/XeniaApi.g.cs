@@ -25,6 +25,7 @@ namespace PsuServer.Generated
             new Route { Id = "bag-check", Method = "POST", Path = "psu/bag-check", Status = 200, Body = "{\"putBack\":{bag_put_back}}" },
             new Route { Id = "stop", Method = "POST", Path = "psu/stop", Status = 200, Body = "{\"stopping\":{stopping}}" },
             new Route { Id = "account-delete", Method = "POST", Path = "psu/account-delete", Status = 200, Body = "{\"result\":{account_deleted}}" },
+            new Route { Id = "inventory", Method = "POST", Path = "psu/inventory", Status = 200, Body = "{inventory}" },
             new Route { Id = "post-fallback", Method = "POST", Path = "*", Status = 201, Body = "{}" },
             new Route { Id = "fallback", Method = "ANY", Path = "*", Status = 200, Body = "{}" },
         };

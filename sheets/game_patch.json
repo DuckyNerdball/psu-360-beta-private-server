@@ -1861,6 +1861,216 @@
    "source": "coordinator 2026-12-26: 'An art back into its disc, as in AOTI: yes'; tools/art_to_disc.py; psu_demo.pe, AOTI PSUC.exe 005404C0, 005303B0"
   },
   {
+   "id": "rider-gun-code-1",
+   "type": "bytes",
+   "address": "0x82708BB0",
+   "value": "7D8802A64BF319CD9421FF207C7F1B784BB2B1D1546B063F408201B87FE3FB784800338528030000418201A87C9C2378388000027FE3FB784BB36699546B063F40820190281C001741820188817F071C3B40000F2C0B0000408201784800006C7D8802A64BF3196D9421FF207C7F1B787C9B23783880000238A000017F63DB78817B0000816B00847D6903A64E800421546B063F4182013C3880002038A000017FE3FB784BB3AEBD3881005038A000007F63DB78817B0000816B008C7D6903A64E8004218B43000C83BF01243BC00000839F0264281C0000418200AC38A000013D608200C02B0C3CFC400890388100507F83E3784BB40A6D39410050546B063F41820084C00A0020C1BF0114EC006828D0010090C00A0024C1BF0118EC006828D0010094C00A0028C1BF011CEC006828D00100983D608202C1AB2710C0010094EC006828D0010094C0210090C04100984BF31A89480028A17C7D1B78C0010090C1A10098EC000032EC2D037A4BEAD8EDFC400890C02100944BF31A61480028797FC300D0817F0030556B163A3D4082987D4A5A1493AAB900817F071C2C0B0000408200303D608271816B44047D6BD1D63940001E7D6B53D6917F071C7FC6F3787FA5EB78388000017FE3FB784BB3D075382100E04BF3184C7D8802A64BF317F59421FF807C7E1B7883BF0038817F0030556B163A3D4082987D4A5A1493AAB900480031A57C7B1B787C9A23784BFFE9D8",
+   "max_len": 528,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: fire, rides",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-2",
+   "type": "bytes",
+   "address": "0x8270BF54",
+   "value": "7D8802A64BF2E6319421FF807C7F1B78807F03944BB18BE92803000041820070816301F0280B000440820060480000147D8802A64BF2E6019421FF807C7F1B787FE3FB784BB277B17C641B78387F02D84BB3F1BD7C7E1B782803000041820030A1430002280A879C408200204BABBC11888300017FC3F3782804001441820010280400174182000838600000382100804BF2E5F489630214280B000F418200084BB324E44BFFCD90",
+   "max_len": 168,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: armed, shoot",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-3",
+   "type": "bytes",
+   "address": "0x8270EDA0",
+   "value": "7D8802A64BF2B7E59421FF807C7E1B787FE3FB784BFFD1A12803000041820038817F026C280B00004182000C39400001994B0009280400174082001C897E001C7C641B78280B00004182000C7FE3FB784BFF9E217FC3F3784BB3FE514BFFD1E4",
+   "max_len": 96,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: frame",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-4",
+   "type": "bytes",
+   "address": "0x82707794",
+   "value": "281B000041820054839E0124281A001741820044A17E022491610050817F003CB17E022493BE012438A0000138C00000388000027F63DB78817B0000816B01307D6903A64E800421939E012481610050B17E02244BFF8BE04800780C",
+   "max_len": 92,
+   "original": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: shoot2",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-5",
+   "type": "bytes",
+   "address": "0x8270BC74",
+   "value": "7D8802A64BF2E9119421FF807C7F1B787C9E23783863FE10480002C928030000408200147FC4F3787FE3FB784BB425D94800033C387F00104BB424B5387F00107FC4F3784BB4242948000324",
+   "max_len": 76,
+   "original": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: board",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-6",
+   "type": "bytes",
+   "address": "0x8270AD90",
+   "value": "4BB2DE31546B063F4182004439600000997F0610997F06187FE3FB784BB22445280300004182002838A00000388100504BB40789546B063F418200148081005038A000007FE3FB784BB3B61948001204",
+   "max_len": 80,
+   "original": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: mount2",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-7",
+   "type": "bytes",
+   "address": "0x8270B7A8",
+   "value": "7FE3FB78816301F0280B00044C8200207D8802A69181FFF89421FFA03C608290806393C04800078939600004280300004182000839600002382100608181FFF87D8803A64E800020",
+   "max_len": 72,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: hud",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-8",
+   "type": "bytes",
+   "address": "0x8270F0C4",
+   "value": "7D8802A64BF2B4C19421FF807C7F1B78816306A8816B01F0280B0004408200144BFFCEA128030000418200084BFFBCA07FE3FB784BB352D94BFFCEE4",
+   "max_len": 60,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: mount",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-9",
+   "type": "bytes",
+   "address": "0x8270EFC4",
+   "value": "83FE01687C7E1B78281F000041820028807F000438A000804BFFC601807F001C38A000A44BFFC5F5807F002038A000A44BFFC5E9382100804BF2B5D4",
+   "max_len": 60,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: lay",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-10",
+   "type": "bytes",
+   "address": "0x827003C8",
+   "value": "7D7CE8507D6B0734396B3555394015557C8B53D62C04000040800008388000002C04000440810008388000044800B1CC",
+   "max_len": 48,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: move2",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-11",
+   "type": "bytes",
+   "address": "0x8270BA54",
+   "value": "892B02142809000F4082001C812B00305529163A3D8082987D296214E969B9024E800020E96B01264E800020",
+   "max_len": 44,
+   "original": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: aimed",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-code-12",
+   "type": "bytes",
+   "address": "0x8270B5A4",
+   "value": "3D608200C00B0E60EC210032FC20081ED821FFF08061FFF44E8000203884002D281A0017408200083884FFED3860002A4BC035BD480039EC280300004D8200207C632A147FC4F37838A0000038C000004BAEE98C",
+   "max_len": 84,
+   "original": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "purpose": "the rider's gun: turns, move3, one",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-mount",
+   "type": "be32",
+   "address": "0x8223FF38",
+   "value": "0x484CF18D",
+   "max_len": 4,
+   "original": "48004499",
+   "purpose": "8223FE90, getting on: these guns stay in the hand",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-board",
+   "type": "be32",
+   "address": "0x8223086C",
+   "value": "0x484DB409",
+   "max_len": 4,
+   "original": "4801DA0D",
+   "purpose": "82230840, on the vehicle: their moves stay loaded",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-frame",
+   "type": "be32",
+   "address": "0x82240254",
+   "value": "0x484CEB4D",
+   "max_len": 4,
+   "original": "4800E9F5",
+   "purpose": "82240238, every frame of a rider's pad: the target marks, a machinegun's held button",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-fire",
+   "type": "be32",
+   "address": "0x82240264",
+   "value": "0x484C894D",
+   "max_len": 4,
+   "original": "4BFF3B2D",
+   "purpose": "82240238, X while riding: the gun where the vehicle has no weapon",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-shoot",
+   "type": "be32",
+   "address": "0x82236C98",
+   "value": "0x484D5351",
+   "max_len": 4,
+   "original": "48007841",
+   "purpose": "82236C10, 010F kind 1: a rider's shot",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-aimed",
+   "type": "be32",
+   "address": "0x821E7070",
+   "value": "0x485249E5",
+   "max_len": 4,
+   "original": "E96B0126",
+   "purpose": "821E7018, a machinegun's stream begins: a rider's points at the target",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-aimed2",
+   "type": "be32",
+   "address": "0x821E7368",
+   "value": "0x485246ED",
+   "max_len": 4,
+   "original": "E96B0126",
+   "purpose": "821E72D8, and goes on",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-hud",
+   "type": "be32",
+   "address": "0x82283FFC",
+   "value": "0x484877B1",
+   "max_len": 4,
+   "original": "816301F0",
+   "purpose": "82283F98: the corner names the attack",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
+   "id": "rider-gun-hook-hud2",
+   "type": "be32",
+   "address": "0x8228551C",
+   "value": "0x4848628D",
+   "max_len": 4,
+   "original": "817F01F0",
+   "purpose": "82285480: the corner shows it",
+   "source": "coordinator 2026-12-29: 'leave it out, so it is really in the hand'; tools/rider_gun_patch.py; psu_demo.pe"
+  },
+  {
    "id": "boards-kind-823DEF04",
    "type": "be32",
    "address": "0x823DEF04",

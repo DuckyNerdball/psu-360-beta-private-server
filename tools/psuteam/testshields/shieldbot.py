@@ -36,16 +36,23 @@ for what in ('Har-senba', 'Hardline', 'Sori-senba', 'Fire 80'):
     got[what] = sum(v) / max(1, len(v)); A.drain(.02)
 x, f, i, m = got.values(); ok('a fire technic: %.0f with no element, %.0f on fire 20%%, %.0f on ice 23%%, %.0f on fire 80%% (the limit is %d%%)' % (x, f, i, m, MOST), (m < f < x * .9 and i > x * 1.1) if ON else abs(f - x) < x * .1 and abs(i - x) < x * .1 and abs(m - x) < x * .15)
 # Resta on the other player
-def heal(shield, *units):
-    """the most of thirty casts: a heal rolls over the weapon's own range, and does nothing for somebody who is down (since 0.6.457), so the friend eats one Killing Chocolat before each"""
-    wear(A, shield); [wear(A, u) for u in units]; most = 0
-    for _ in range(30):
-        use(C, 'Killing Chocolat'); q = packet(1, 2, 92); q[0x2C:0x30] = struct.pack('<I', A.gid); q[0x34] = 2; q[0x38:0x3C] = struct.pack('<I', 0x11); A.send(q); A.drain(.05); [o.drain(.01) for o in ALL]; d, st, word, left = blow(A, C.id, A.id, A.ids['Rayharod']); C.drain(.05); most = max(most, d)
+def heal(more, shield, *units):
+    """casts of Resta, each onto somebody hurt: a heal is thrown over the weapon's own range (823A8790) and does nothing for somebody who is down (since 0.6.457), so the friend eats one Killing Chocolat before each.
+    more: the TP the gear should add. Every heal must lie in what the sum allows with it, and the casts go on until one is higher than the gear before could ever give: no throw of the dice decides (2026-12-29; it was the most of thirty)"""
+    wear(A, shield); [wear(A, u) for u in units]; got = []; over = top(LEVEL(), ADDED[-1]) if ADDED and more > ADDED[-1] else 0
+    while len(got) < 12 or max(got) <= over and min(got) >= low(1, more) and len(got) < 400:
+        use(C, 'Killing Chocolat'); q = packet(1, 2, 92); q[0x2C:0x30] = struct.pack('<I', A.gid); q[0x34] = 2; q[0x38:0x3C] = struct.pack('<I', 0x11); A.send(q); A.drain(.05); [o.drain(.01) for o in ALL]; d, st, word, left = blow(A, C.id, A.id, A.ids['Rayharod']); C.drain(.05); got.append(d)
         for _ in range(6): blow(A, C.id, A.id, A.ids['Rayharod'])      # well again for the next
-    return most
+    first, last = 1, LEVEL(); fits = all(low(first, more) <= d <= top(last, more) for d in got); ADDED.append(more); return fits and max(got) > over, '%d to %d in %d casts (the sum: %d to %d; the gear before at most %d)' % (min(got), max(got), len(got), low(first, more), top(last, more), over)
 
 
+# the caster's own TP as BagFile.NumbersOf has it, the rod's two ends, Resta's percent
+import base64
+me = A.account(); block = base64.b64decode(me['Block']); race, sex, job = block[0x40], block[0x41], block[0x42]; row = max((r for r in sheet('class_levels') if r['job'] == job and r['points'] <= (me.get('ClassPoints') or [0] * 16)[job]), key=lambda r: r['class_level'])
+OWN = next(r for r in sheet('levels') if (r['race'], r['sex'], r['level']) == (race, sex, me['Level']))['stats'][6] * row['stat_rates'][6] * row['race_rates'][race] // 10000
+ROD = next(w for w in json.load(open(HERE + '/../sheets/technic_hits.json', encoding='utf-8'))['weapons'] if w['code'] == GEAR['Rayharod']); T1 = next(r for r in sheet('photon_arts') if r['name'] == 'Resta')['tiers'][0]; ADDED = []
+LEVEL = lambda: next(a['Level'] for a in A.account()['Arts'] if a['Name'] == 'Resta'); PC_ = lambda l: T1['attack'] + T1['attack_growth'] * (min(l, 10) - 1); low = lambda l, more: (OWN + ROD['low'] + more) * PC_(l) // 100; top = lambda l, more: (OWN + ROD['high'] + more) * PC_(l) // 100
 wear(C, 'Har-senba'); wear(A, 'Rayharod'); item_action(A, place(A, 'Rayharod'), 3, A.ids['Rayharod'], index.index('Resta'), 0); A.drain(.3)
-r0 = heal('Har-senba'); r1 = heal('Reiha-senba'); r2 = heal('Serafi-senba'); r3 = heal('Serafi-senba', 'Orpa / Force'); print('    Resta: %d; with Reiha-senba (its set 35 TP, 5 of its own) %d; Serafi-senba (20 TP) %d; and Orpa / Force (108 TP) %d' % (r0, r1, r2, r3))
-rate = (r3 - r0) / 128 if ON else 0; ok('Resta takes the shield\'s, the set\'s and the unit\'s TP', r0 > 0 and (r0 < r2 < r1 < r3 and abs(r1 - r0 - 40 * rate) <= 5 and abs(r2 - r0 - 20 * rate) <= 5 if ON else abs(r1 - r0) <= 5 and abs(r2 - r0) <= 5 and r3 >= r0 - 5), (r0, r1, r2, r3))
+for more, gear in ((0, ('Har-senba',)), (20 * ON, ('Serafi-senba',)), (40 * ON, ('Reiha-senba',)), (108 + 20 * ON, ('Serafi-senba', 'Orpa / Force'))):      # 20 the shield's own; 5 its own and 35 its set's; 20 and the unit's 108, which counts without the shields too
+    good, says = heal(more, *gear); ok('Resta with %s, %d TP more: %s' % (' and '.join(gear), more, says), good)
 print('PASS' if all(checks) else 'FAIL', len([x for x in checks if x]), 'of', len(checks))

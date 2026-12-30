@@ -322,6 +322,19 @@ namespace MissionImporter
         public MissionCategory GuardiansList { get; set; } = MissionCategory.None;
         [Category("Mission"), Description("An imported online mission's other layouts: who is in its enemy groups, picked anew each run by the online game's own chances. Off: always the enemies shown here. Nothing changes for a mission that has none.")]
         public bool RandomLayouts { get; set; } = true;
+        // now and then another mission in its place (RareMission.cs, added 2026-12-29)
+        [Category("Rare mission"), DisplayName("Turns into"), Description("Now and then whoever starts this mission gets another one instead, the whole party together and at the same rank. Pick which, or (none). Story missions can't be picked. If that mission isn't there or its maps are missing, this one simply plays as always."), TypeConverter(typeof(RareIntoConverter))]
+        public string RareInto { get; set; }      // null: nobody has said (a mission file from before 2026-12-29)
+        [Category("Rare mission"), DisplayName("Chance in percent"), Description("How often: 10 means about 1 start in 10. 0 to 100, one decimal. 0 = off.")]
+        public double RareChance { get => rareChance; set => rareChance = RareMission.Chance(value); }
+        double rareChance = RareMission.UsualChance;
+        [Category("Rare mission"), DisplayName("Sound"), Description("What everybody hears a moment after they arrive in the rare mission. The music waits until it is over."), TypeConverter(typeof(RareSoundConverter))]
+        public int RareSound { get; set; } = RareMission.UsualSound;
+        [Category("Rare mission"), DisplayName("Words on the screen"), Description("One line in the message band as the rare mission begins, up to 40 letters. Empty: no words.")]
+        public string RareWords { get => rareWords; set => rareWords = RareMission.Plain(value); }
+        string rareWords = RareMission.UsualWords;
+        [Category("Rare mission"), DisplayName("Only as a rare mission"), Description("True: no counter lists this mission and nobody can ask for it; it only comes when another mission turns into it. While no mission does, it shows at its counter as always.")]
+        public bool OnlyRare { get; set; }
         /// <summary>Those layouts as saved (its "- Layouts" list, tools/mission_layouts.py), carried along as text: the editor doesn't show them (added 2026-12-23).</summary>
         [Browsable(false)] public string Layouts { get; set; } = "";
         [Browsable(false)] public List<RankRow> Ranks { get; set; } = new List<RankRow>();
@@ -472,6 +485,7 @@ namespace MissionImporter
             x.Ranks = Arr(m["ranks"]).Select(Obj).Select(r => new RankRow { Rank = S(r, "rank"), RequiredLevel = In(r, "requiredLevel"), EnemyLevel = In(r, "enemyLevel"), Reward = In(r, "reward"),
                 PartyMin = In(r, "partyMin", 1), PartyMax = In(r, "partyMax", 6), EnemyHpPercent = In(r, "hpPercent", RankRow.DefaultBoost(S(r, "rank"))), EnemyDamagePercent = In(r, "damagePercent", RankRow.DefaultBoost(S(r, "rank"))), EnemyExpPercent = In(r, "expPercent", 100) }).OrderBy(r => Array.IndexOf(Ranks, r.Rank)).ToList();
             x.MaxRank = x.Ranks.Count > 0 ? x.Ranks.Last().Rank : "C";
+            RareMission.Load(x, null);      // the server's own rule for it (added 2026-12-29)
             var places = new List<string>();
             foreach (var b in Arr(m["blocks"]).Select(Obj))
             {
@@ -598,6 +612,7 @@ namespace MissionImporter
                     x.GuardiansList = cat == "story" ? MissionCategory.Story : cat == "event" ? MissionCategory.Event : cat == "trade-in" ? MissionCategory.TradeIn : MissionCategory.None;
                     x.SavedAs = x.Name;
                     x.RandomLayouts = !S(m, "randomLayouts").Equals("False", StringComparison.OrdinalIgnoreCase);
+                    RareMission.Load(x, m);
                     var laid = db.All(x.Name + LayoutList);
                     if (laid.Count > 0) x.Layouts = js.Serialize(laid);
                     x.ServerOwn = x.Changed = S(m, "replaces").Equals("True", StringComparison.OrdinalIgnoreCase);
@@ -655,6 +670,7 @@ namespace MissionImporter
                     list.Add(x);
                 }
             }
+            RareMission.Known(list);      // to choose from (added 2026-12-29)
             return list;
         }
         static List<Dictionary<string, object>> Lst(Dictionary<string, object> d, string k) => d.TryGetValue(k, out var v) && v is List<object> l ? l.OfType<Dictionary<string, object>>().ToList() : new List<Dictionary<string, object>>();
@@ -675,6 +691,7 @@ namespace MissionImporter
                 if (m.Blocks[i].Boss && m.Enemies.Any(g => g.Block == i + 1)) p.Add("Block " + (i + 1) + " has a boss: its fight is the server's, so enemy groups can't be added to it yet.");
             // a mission already saved under this name is replaced when it is saved again (the window asks first)
             if (Array.IndexOf(Ranks, m.MaxRank) < 0) p.Add("Max rank must be C, B, A, S or S2.");
+            p.AddRange(RareMission.Notes(m, others.Concat(BuiltIn)));
             if (m.Blocks.Count == 0) p.Add("Add at least one block (pick a map and press Add block).");
             for (int i = 0; i < m.Blocks.Count; i++)
             {
@@ -833,6 +850,7 @@ namespace MissionImporter
                         "name", m.NewCounter.Name.Length > 0 ? m.NewCounter.Name : m.Name, "text", m.NewCounter.Text.Length > 0 ? m.NewCounter.Text : m.Orders, "background", m.NewCounter.Background);
                 doc["category"] = m.GuardiansList == MissionCategory.Story ? "story" : m.GuardiansList == MissionCategory.Event ? "event" : m.GuardiansList == MissionCategory.TradeIn ? "trade-in" : "";
                 if (!m.RandomLayouts) doc["randomLayouts"] = false;      // said only when off (added 2026-12-23)
+                RareMission.Save(m, doc);      // likewise only when it says something (added 2026-12-29)
                 db.Replace(Missions, m.Name, doc);
                 void Fill(string list, List<object> rows)
                 {

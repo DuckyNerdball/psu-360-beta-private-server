@@ -8,7 +8,7 @@ import nbl, pc_items as P      # noqa: E401, E402
 
 TECHNIC = 3      # the shot kind of a rod, a wand, a T-Mag: item_details tail +A
 BOSSES = [('de-ragan', 400, 5, 'ParamParmDragon.ynr'), ('de-ragnus', 200, 5, 'ParamDualHeadDragon.xnr (the full game)'), ('zoal-goug', 100, 4, 'ParamNewdaizDragon.ynr'), ('onmagoug', 18, 2, 'ParamDaiGyaos.ynr record 1, as its other numbers'),
-          ('dimmagolus', 400, 2, 'ParamSandGargoil.ynr'), ('adahna-degahna', 400, 5, 'ParamServerAdahnaDegahna.ynr'), ('magas-maggahna', 400, 10, 'ParamServerMagasMaggahna.ynr'), ('dulk-fakis-1', 7, 1, 'ParamServerDulkFakis_1.ynr'), ('dulk-fakis-2', 7, 1, 'ParamServerDulkFakis_2.ynr')]
+          ('mother-brain', 120, 4, 'ParamServerMotherBrain.ynr'), ('dimmagolus', 400, 2, 'ParamSandGargoil.ynr'), ('adahna-degahna', 400, 5, 'ParamServerAdahnaDegahna.ynr'), ('magas-maggahna', 400, 10, 'ParamServerMagasMaggahna.ynr'), ('dulk-fakis-1', 7, 1, 'ParamServerDulkFakis_1.ynr'), ('dulk-fakis-2', 7, 1, 'ParamServerDulkFakis_2.ynr')]
 load = lambda n: json.load(open(os.path.join(P.SHEETS, n + '.json'), encoding='utf-8'))
 
 

@@ -19,9 +19,10 @@ for name in NM[:3]:
     link(HAND, [name])
     for f in ('rappy', 'delsaban'): got[f, name] = shoot(f, HAND)
 print('  ', got); rows = {r['name']: r['tiers'][0] for r in sheet('photon_arts') if r['name'] in NM}; new = {r['name']: r['tiers'][0] for r in sheet('aoti_bullets') if r['name'] in NM}; atk = {n: (new if ON else rows)[n]['attack'] / 100 for n in NM}; part = {n: bytes.fromhex(new[n]['head'])[7] for n in NM}      # the element's percent, 12 for a handgun's
+PCT = 5 if next(r['on'] for r in sheet('spawn_fields') if r['id'] == 'own_element') else 0      # every creature's own element counts Sega's 5 percent more (2026-12-29)
 for f, good, ill in (('rappy', 'Dark Hit', 'Rising Hit'), ('delsaban', 'Rising Hit', 'Dark Hit')):
     guard = next(r['dfp'] for r in sheet('enemy_levels') if r['level'] == 70) * next(r['dfp_rate'] for r in sheet('enemies') if r['id'] == f) * SCALE; plain = got[f, 'plain'][0]; times = {n: (got[f, n][0] + guard) / (plain + guard) for n in NM[:3]}
-    fits = lambda n, side: any(abs((atk[n] + l / 100) * (1 + side * (part[n] + l) / 100) - times[n]) < .012 for l in range(4))      # a bullet learns while it is fired: 1 percent more of both a level
+    fits = lambda n, side: any(abs((atk[n] + l / 100) * (1 + side * (part[n] + l + PCT) / 100) - times[n]) < .012 for l in range(4))      # a bullet learns while it is fired: 1 percent more of both a level
     ok('%s: plain %d, Burning Hit %d; %s, its opposite, %d, %s, its own element, %d; before defence %s' % (f, plain, got[f, 'Burning Hit'][0], good, got[f, good][0], ill, got[f, ill][0], {n: round(t, 3) for n, t in times.items()}), fits('Burning Hit', 0) and fits(good, 1 if ON else 0) and fits(ill, -1 if ON else 0), got)
 miss = {f: got[f, 'plain'][1] for f in ('rappy', 'delsaban')}; print('   plain shots missed of 200:', miss); open(os.path.join(DATA, '..', 'shots-%s.txt' % MODE), 'w').write(repr((got, miss)))
 wear(BOW); link(BOW, ['Ensei-sou']); soft, hard = shoot('delnadian', BOW)[0], shoot('fullyen-curtz', BOW)[0]; ok('Ensei-sou on a creature with little defence %d, on one with much %d' % (soft, hard), soft and (abs(soft - hard) <= 3) == ON, (soft, hard))

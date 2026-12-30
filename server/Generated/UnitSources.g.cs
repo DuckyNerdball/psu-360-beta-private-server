@@ -18,6 +18,7 @@ namespace PsuServer.Generated
             new Drop { From = "boss:dimmagolus", Name = "Shock / Resist", Code = 0x08031300, Percent = 5.0, Level = 1, To = 999 },
             new Drop { From = "boss:adahna-degahna", Name = "Sleep / Resist", Code = 0x08031600, Percent = 5.0, Level = 1, To = 999 },
             new Drop { From = "boss:magas-maggahna", Name = "Sleep / Resist", Code = 0x08031600, Percent = 5.0, Level = 1, To = 999 },
+            new Drop { From = "boss:mother-brain", Name = "Sleep / Resist", Code = 0x08031600, Percent = 5.0, Level = 1, To = 999 },
             new Drop { From = "boss:dulk-fakis-1", Name = "Poison / Resist", Code = 0x08031100, Percent = 5.0, Level = 1, To = 74 },
             new Drop { From = "boss:dulk-fakis-1", Name = "Virus / Resist", Code = 0x08031200, Percent = 5.0, Level = 1, To = 999 },
             new Drop { From = "boss:dulk-fakis-2", Name = "Poison / Resist", Code = 0x08031100, Percent = 5.0, Level = 1, To = 74 },

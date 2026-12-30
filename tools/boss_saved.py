@@ -302,7 +302,7 @@ def write_rows(changes, mine=None):
             fid = row_dragon(d, row['moves'], p['map'][6:12], own['area'])
             if fid:
                 row['arena'] = fid
-        row = collections.OrderedDict([(c, row.get(c, '')) for c in b['columns']] + [(c, row[c]) for c in ('param', 'variant', 'defeat_scene') if row.get(c) is not None])
+        row = collections.OrderedDict([(c, row.get(c, '')) for c in b['columns']] + [(c, row[c]) for c in ('param', 'variant', 'defeat_scene', 'look') if row.get(c) is not None])
         if any(x['place'] == row['place'] and not G.is_made(x) for x in b['rows']):      # a template's own place
             t = next(x for x in b['rows'] if x['place'] == row['place'])
             if any(t.get(c) != row.get(c) for c in ('pos', 'ry', 'boss', 'arena', 'moves')):

@@ -106,6 +106,8 @@ namespace PsuServer.Servers
             Nanoblast.Rule = (int)combat.Rule("nanoblast_count");
             BulletRows.Rule = (int)combat.Rule("bullets_count");
             EnemyMarks.Rule = (int)combat.Rule("creature_marks");
+            Vehicles.Rule = (int)combat.Rule("vehicles_count");
+            MakeVehicles();
             questNbl = ZoneFiles.QuestNbl(map.Quest);
             ZoneFiles.LastNamed = null;
             zoneNbl = ZoneFiles.ZoneNbl(map, music: music);
@@ -238,6 +240,7 @@ namespace PsuServer.Servers
             HashSet<string> done;
             lock (gate) done = gone.Count > 0 ? new HashSet<string>(gone) : null;      // others finish creatures and boxes while this one's file is made (added 2026-12-27)
             var zone = map.Kind == PlanetSelect.Kind ? ZoneFiles.ZoneNbl(map, through: s.Gate ?? PlanetSelect.Default)      // the planet select screen (added 2026-12-27)
+                : RareNews(s) is RareMissions.Rule rare ? ZoneFiles.ZoneNbl(map, s.HasPosition ? s.Character : null, done, false, music, partner, rare: rare)      // their first place in a rare mission (LobbyRare.cs, added 2026-12-29)
                 : partner != null ? ZoneFiles.ZoneNbl(map, s.HasPosition ? s.Character : null, done, false, music, partner)      // the mag comes by the zone's script
                 : s.Character.ClassPending && map.Kind == "room" ? ZoneFiles.ZoneNbl(map, s.HasPosition ? s.Character : null, null, true, music)     // the Type Counter's door, until a class is picked
                 : s.HasPosition ? ZoneFiles.ZoneNbl(map, s.Character, done, false, music) : done != null ? ZoneFiles.ZoneNbl(map, null, done, false, music)
@@ -359,6 +362,8 @@ namespace PsuServer.Servers
                 if (OwnHealth) HealthGoes(s); else WellAgain(s);      // health and ailments go along (LobbyOwnHealth.cs, added 2026-12-27); before, no ailment did (2026-12-26)
                 foreach (var w in transporterWords.ToList()) OffTransporter(w, s.Lid);      // off any party teleporter here (added 2026-12-12)
                 OffSeats(s);      // and up from the seat they had (added 2026-12-24)
+                VehicleLeft(s);      // and off a vehicle (added 2026-12-28)
+                RaceLeft(s);      // and out of a race (LobbyRace.cs, added 2026-12-28)
                 magObjects.Remove(s);      // the partner's object went with its owner's place
                 if (storyMates.TryGetValue(s, out var going)) foreach (var m in going) PartnerGoes(s, m);      // with the health they have (added 2026-12-27)
                 storyMates.Remove(s);      // and the story partners' (added 2026-12-23)
@@ -542,7 +547,7 @@ namespace PsuServer.Servers
                     {
                         Log.Info("loot: " + (t.Box?.Id ?? t.Enemy) + " dropped " + drop.Name + " x" + drop.Amount);
                         if (Debug) Say(s, "[debug] " + (t.Box?.Id ?? t.Enemy) + " dropped " + drop.Name);
-                        landed.Add(() => DropItem(drop.Code, drop.Name, drop.Amount, x, y, z));
+                        landed.Add(() => DropLoot(drop, x, y, z));
                     }
                     if (t.Row != null) landed.Add(() => GiveExp(target, t.Row.Exp));
                 }
@@ -1134,6 +1139,14 @@ namespace PsuServer.Servers
             return g;
         }
 
+        /// <summary>What a creature, box, turret or SEED leaves; in Infinity's missions a gun or shield may have an element of its own (ElementDrops, added 2026-12-29).</summary>
+        void DropLoot(Zones.Drop drop, float x, float y, float z)
+        {
+            var thing = ElementDrops.Of(map.Quest, drop.Code, drop.Name, drop.Amount);
+            if (thing != null) Log.Info("loot: " + ElementDrops.Told(thing));
+            DropItem(drop.Code, drop.Name, drop.Amount, x, y, z, null, thing);
+        }
+
         void SendGround(Session o, Ground g)
         {
             o.Conn.Send(GroundItem.Build(o.Lid, o.Gid, (ushort)Map.MapId, g.Name, DetailOf(g), g.Item, g.X, g.Y, g.Z));
@@ -1171,6 +1184,8 @@ namespace PsuServer.Servers
             if (money) SendMoney(s);
             storage.Save(s.Account);
             Log.Info(s.Character.Name + " picked up " + g.Name + " x" + g.Count);
+            string element = ElementDrops.Told(into);      // added 2026-12-29
+            if (element != null) Say(s, element);
             Melty.Pass("item-picked-up");
         }
 
@@ -1464,6 +1479,7 @@ namespace PsuServer.Servers
             foreach (var o in all)
             {
                 bool up;
+                int before = o.Character.Level;
                 lock (o.Character) up = BagFile.GiveExp(o.Character, exp);      // two players' kills at one moment: both count (added 2026-12-27)
                 if (!up) { SendMoney(o, enemy); continue; }
                 int hp = BagFile.NumbersOf(o.Character).Hp;
@@ -1472,6 +1488,7 @@ namespace PsuServer.Servers
                 foreach (var to in all)
                     to.Conn.Send(PlayerUpdate.Build(to.Lid, to.Gid, o.Gid, o.Lid, enemy, R.Bytes(PlayerBlock(o), CharOff, PlayerUpdate.BlockSize)));
                 Log.Info(o.Character.Name + " reached level " + o.Character.Level);
+                foreach (var place in Zones.Maps.Where(m => m.MinLevel > before && m.MinLevel <= o.Character.Level && ImportedMissions.MapInGame(m.File))) Say(o, place.Menu + " is open to you now. Your room's door leads there.");      // added 2026-12-29
             }
             foreach (var o in all) storage.Save(o.Account);
         }
@@ -2554,6 +2571,7 @@ namespace PsuServer.Servers
                 c.MagForm = Storage.MagNextForm(c);      // an evolution (sheets/mag_evolution.json), one step a feed
                 storage.SaveMagStatus(c);
                 storage.Save(s.Account);
+                storage.NoteFeed(s.Xuid, c, item.Name);      // for the inventory window (added 2026-12-29)
                 TakeOffBag(s, id, 1);
             }
             var stats = new byte[20];

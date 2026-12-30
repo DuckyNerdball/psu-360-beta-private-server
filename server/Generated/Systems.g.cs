@@ -226,6 +226,10 @@ namespace PsuServer.Generated
             ("aoti-miget-c-share", "DATA", "su_en_miget_c_share.nbl"),
             ("aoti-robo-share-eff", "DATA", "su_en_robo_share_eff.nbl"),
             ("infinity-counter", "DATA", "xa_planet_clad6.nbl"),
+            ("mother-brain-1", "DATA", "su_boss_motherbrain_body.nbl"),
+            ("mother-brain-2", "DATA", "su_boss_motherbrain_arms.nbl"),
+            ("mother-brain-3", "DATA", "su_boss_motherbrain_tentacle.nbl"),
+            ("land-bike", "DATA", "Object/ss_vehicle_bike.nbl"),
         };
     }
 }

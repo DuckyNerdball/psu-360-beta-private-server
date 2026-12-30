@@ -229,6 +229,12 @@
       "value": 1,
       "meaning": "a leader and a creature with a weapon or a shield its fellows don't have are stronger, and carry it, where Sega's own missions have them (enemy_marks.json); 0: no mark, as before",
       "source": "823AC328, 823AD088, 823AD920, 82348E10; the user, 2026-12-27: 'yes all questions about segas way do it and build it'"
+    },
+    {
+      "id": "vehicles_count",
+      "value": 1,
+      "meaning": "the beta's vehicles stand where a mission's block has them (its row's vehicles) and can be ridden; 0: none anywhere",
+      "source": "823C4E30, 823C5078, 823C5238; the user, 2026-12-28: 'Yes, try one'"
     }
   ]
 }

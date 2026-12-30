@@ -5,188 +5,225 @@
   "columns": [
     "enemy",
     "row",
-    "kind"
+    "kind",
+    "element"
   ],
   "rows": [
     {
       "enemy": "naval2",
       "row": 351,
-      "kind": 95
+      "kind": 95,
+      "element": "ground"
     },
     {
       "enemy": "grass-assassin",
       "row": 352,
-      "kind": 96
+      "kind": 96,
+      "element": "lightning"
     },
     {
       "enemy": "kudetwob",
       "row": 353,
-      "kind": 97
+      "kind": 97,
+      "element": "fire"
     },
     {
       "enemy": "bafal-blagga",
       "row": 354,
-      "kind": 98
+      "kind": 98,
+      "element": "fire"
     },
     {
       "enemy": "go-badira",
       "row": 355,
-      "kind": 99
+      "kind": 99,
+      "element": "fire"
     },
     {
       "enemy": "saugita",
       "row": 356,
-      "kind": 100
+      "kind": 100,
+      "element": "ice"
     },
     {
       "enemy": "gardin",
       "row": 357,
-      "kind": 101
+      "kind": 101,
+      "element": "dark"
     },
     {
       "enemy": "booma",
       "row": 358,
-      "kind": 102
+      "kind": 102,
+      "element": "ice"
     },
     {
       "enemy": "bal-soza",
       "row": 359,
-      "kind": 103
+      "kind": 103,
+      "element": "lightning"
     },
     {
       "enemy": "kakuwane",
       "row": 360,
-      "kind": 104
+      "kind": 104,
+      "element": "light"
     },
     {
       "enemy": "seedardite",
       "row": 361,
-      "kind": 105
+      "kind": 105,
+      "element": "dark"
     },
     {
       "enemy": "delnadian",
       "row": 362,
-      "kind": 106
+      "kind": 106,
+      "element": "dark"
     },
     {
       "enemy": "orkdiran",
       "row": 363,
-      "kind": 107
+      "kind": 107,
+      "element": "dark"
     },
     {
       "enemy": "sinowa-hidoki",
       "row": 364,
-      "kind": 108
+      "kind": 108,
+      "element": "light"
     },
     {
       "enemy": "seedargine",
       "row": 365,
-      "kind": 109
+      "kind": 109,
+      "element": "dark"
     },
     {
       "enemy": "bil-de-meran",
       "row": 366,
-      "kind": 110
+      "kind": 110,
+      "element": "light"
     },
     {
       "enemy": "kohmazri",
       "row": 367,
-      "kind": 111
+      "kind": 111,
+      "element": "ice"
     },
     {
       "enemy": "ubakurada",
       "row": 368,
-      "kind": 112
+      "kind": 112,
+      "element": "ice"
     },
     {
       "enemy": "zasyarogan",
       "row": 369,
-      "kind": 113
+      "kind": 113,
+      "element": "dark"
     },
     {
       "enemy": "bead-grude",
       "row": 370,
-      "kind": 114
+      "kind": 114,
+      "element": "ground"
     },
     {
       "enemy": "delpu-sulamy",
       "row": 371,
-      "kind": 115
+      "kind": 115,
+      "element": "dark"
     },
     {
       "enemy": "gaino-zeros",
       "row": 372,
-      "kind": 116
+      "kind": 116,
+      "element": "lightning"
     },
     {
       "enemy": "raigtas",
       "row": 373,
-      "kind": 117
+      "kind": 117,
+      "element": "light"
     },
     {
       "enemy": "rappy-gug",
       "row": 374,
-      "kind": 118
+      "kind": 118,
+      "element": "light"
     },
     {
       "enemy": "rappy-iggu",
       "row": 375,
-      "kind": 119
+      "kind": 119,
+      "element": "light"
     },
     {
       "enemy": "rappy-poreck",
       "row": 376,
-      "kind": 120
+      "kind": 120,
+      "element": "light"
     },
     {
       "enemy": "gol-dolva2",
       "row": 377,
-      "kind": 121
+      "kind": 121,
+      "element": "fire"
     },
     {
       "enemy": "go-booma",
       "row": 382,
-      "kind": 126
+      "kind": 126,
+      "element": "ground"
     },
     {
       "enemy": "jigo-booma",
       "row": 383,
-      "kind": 127
+      "kind": 127,
+      "element": "light"
     },
     {
       "enemy": "endrum-spada",
       "row": 384,
-      "kind": 128
+      "kind": 128,
+      "element": "dark"
     },
     {
       "enemy": "endrum-vobis",
       "row": 385,
-      "kind": 129
+      "kind": 129,
+      "element": "dark"
     },
     {
       "enemy": "grarl-basta",
       "row": 386,
-      "kind": 130
+      "kind": 130,
+      "element": "lightning"
     },
     {
       "enemy": "grarl-obume",
       "row": 387,
-      "kind": 131
+      "kind": 131,
+      "element": "light"
     },
     {
       "enemy": "rogues-mazzu",
       "row": 388,
-      "kind": 132
+      "kind": 132,
+      "element": "fire"
     },
     {
       "enemy": "rogues-wikko",
       "row": 389,
-      "kind": 133
+      "kind": 133,
+      "element": "ground"
     },
     {
       "enemy": "magashi",
       "row": 391,
-      "kind": 135
+      "kind": 135,
+      "element": "dark"
     }
   ]
 }

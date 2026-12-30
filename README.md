@@ -4,7 +4,7 @@ A private server for the Xbox 360 beta (demo) of Phantasy Star Universe, played 
 
 **Players:** the guide to everything in the game is the [player wiki](https://phantasystartuniversema.miraheze.org/wiki/Main_Page).
 
-**Version 0.6.476** (2026-12-27). It is a fan project, not connected to or approved by SEGA. The newest features have passed the tests in `tools/`, but not all of them have been seen in the real game yet. The wiki's [Known Gaps](https://phantasystartuniversema.miraheze.org/wiki/Known_Gaps) says which.
+**Version 0.6.484** (2026-12-30). It is a fan project, not connected to or approved by SEGA. The newest features have passed the tests in `tools/`, but not all of them have been seen in the real game yet. The wiki's [Known Gaps](https://phantasystartuniversema.miraheze.org/wiki/Known_Gaps) says which. A backup of the wiki is on the branch [wiki-backup](https://github.com/NexGenProjects/psu-360-beta-private-server/tree/wiki-backup); it holds many pictures, so clone with `--single-branch` if you only want the code.
 
 This repository holds source code only. No game files: every tool reads the game from the player's own copy.
 
@@ -67,12 +67,15 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 - **Party missions** for up to six, with keys, switches, laser fences, traps, healing pads, boxes, drops and boss arenas.
 - **All ten stories** in two parts each, with scenes and partners.
 - **Ratings and rewards from SEGA's quest files:** each mission's own time (`sheets/mission_times.json`), Meseta and class points for each result (`rank_rewards.json`), and items for an S (`clear_items.json`).
+- **Rare missions:** a mission can turn into another one by luck (`sheets/rare_missions.json`). Unsafe Passage does, one time in ten; its drops then come from Infinity's own files (`rare_drops.json`). `rare_mission_percent` in `server.ini` changes the chance.
+- **Vehicles:** the hoverboard race Panther Blitz, the land bike, and shooting from the hoverboard (`rider_gun.json`).
 - **The Level Editor** makes new missions, and **Mission Explorer Online** shares them between players.
 
 **Combat**
 
 - **SEGA's own sums** for weapons, photon arts, technics, bullets, healing, line shields, units, elements and status effects. They were read from the client's program and are tested against it (`tools/ppc_emu.py`).
-- **Creatures** with their own attacks, body parts, status effects and drops. Some carry a weapon or a shield, as in SEGA's missions (`enemy_marks.json`).
+- **Creatures** with their own attacks, body parts, status effects and drops. Some carry a weapon or a shield, as in SEGA's missions (`enemy_marks.json`), and most have an element of their own (`spawn_fields.json`, `enemy_forms.json`).
+- **Guns and line shields with an element** drop in the Infinity missions (`element_drops.json`).
 - **SUV weapons** for CASTs and the **nanoblast** for beasts.
 - **Partners and mags** that fight, heal, fall and get up again.
 - **The roll** (RT), with motions from Infinity. Settings are in `sheets/roll.json`; the patch is `tools/roll_patch.py`.
@@ -82,6 +85,7 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 - **15 classes**, level 300, and photon arts without a limit.
 - **Items** of the beta, Ambition of the Illuminus and the PSP games: weapons, line shields, units, clothes, CAST parts, room goods and photon arts.
 - **Synthesis, grinding and mags** that grow and fight.
+- **The Player Account Manager** shows levels, stats and items of every character, and gives or takes items.
 
 **Other games' files.** The DLC Importer brings maps, models, motions and missions of the PSP games into folders of their own under `DATA`. It never writes over the game's own files.
 
@@ -121,7 +125,7 @@ From the repository root, in Git Bash:
 
 ```bash
 # 1. set the version in server/Program.cs (the "PSU Private Server 0.6.x" line), then:
-bash tools/package.sh 0.6.476
+bash tools/package.sh 0.6.484
 ```
 
 `package.sh` runs these steps and stops at the first error:

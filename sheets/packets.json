@@ -7465,6 +7465,709 @@
    "swap": "82215C80",
    "verified": "decomp",
    "notes": "The Vision phone, Recently visited rooms: +0x30 how many (at most 20; 0 = 'No shops visited yet.'), then rows of 0x148 bytes: +8 u32 gid, +0xC u8 slot, +0xD and +0xE two bytes the info window shows, +0x10 name (0x40 bytes), +0x50 the shop's ad (0xF8 bytes; client 82384180) (added 2026-12-24)."
+  },
+  {
+   "id": "vehicle-make",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F00",
+   "name": "VehicleMake",
+   "size": 76,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "X",
+     "off": 48,
+     "type": "f32",
+     "value": "read"
+    },
+    {
+     "name": "Y",
+     "off": 52,
+     "type": "f32",
+     "value": "read"
+    },
+    {
+     "name": "Z",
+     "off": 56,
+     "type": "f32",
+     "value": "read"
+    },
+    {
+     "name": "Turn",
+     "off": 62,
+     "type": "u16",
+     "value": "read"
+    },
+    {
+     "name": "Map",
+     "off": 66,
+     "type": "u16",
+     "value": "read"
+    },
+    {
+     "name": "Number",
+     "off": 68,
+     "type": "u16",
+     "value": "read"
+    },
+    {
+     "name": "Kind",
+     "off": 70,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "State",
+     "off": 71,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "Flags",
+     "off": 72,
+     "type": "u8",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82274228",
+   "swap": "822058A0",
+   "verified": "ppc",
+   "notes": "A mission script asks for a vehicle (numbered call 348: kind, number, map, x, y, z, turn). A vehicle is EF0 to EF5, a player their seat in the block (Lid). Offline 823C4E30 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-away-ask",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F01",
+   "name": "VehicleAwayAsk",
+   "size": 48,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    }
+   ],
+   "client_handler": "822742B8",
+   "swap": "82212D18",
+   "verified": "ppc",
+   "notes": "A mission script takes a vehicle away (numbered call 349). Offline 823C4F90 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-ride",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F02",
+   "name": "VehicleRide",
+   "size": 56,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Who",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Id",
+     "off": 48,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Seat",
+     "off": 52,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "Off",
+     "off": 53,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "Hurt",
+     "off": 54,
+     "type": "u16",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82274308",
+   "swap": "82205A00",
+   "verified": "ppc",
+   "notes": "A player gets on (Off 0) or off (1); the game holds them until 120A. Offline 823C5078 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-drive",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F03",
+   "name": "VehicleDrive",
+   "size": 84,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Moving",
+     "off": 48,
+     "type": "bytes",
+     "value": "read",
+     "len": 30
+    },
+    {
+     "name": "Hurt",
+     "off": 78,
+     "type": "u16",
+     "value": "read"
+    },
+    {
+     "name": "State",
+     "off": 80,
+     "type": "u8",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82276FA0",
+   "swap": "82205A98",
+   "verified": "ppc",
+   "notes": "Where the driver's vehicle is: +30 place, +3C speed, +48 three turns (65536 a full one), +4E what it hurt itself (counts for the Lunga only), +50 its state. Offline 823C5238 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-thrown",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F04",
+   "name": "VehicleThrown",
+   "size": 52,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Who",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Id",
+     "off": 48,
+     "type": "u32",
+     "value": "read"
+    }
+   ],
+   "client_handler": "822743A0",
+   "swap": "82219498",
+   "verified": "ppc",
+   "notes": "A player is off a vehicle without having got off: it broke, or it went away. Offline 823C5418 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-leaves",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F05",
+   "name": "VehicleLeaves",
+   "size": 52,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Map",
+     "off": 48,
+     "type": "u16",
+     "value": "read"
+    }
+   ],
+   "client_handler": "822743F0",
+   "swap": "82331DA8",
+   "verified": "ppc",
+   "notes": "The rider's game leaves the block with it, to that map. Offline 823C5538 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-there",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F06",
+   "name": "VehicleThere",
+   "size": 52,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82274440",
+   "swap": "82331DA8",
+   "verified": "ppc",
+   "notes": "The rider's game has made the next block. Offline 823C55F0 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-flags",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F07",
+   "name": "VehicleFlags",
+   "size": 52,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Set",
+     "off": 48,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "Clear",
+     "off": 49,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "Rest",
+     "off": 50,
+     "type": "u16",
+     "value": "read"
+    }
+   ],
+   "client_handler": "822744E0",
+   "swap": "82212D18",
+   "verified": "ppc",
+   "notes": "Bits of its row's +36 on and off, never the first two. Offline 823C5698 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-shot",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F08",
+   "name": "VehicleShot",
+   "size": 52,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    },
+    {
+     "name": "Count",
+     "off": 48,
+     "type": "u8",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82274480",
+   "swap": "82212D18",
+   "verified": "ppc",
+   "notes": "The tank fired: so many of its shots are gone. Offline 823C5798 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-back-ask",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "0F09",
+   "name": "VehicleBackAsk",
+   "size": 72,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82275518",
+   "swap": "822059A8",
+   "verified": "ppc",
+   "notes": "A broken vehicle asks for its place again; only once the block's script has named one (obj.vehicle_resetpos). Offline 823C5A38 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicles",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "1207",
+   "name": "VehicleTable",
+   "size": 404,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Rows",
+     "off": 44,
+     "type": "bytes",
+     "value": "arg",
+     "len": 360
+    }
+   ],
+   "client_handler": "82274550",
+   "swap": "8221AF80",
+   "verified": "ppc",
+   "notes": "All six rows of 3C bytes, for a game that has just loaded the block; free rows FFFFFFFF. Row: +0 id, +4 four seats (Lid or FFFFFFFF), +14 place, +20 speed, +2C three turns, +32 map, +34 kind (0 land bike, 1 Lunga, 2 tank, 3 floater, 4 airboard), +35 state, +36 1 it is there, 2 it has left the block, 4 and 10 its own, +38 health, +3A the tank's shots. Offline 823C4AE8 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-made",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "1208",
+   "name": "VehicleMade",
+   "size": 108,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Row",
+     "off": 44,
+     "type": "bytes",
+     "value": "arg",
+     "len": 60
+    }
+   ],
+   "client_handler": "822745A8",
+   "swap": "8221AFD0",
+   "verified": "ppc",
+   "notes": "A new vehicle's row; the game makes it at its next step (822753D0) if the mission file loaded its kind (quest zone +C). Offline 823C4728 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-away",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "1209",
+   "name": "VehicleAway",
+   "size": 48,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "arg"
+    }
+   ],
+   "client_handler": "822745E0",
+   "swap": "82212D18",
+   "verified": "ppc",
+   "notes": "It is gone; whoever sits on it is put on the ground. Offline 823C47C8 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-rides",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "120A",
+   "name": "VehicleRides",
+   "size": 60,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Who",
+     "off": 44,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Id",
+     "off": 48,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Seat",
+     "off": 52,
+     "type": "u8",
+     "value": "arg"
+    },
+    {
+     "name": "Off",
+     "off": 53,
+     "type": "u8",
+     "value": "arg"
+    },
+    {
+     "name": "Refused",
+     "off": 54,
+     "type": "u8",
+     "value": "arg"
+    },
+    {
+     "name": "Hp",
+     "off": 56,
+     "type": "u16",
+     "value": "arg"
+    }
+   ],
+   "client_handler": "82274718",
+   "swap": "8221B028",
+   "verified": "ppc",
+   "notes": "The answer to 0F02, to everybody. Offline 823C4818 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-moves",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "120B",
+   "name": "VehicleMoves",
+   "size": 84,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32be",
+     "value": "arg"
+    },
+    {
+     "name": "Moving",
+     "off": 48,
+     "type": "bytes",
+     "value": "arg",
+     "len": 30
+    },
+    {
+     "name": "Hp",
+     "off": 78,
+     "type": "u16",
+     "value": "arg"
+    },
+    {
+     "name": "Shots",
+     "off": 80,
+     "type": "u16",
+     "value": "arg"
+    },
+    {
+     "name": "State",
+     "off": 82,
+     "type": "u8",
+     "value": "arg"
+    }
+   ],
+   "client_handler": "822748A8",
+   "swap": "8221B0C0",
+   "verified": "ppc",
+   "notes": "Where it is now, to everybody, the driver too. The game does not turn this one's id round (8221B0C0 begins at +30), so it goes out big-endian. Offline 823C4868 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-empties",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "120C",
+   "name": "VehicleEmpties",
+   "size": 56,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Who",
+     "off": 44,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Id",
+     "off": 48,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Sunk",
+     "off": 52,
+     "type": "u32",
+     "value": "arg"
+    }
+   ],
+   "client_handler": "822756D0",
+   "swap": "8221B1E0",
+   "verified": "ppc",
+   "notes": "The answer to 0F04: that player's seat is free. Offline 823C48B8 (added 2026-12-28)"
+  },
+  {
+   "id": "vehicle-flagged",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "120F",
+   "name": "VehicleFlagged",
+   "size": 52,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Id",
+     "off": 44,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Set",
+     "off": 48,
+     "type": "u8",
+     "value": "arg"
+    },
+    {
+     "name": "Clear",
+     "off": 49,
+     "type": "u8",
+     "value": "arg"
+    },
+    {
+     "name": "Rest",
+     "off": 50,
+     "type": "u16",
+     "value": "arg"
+    }
+   ],
+   "client_handler": "82274AC8",
+   "swap": "82212D18",
+   "verified": "ppc",
+   "notes": "0F07 to everybody. Offline 823C49A8 (added 2026-12-28)"
   }
  ]
 }

@@ -53,6 +53,8 @@ namespace MissionImporter.Sharing
             /// <summary>What it uses that isn't in the pack (Needs.cs, added 2026-12-24): enemies by their id, music by its file.</summary>
             public List<string> enemies { get; set; } = new List<string>();
             public List<string> music { get; set; } = new List<string>();
+            /// <summary>The mission it now and then turns into (RareMission.cs, added 2026-12-29); null: none.</summary>
+            public string rare { get; set; }
             /// <summary>A set only (MissionSet): the names of the missions in it; null for a single mission.</summary>
             public List<string> missions { get; set; }
             public Creator creator { get; set; }

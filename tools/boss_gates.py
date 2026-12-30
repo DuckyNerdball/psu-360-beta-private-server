@@ -19,7 +19,8 @@ MADE = 'tools/boss_saved.py'      # in the source of every row boss_saved.py wri
 OLD_MADE = 'tools/full360_bosses.py'
 # BossText_AE number -> the sheets/bosses.json row its fights are copied from (rows 6 / 7 and 8 / 9: the offline and online class of one boss)
 TEMPLATES = {0: 'de-ragnus', 1: 'de-ragan', 2: 'onmagoug', 3: 'dimmagolus', 4: 'adahna-degahna', 5: 'magas-maggahna', 6: 'dulk-fakis-1', 7: 'dulk-fakis-1',
-             8: 'dulk-fakis-2', 9: 'dulk-fakis-2', 10: 'zoal-goug'}
+             8: 'dulk-fakis-2', 9: 'dulk-fakis-2', 10: 'zoal-goug',
+             13: 'mother-brain'}      # on Dulk Fakis's row of the table, with a look of her own (sheets/boss_looks.json, added 2026-12-27)
 # until a boss's own template is there: its own model with a relative's moves (since 2026-12-21: De Ragnus, Dimmagolus), no cutscene
 BORROW = {0: 'de-ragan', 3: 'onmagoug'}
 FAMILY = {6: 7, 8: 9}      # the same boss under two numbers
@@ -211,10 +212,10 @@ def boss_row(saved, gate, have, rows, known_moves):
     row['place'] = '%s-%d' % (slug(saved), gate['block'])
     row['pos'] = [float(gate[k]) for k in 'xyz']
     row['ry'] = float(gate['facing'])
-    row['boss'] = number
+    row['boss'] = t['boss'] if t.get('look') else number
     row['moves'] = t.get('moves') or tid
     row['arena'] = t.get('arena') or ''
-    same = FAMILY.get(number, number) == FAMILY.get(t['boss'], t['boss'])
+    same = bool(t.get('look')) or FAMILY.get(number, number) == FAMILY.get(t['boss'], t['boss'])
     if not same:
         row['cutscene'] = -1
     if same and gate.get('story'):

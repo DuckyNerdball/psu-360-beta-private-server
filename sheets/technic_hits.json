@@ -195,7 +195,8 @@
   {"moves": "adahna-degahna", "base": 400, "growth": 5, "source": "ParamServerAdahnaDegahna.ynr"},
   {"moves": "magas-maggahna", "base": 400, "growth": 10, "source": "ParamServerMagasMaggahna.ynr"},
   {"moves": "dulk-fakis-1", "base": 7, "growth": 1, "source": "ParamServerDulkFakis_1.ynr"},
-  {"moves": "dulk-fakis-2", "base": 7, "growth": 1, "source": "ParamServerDulkFakis_2.ynr"}
+  {"moves": "dulk-fakis-2", "base": 7, "growth": 1, "source": "ParamServerDulkFakis_2.ynr"},
+  {"moves": "mother-brain", "base": 120, "growth": 4, "source": "ParamServerMotherBrain.ynr"}
  ],
  "weapons": [
   {"code": "01180000", "name": "", "low": 50, "high": 70},

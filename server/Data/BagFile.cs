@@ -522,8 +522,8 @@ namespace PsuServer.Data
                 b[detail + DetailTypeAt] = (byte)item.Type;
                 W.Bytes(b, detail + DetailDataAt, DetailData((uint)item.Code), DetailBytes);
                 if (item.GrindLimit > 0 && item.Code >> 24 == WeaponType) b[detail + DetailDataAt + DMaxGrind] = (byte)MaxGrind(item);     // a critical success's limit (823E2DD8 reads it here)
-                if (item.Element > 0) { b[detail + DetailDataAt + DElementAt] = (byte)item.Element; b[detail + DetailDataAt + DElementPercentAt] = (byte)Math.Min(MaxElementPercent, item.ElementPercent); }      // its own (synthesis)
-                if (item.CritElement > 0 && b[detail + DetailDataAt + DElementAt] != 0) b[detail + DetailDataAt + DElementPercentAt] = (byte)Math.Min(MaxElementPercent, b[detail + DetailDataAt + DElementPercentAt] + item.CritElement);
+                OwnElement(b, detail + DetailDataAt, (uint)item.Code, item.Element, item.ElementPercent);      // its own (synthesis)
+                if (item.CritElement > 0 && item.Code >> 24 == WeaponType && b[detail + DetailDataAt + DElementAt] != 0) b[detail + DetailDataAt + DElementPercentAt] = (byte)Math.Min(MaxElementPercent, b[detail + DetailDataAt + DElementPercentAt] + item.CritElement);
                 W.Bytes(b, at + SlotItemAt + TailAt, Tail((uint)item.Code, item.PpUsed, c, item), TailBytes);
             }
             return b;
@@ -734,7 +734,7 @@ namespace PsuServer.Data
                 {
                     // once, for a character with no palette yet: row 1 = the weapons in hand, else the bag's first right-hand and left-hand ones
                     var worn = weapons.Where(w => w.Equipped != 0).ToList();
-                    var pick = worn.Count > 0 ? worn : new[] { weapons.FirstOrDefault(w => Hand((uint)w.Code) != LeftHand), weapons.FirstOrDefault(w => Hand((uint)w.Code) == LeftHand) }.Where(w => w != null).ToList();
+                    var pick = worn.Count > 0 ? worn : new[] { weapons.FirstOrDefault(w => w.OffPalette == 0 && Hand((uint)w.Code) != LeftHand), weapons.FirstOrDefault(w => w.OffPalette == 0 && Hand((uint)w.Code) == LeftHand) }.Where(w => w != null).ToList();
                     if (pick.Any(w => Hand((uint)w.Code) == BothHands)) pick = pick.Where(w => Hand((uint)w.Code) == BothHands).Take(1).ToList();
                     foreach (var w in pick)
                     {
@@ -747,6 +747,7 @@ namespace PsuServer.Data
                     foreach (var item in c.Items)
                     {
                         if (at >= PaletteRows) break;
+                        if (item.OffPalette != 0) continue;      // given before they ever played: they put it on themselves (added 2026-12-29)
                         string hex = ((uint)item.Code).ToString("x8");
                         if (!Generated.Systems.PwStarterHealers.Any(p => hex.StartsWith(p))) continue;
                         if (Enumerable.Range(0, at).Any(r => R.U32Be(palette, PaletteListBytes * 2 + r * 4) == (uint)item.Code)) continue;
@@ -853,6 +854,7 @@ namespace PsuServer.Data
                 tail[ElementAt] = (byte)item.Element;
                 tail[ElementPercentAt] = (byte)Math.Min(MaxElementPercent, item.ElementPercent + (item.CritElement > 0 && code >> 24 == WeaponType && item.Grind > 0 ? item.CritElement : 0));
             }
+            if (Generated.ElementDropRows.On && IsGun(code) && !ElementDrops.Counts(item)) tail[ElementAt] = tail[ElementPercentAt] = 0;      // the window shows a gun's own since 2026-12-29: only one that counts
             if (ppUsed > 0) W.U16(tail, PpNowAt, (ushort)Math.Max(0, R.U16(tail, PpFullAt) - ppUsed));
             var known = c != null && code >> 24 == WeaponType ? SetOn(c, code, item) : null;
             var art = known == null ? null : ArtOf(known.Code);
@@ -890,6 +892,13 @@ namespace PsuServer.Data
         public static int GrindAtp(BagItem item) { return item.Grind <= 0 ? 0 : GrindSum(DetailOf((uint)item.Code)?.GrindAtp, item.Grind) + item.CritAtp; }
         /// <summary>The attack step of the grind from +grind to +grind+1.</summary>
         public static int GrindAtpStep(BagItem item, int grind) { return GrindStepOf(DetailOf((uint)item.Code)?.GrindAtp, grind); }
+        /// <summary>The element every one of a kind has, from the game's table (0 none), and its percent. Added 2026-12-29.</summary>
+        public static int OwnElementOf(uint code, out int percent)
+        {
+            var t = Hex(DetailOf(code)?.Tail, TailBytes);
+            percent = t[ElementAt] == 0 ? 0 : t[ElementPercentAt];
+            return t[ElementAt];
+        }
         /// <summary>A melee weapon with an element (tail +0xA shot kind 0, +8 element): the ones a critical success raises the element % of.</summary>
         public static bool MeleeWithElement(BagItem item) { var t = Hex(DetailOf((uint)item.Code)?.Tail, TailBytes); return item.Code >> 24 == WeaponType && t[ShotKindAt] == MeleeKind && (t[ElementAt] != 0 || item.Element > 0); }
         public static int ElementPercent(BagItem item) { var t = Tail((uint)item.Code, 0, null, item); return t[ElementAt] == 0 ? 0 : t[ElementPercentAt]; }
@@ -1254,6 +1263,17 @@ namespace PsuServer.Data
         /// <summary>Whether the gun has a bullet set on it: only that takes a unit's share of PP (823DA768; added 2026-12-26).</summary>
         public static bool BulletOn(Character c, BagItem weapon) { var set = SetOn(c, (uint)weapon.Code, weapon); return set != null && ArtOf(set.Code).Bullet; }
 
+        /// <summary>What a gun shoots now, its plain shot or the bullet set on it: how many one shot strikes and, a machinegun's, the thirtieths of a second between two (its row's head +5, its pairs' first byte: 821E7018, 821E72D8; added 2026-12-29).</summary>
+        public static bool BulletOf(Character c, BagItem weapon, out int targets, out int frames)
+        {
+            var set = SetOn(c, (uint)weapon.Code, weapon); var bullet = set == null ? null : ArtOf(set.Code); targets = 1; frames = 0;
+            if (bullet != null && bullet.Bullet) { var tier = TierOf(bullet, UsableLevel(c, set)); targets = Hex(tier.Head, ArtHeadBytes)[ArtHeadPpAt + 1]; frames = Hex(tier.Pairs, 1)[0]; }
+            else { var shot = MagTypes.Shot((uint)weapon.Code); if (shot == null) return false; var row = Hex(shot.Row, BulletSize); targets = row[ShotPpAt + 1]; frames = row[ShotPairsAt]; }
+            targets = Math.Max(1, targets);
+            return true;
+        }
+        const int ShotPairsAt = 0x10;
+
         /// <summary>A shot costs its gun's plain shot (823DA768), or, with a bullet set on the gun, the bullet's (its row +4, as the plain shot's).</summary>
         static BagItem ShotCost(Character c, BagItem weapon, out int cost)
         {
@@ -1598,11 +1618,24 @@ namespace PsuServer.Data
             NewClass.Shields(code, b);      // added 2026-12-26
             return b;
         }
+        /// <summary>
+        /// One item's own element in its details, each kind where the game has it (823E1E28; added 2026-12-29). A weapon: +0xF the element, +0x10 its percent. A shield: +0x10 the rank in the high half and the element in
+        /// the low, +0x11 the percent; its +0xE and +0xF say which types may wear it (823E24E0). Until now a shield got the weapon's two bytes: a synthesized one could not be put on by most types from Fortetecher on.
+        /// </summary>
+        static void OwnElement(byte[] b, int at, uint code, int element, int percent)
+        {
+            const int LineElementAt = 0x10, LinePercentAt = 0x11, RankHalf = 0xF0;
+            if (element <= 0) return;
+            byte most = (byte)Math.Min(MaxElementPercent, percent);
+            if (code >> 24 == WeaponType) { b[at + DElementAt] = (byte)element; b[at + DElementPercentAt] = most; }
+            else if (code >> 24 == LineType) { b[at + LineElementAt] = (byte)(b[at + LineElementAt] & RankHalf | element); b[at + LinePercentAt] = most; }
+        }
+
         /// <summary>The same for one item of a player's: a synthesized weapon or shield shows its own element (as FullDetail). null: any of its kind. Added 2026-12-27.</summary>
         public static byte[] DetailData(uint code, BagItem thing)
         {
             var b = DetailData(code);
-            if (thing != null && thing.Element > 0) { b[DElementAt] = (byte)thing.Element; b[DElementPercentAt] = (byte)Math.Min(MaxElementPercent, thing.ElementPercent); }
+            if (thing != null) OwnElement(b, 0, code, thing.Element, thing.ElementPercent);
             return b;
         }
         public static byte[] EquipData(uint code) { return Hex(DetailOf(code)?.Equip, EquipBytes); }
@@ -1696,7 +1729,7 @@ namespace PsuServer.Data
             W.Utf16(b, 0, name, DetailNameBytes);
             b[DetailTypeAt] = (byte)(code >> 24);
             W.Bytes(b, DetailDataAt, DetailData(code), DetailBytes);
-            if (element > 0) { b[DetailDataAt + DElementAt] = (byte)element; b[DetailDataAt + DElementPercentAt] = (byte)Math.Min(MaxElementPercent, elementPercent); }      // a synthesized one's own
+            OwnElement(b, DetailDataAt, code, element, elementPercent);      // a synthesized one's own
             return b;
         }
 
@@ -1814,6 +1847,7 @@ namespace PsuServer.Data
                 Element = guarded ? ElementByte(line) : weaponId == 0 || weapon == null ? 0 : ElementByte(weapon),
                 ElementPercent = guarded ? Math.Min(Shields.ElementMost >= 100 ? 127 : Shields.ElementMost, ElementPercent(line) + units.Element) : weaponId == 0 || weapon == null ? 0 : ElementPercent(weapon) };
             if (weaponId != 0 && shot != null) BulletRows.Mark(stats, artRow == null ? null : ArtOf(known.Code), artRow == null ? 1 : UsableLevel(c, known), shot);      // a shot's own element and flags (added 2026-12-27)
+            if (weaponId != 0 && shot != null && artWeapon == null) ElementDrops.Mark(stats, weapon);      // and the gun's own (added 2026-12-29)
             return stats;
         }
 

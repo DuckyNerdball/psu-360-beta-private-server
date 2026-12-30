@@ -851,7 +851,7 @@ namespace PsuServer.Generated
             new Item { Id = "vision-phone", Title = "Vision phone", Sender = "GUARDIANS HQ", Year = 2026, Month = 12, Day = 24, Text = "The Vision phone in your room is\nconnected.\n\nThe news will be listed here." },
             new Item { Id = "casino", Title = "Casino Voloyal", Sender = "Casino Voloyal", Year = 2026, Month = 12, Day = 23, Text = "Casino Voloyal is open.\n\nPress the lift button in Dagora City and\npick Casino Voloyal. There are slot\nmachines and a roulette floor.\n\nThe attendant at the back on the left\ngives free coins once a day." },
             new Item { Id = "dressing-room", Title = "Dressing room", Sender = "GUARDIANS HQ", Year = 2026, Month = 12, Day = 20, Text = "The doorway on the east side of your\nroom is a dressing room.\n\nPut on clothes or parts you carry there." },
-            new Item { Id = "clad-6", Title = "Clad 6", Sender = "GUARDIANS HQ", Year = 2026, Month = 12, Day = 20, Text = "The door of your room now leads to\nClad 6 too." },
+            new Item { Id = "clad-6", Title = "Clad 6", Sender = "GUARDIANS HQ", Year = 2026, Month = 12, Day = 20, Text = "From level 100, the door of your\nroom leads to Clad 6 too." },
             new Item { Id = "jukebox", Title = "Jukebox", Sender = "GUARDIANS HQ", Year = 2026, Month = 12, Day = 5, Text = "The Jukebox now plays the music\nof the missions as well.\n\nAsk your partner machine: P Machinery\nFunction, then Jukebox." },
         };
     }

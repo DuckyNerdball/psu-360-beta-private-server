@@ -1,0 +1,8 @@
+# ride.sh <folder of PSUPrivateServer.exe> [first port]: a handgun in the hand of somebody on an airboard is not deleted; once they are off it goes (added 2026-12-29; mongo.sh start). ridergunbot.py's players, a database PSUCopyRide<port>
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); O=${2:-46300}; DB=PSUCopyRide$O; D=$PSU_RUN/ride$O; rm -rf $D; mkdir -p $D; T=$HERE/../..; export PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1; unset PSU_MONGO
+python -X utf8 $T/vehicle_test_mission.py go --mongo 127.0.0.1:49709 --db $DB | tail -1; python -X utf8 $T/vehicle_test_creatures.py go --mongo 127.0.0.1:49709 --db $DB 2>&1 | tail -1
+printf "sheets_dir =\nplanet_select = 0\nmongo_uri = mongodb://127.0.0.1:49709\nmongo_db = $DB\nmax_players = 12\ngame_dir = E:/PSU backups/clad6cr-scratch/game\napi_port = $O\npatch_port = $((O+1))\nlogin_port = $((O+2))\ngame_port = $((O+3))\n" > $D/server.ini
+export MELTY_NET_DIR="$(cygpath -w $D)" PSU_API_PORT=$O PSU_LOGIN_PORT=$((O+2)) PSU_GAME_PORT=$((O+3))
+"$1/PSUPrivateServer.exe" --server > $D/stdout.txt 2>&1 & P=$!; for i in $(seq 1 240); do netstat -ano | grep -q ":$((O+3)) .*LISTEN" && break; sleep 1; done; sleep 1
+timeout 300 python -u -B -X utf8 $HERE/ride.py "$PSU_TESTER" 127.0.0.1 49709 $DB; r=$?; grep -a " WARN " $D/server.log | cut -c1-200 | head -4; I=$(ps -p $P | awk 'NR==2{print $4}'); [ -n "$I" ] && taskkill //F //PID $I >/dev/null 2>&1; sleep 1; rm -rf $D
+python -X utf8 -c "import sys; sys.path.insert(0, '$T'); import mission_drops as D; m = D.Mongo('127.0.0.1', 49709); [m.cmd(x['name'], {'dropDatabase': 1}) for x in m.cmd('admin', {'listDatabases': 1, 'nameOnly': True})['databases'] if x['name'].startswith('$DB')]"; exit $r

@@ -1409,6 +1409,38 @@
    "value": 1,
    "meaning": "the planets behind Clad 6's mission counter, with Infinity's Clad 6 among them (tools/infinity_counter.py; sheets/counter_menu.json scene). A game without it shows the flat pictures there",
    "source": "request 2026-12-27: 'for pspi theres a planet select screen as well for the mission counter as well', 'yes all questions about segas way do it and build it'"
+  },
+  {
+   "id": "mother-brain-1",
+   "place": "DATA",
+   "file": "su_boss_motherbrain_body.nbl",
+   "value": 1,
+   "meaning": "Mother Brain's body (tools/mother_brain.py; sheets/boss_looks.json). A game without all three makes Dulk Fakis in her place, so the fight can always be won",
+   "source": "request 2026-12-27: 'Build her'"
+  },
+  {
+   "id": "mother-brain-2",
+   "place": "DATA",
+   "file": "su_boss_motherbrain_arms.nbl",
+   "value": 1,
+   "meaning": "Mother Brain's arms, motions, effects and numbers (tools/mother_brain.py; sheets/boss_looks.json). A game without all three makes Dulk Fakis in her place, so the fight can always be won",
+   "source": "request 2026-12-27: 'Build her'"
+  },
+  {
+   "id": "mother-brain-3",
+   "place": "DATA",
+   "file": "su_boss_motherbrain_tentacle.nbl",
+   "value": 1,
+   "meaning": "Mother Brain's tentacle (tools/mother_brain.py; sheets/boss_looks.json). A game without all three makes Dulk Fakis in her place, so the fight can always be won",
+   "source": "request 2026-12-27: 'Build her'"
+  },
+  {
+   "id": "land-bike",
+   "place": "DATA",
+   "file": "Object/ss_vehicle_bike.nbl",
+   "value": 1,
+   "meaning": "the land bike with its top speed at 60 instead of Sega's 40 (tools/bike_speed.py); the rider's own game reads it, so everybody rides equally fast",
+   "source": "request 2026-12-28: 'it works just as well but increase its speed please'"
   }
  ]
 }

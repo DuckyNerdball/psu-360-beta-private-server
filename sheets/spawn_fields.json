@@ -22,9 +22,9 @@
   },
   {
    "id": "own_element",
-   "on": 0,
+   "on": 1,
    "what": "An enemy with no element of its own row carries its type's element, and every enemy the game's element percent (enemy_forms.json). Off: enemies.json's element and element_percent, as before",
-   "source": "823320A0: a neutral entry's enemy takes its Param file's element (+0x5C); 823AD920 / 823AD088: percent = level row +0x14 (5) x Param +0x24. Off until the user asks: it changes every hit (enemy hits are frozen)"
+   "source": "823320A0: a neutral entry's enemy takes its Param file's element (+0x5C); 823AD920 / 823AD088: percent = level row +0x14 (5) x Param +0x24. On since 2026-12-29 ('we want elements switched on for enemys', 'Yes, both ways'): blows on a creature count its element, its own blows meet the element of a player's or partner's shield (that shield's whole percent and 5). Without an element on the weapon or the shield nothing changes"
   },
   {
    "id": "sega_waves",

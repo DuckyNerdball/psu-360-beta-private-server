@@ -15,10 +15,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
-    <!-- the server's MongoDB client, its deletions and its sheet constants, shared as they are -->
-    <Compile Include="..\server\Data\MongoLite.cs" Link="Shared\MongoLite.cs" />
-    <Compile Include="..\server\Data\AccountRemoval.cs" Link="Shared\AccountRemoval.cs" />
-    <Compile Include="..\server\Generated\Systems.g.cs" Link="Shared\Systems.g.cs" />
+    <!-- the server's own rules for bags, items and saves, shared as they are, so that a change made while the server is off is exactly the one it would make (added 2026-12-29; before: MongoLite, AccountRemoval, Systems.g.cs) -->
+    <Compile Include="..\server\Core.cs;..\server\ServerHost.cs" LinkBase="Server" />
+    <Compile Include="..\server\Data\*.cs" LinkBase="Server\Data" />
+    <Compile Include="..\server\Net\*.cs" LinkBase="Server\Net" />
+    <Compile Include="..\server\Servers\*.cs" LinkBase="Server\Servers" />
+    <Compile Include="..\server\Generated\*.cs" LinkBase="Server\Generated" />
+    <Compile Include="..\viewer\Archive.cs;..\viewer\BlowfishTables.cs;..\dlcimporter\PrsPack.cs" LinkBase="Shared" />
     <Reference Include="System.Web.Extensions" />
   </ItemGroup>
 </Project>

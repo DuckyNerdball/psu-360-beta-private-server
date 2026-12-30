@@ -21,7 +21,7 @@ namespace ItemManager
     static class RMags
     {
         public const uint TableAddress = 0x8270B000;      // sheets/mag_auto.json table_address
-        public const int MaxMags = 200;
+        public const int MaxMags = 180;      // 200 until 2026-12-29: the end of the room went to the airboard's gun (tools/patch_memory.py)
         public const string PatchFile = "534507E9 - Item Manager mags.patch.toml";
 
         public static bool IsRMag(string pspNumber) => pspNumber != null && pspNumber.Length == 8 && pspNumber.StartsWith("011B", StringComparison.OrdinalIgnoreCase);

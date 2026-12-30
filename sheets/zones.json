@@ -927,6 +927,7 @@
     0,
     5120
    ],
+   "min_level": 100,
    "menu": "Clad 6",
    "title": "Clad 6",
    "music": "clad-6",

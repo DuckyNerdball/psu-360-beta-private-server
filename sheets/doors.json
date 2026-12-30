@@ -3140,6 +3140,54 @@
    "purpose": "The planet console in the middle of Clad 6's control room: press the button at it for the Mission Counter. Leaving the counter and every mission taken here bring you back into the room, in front of it",
    "source": "request 2026-12-24: 'For the warp pad under my feet of where im standing it's supposed to take us to the control room. The control rooms allows us to do missions in it. look into the psp infinity code'; Portable 2 Infinity's lobby quest 2010000, multiplayer zone's set_r0.rel (xf_sn_cg2000_00, our xf_sn_cg8116_00), record 0x100CC, params 0xE8: type 27, door 0, kind 1 (counter), button 1, ball 13, outer ball 18. The ball is 18 here: the console's walls keep the beta's 4 wide player 16.4 to 20.5 from its middle, too far for 13 + 4 on most sides. back: its entry 0 (type 26, record 0x10440), where the leave warp of all its missions leads",
    "only": "always"
+  },
+  {
+   "id": "door-dagora-branch-missions",
+   "place": "dagora-guardians",
+   "pos": [
+    54.0,
+    31.2,
+    -18.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "counter": 118,
+   "entry": 2,
+   "anim": 1,
+   "box": [
+    10.0,
+    6.0,
+    30.0,
+    6.0
+   ],
+   "move": [
+    0.0,
+    0.0,
+    10.0
+   ],
+   "camera_box": [
+    0.0,
+    150.0,
+    20.0,
+    150.0
+   ],
+   "camera_move": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "back": [
+    0.0,
+    10.0,
+    140.0
+   ],
+   "back_dir": 180.0,
+   "only": "always",
+   "purpose": "Hidden counter door for the Dagora Branch's mission list, as door-guardians-story: the type clerk's menu puts the player into it. It stands in the alcove at the upper floor's right, as there is no floor behind this desk; whoever walks in there gets the list too. Players come back in front of the desk, facing it",
+   "source": "the user, 2026-12-28: the airboard race was taken at the GUARDIANS counter on Moatoob; the original server's counter list (ref/egs priv/counters/README): 118 Moatoob GUARDIANS; back: Sega's entrance 2 of the same capture (0, 10, 140 facing 180), entry its number 2. Sega's own door needs the button within 40 of the clerk's spot, where the type clerk's talk already takes it"
   }
  ]
 }

@@ -94,7 +94,7 @@ def login(xuid, name):
     g.sendall(q)
     recv_packet(g)
     acc = os.path.join(os.environ['MELTY_NET_DIR'], 'accounts', xuid + '.json')
-    made = not os.path.exists(acc) or '"Slot"' not in open(acc, encoding='utf-8').read()
+    made = not os.path.exists(acc) or '"Slot"' not in read_save(acc)
     if made:     # the character is made once; later runs keep it (its level, its weapon)
         q = packet(0x0D, 2, 324)
         q[0x30:0x144] = block

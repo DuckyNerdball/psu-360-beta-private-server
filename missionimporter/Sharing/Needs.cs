@@ -68,6 +68,7 @@ namespace MissionImporter.Sharing
         public static void Note(Mission m, MissionPack.Manifest man)
         {
             man.enemies = m.Enemies.SelectMany(g => g.Enemies).Select(e => e.Enemy).Where(e => !string.IsNullOrEmpty(e)).Distinct().OrderBy(e => e).ToList();
+            man.rare = RareMission.Leads(m) ? m.RareInto : null;
             man.music = m.Blocks.Where(b => b.Music >= 0).Select(b => PsuServer.Generated.Zones.MusicTracks.FirstOrDefault(t => t.Track == b.Music)?.File).Where(f => f != null).Distinct().OrderBy(f => f).ToList();
         }
 
@@ -89,6 +90,7 @@ namespace MissionImporter.Sharing
                     var known = MissionData.Enemies.FirstOrDefault(x => x.Id == e);
                     list.Add(new Need { Kind = "enemy", Name = known.Name ?? e, Have = known.Id != null });
                 }
+            if (!string.IsNullOrEmpty(man.rare)) list.Add(new Need { Kind = "rare mission", Name = "the mission " + RareMission.Plain(man.rare) + " (it turns into it now and then; without it, it plays as always)", Have = RareMission.Here(man.rare) });
             foreach (var f in man.music ?? new List<string>())
                 if (System.Text.RegularExpressions.Regex.IsMatch(f ?? "", @"^xa_\w{1,60}\.adx$")) list.Add(new Need { Kind = "music", Name = f, Have = data != null && File.Exists(Path.Combine(data, f)) });
             return list;
@@ -99,6 +101,7 @@ namespace MissionImporter.Sharing
         {
             var maps = needs.Where(n => n.Kind == "map" && !n.Have).ToList(); int foes = needs.Count(n => n.Kind == "enemy" && !n.Have);
             ready = maps.Count == 0 && foes == 0;
+            if (ready && needs.Any(n => n.Kind == "rare mission" && !n.Have)) return "Ready to play (its rare mission is missing)";
             if (ready) return needs.Any(n => !n.Have) ? "Ready to play (some music missing)" : "Ready to play: this PC has all it needs";
             var from = maps.Where(m => m.From != null).Select(m => m.From.Name).Distinct().ToList();
             return "Needs " + string.Join(" and ", new[] { maps.Count == 0 ? null : maps.Count + " map" + (maps.Count == 1 ? "" : "s") + (from.Count > 0 ? " from " + string.Join(", ", from) : " this PC lacks"), foes == 0 ? null : "a newer Level Editor (enemies)" }.Where(x => x != null));

@@ -155,6 +155,14 @@
       "source": "our own (save_rules.json deleted-folder): the Player Account Manager on the server's own PC asks the running server to delete an account or one character, so its memory, MongoDB, the json file and the copies all agree; refused while that player is in the game"
     },
     {
+      "id": "inventory",
+      "method": "POST",
+      "path": "psu/inventory",
+      "status": 200,
+      "body": "{inventory}",
+      "source": "our own (added 2026-12-29): the Player Account Manager's inventory window on the server's own PC looks at a player's things, gives one, deletes one and puts it back through the running server (server/Data/InventoryDesk.cs); this PC only, and only with the proof made from the server's own key file"
+    },
+    {
       "id": "post-fallback",
       "method": "POST",
       "path": "*",

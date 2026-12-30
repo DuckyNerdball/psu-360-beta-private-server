@@ -33,6 +33,7 @@ namespace PsuServer.Servers
         public Func<string> ContentList;                    // psu/content: the shared content files and their SHA-256 (content_share.json)
         public Func<string, byte[]> ContentFile;            // psu/content-file?id=: one shared file's bytes, null when not shared
         public Func<string, int?, string> DeleteAccount;   // psu/account-delete: xuid, slot (null = the whole account) -> what was done (this PC only)
+        public Func<string, string, string, string> Inventory;   // psu/inventory: the request, when it was made, its proof -> the answer as JSON; null: refused (this PC only; added 2026-12-29)
         readonly Dictionary<string, string> namesByAddress = new Dictionary<string, string>();
 
         /// <summary>The Xbox Live name the newest sign-in from this address used.</summary>
@@ -188,12 +189,15 @@ namespace PsuServer.Servers
                        .Replace("{game_patch}", Generated.GamePatch.TomlBase64);
             // after the shared words above, so nothing in a player's save is ever taken for one of them
             if (route.Id == "content-list" && ContentList != null) Data.ContentShare.Took(remote);
+            const string HaveMaps = "?have_maps=";      // the launcher says which of the rare missions' maps its game has (RareMissions.cs, added 2026-12-29)
+            if (route.Id == "content-list" && rawPath.Contains(HaveMaps)) Data.RareMissions.Has(remote, Uri.UnescapeDataString(rawPath.Substring(rawPath.IndexOf(HaveMaps) + HaveMaps.Length)));
             if (route.Id == "content-list") text = text.Replace("{content_list}", ContentList != null ? ContentList() : "{\"enabled\":false,\"files\":[]}");
             else if (route.Id == "save-copy-get") text = text.Replace("{save_copies}", SaveCopies != null ? SaveCopies(remote) : "{\"copies\":[]}");
             else if (route.Id == "bag-check") text = text.Replace("{bag_put_back}", (BagCheck != null ? BagCheck(body, remote) : 0).ToString());
             else if (route.Id == "palette-watch") text = text.Replace("{palette_kept}", PaletteNotes != null && PaletteNotes(body, remote) ? "true" : "false");
             else if (route.Id == "save-copy-put") text = text.Replace("{copies_taken}", (TakeCopies != null ? TakeCopies(body, remote) : 0).ToString());
             else if (route.Id == "account-delete") text = text.Replace("{account_deleted}", json.Serialize(AccountDelete(body, remote)));
+            else if (route.Id == "inventory") text = InventoryAsked(body, remote);      // added 2026-12-29
             else if (route.Id == "stop") text = text.Replace("{stopping}", IPAddress.TryParse(remote, out var from) && IPAddress.IsLoopback(from) && StopAsked != null && StopAsked() ? "true" : "false");
             var bytes = Encoding.UTF8.GetBytes(text);
             string reason = status == 200 ? "OK" : status == 201 ? "Created" : "Status";
@@ -217,6 +221,24 @@ namespace PsuServer.Servers
                 return DeleteAccount(xuid, slot);
             }
             catch (Exception e) { return "failed: " + e.Message; }
+        }
+
+        /// <summary>The inventory window of the Player Account Manager (added 2026-12-29). Never for another address, whatever it says.</summary>
+        string InventoryAsked(string body, string remote)
+        {
+            const string Refused = "{\"ok\":false,\"text\":\"refused: only the server's own PC can look at the players' things\"}";
+            if (!IPAddress.TryParse(remote, out var from) || !IPAddress.IsLoopback(from) || Inventory == null)
+            {
+                Log.Warn("inventory manager: a request from " + remote + " refused");
+                return Refused;
+            }
+            try
+            {
+                var d = new JavaScriptSerializer { MaxJsonLength = MostBody }.Deserialize<Dictionary<string, object>>(body);
+                string Of(string k) => d != null && d.TryGetValue(k, out var v) ? Convert.ToString(v) : "";
+                return Inventory(Of("ask"), Of("at"), Of("proof")) ?? Refused;
+            }
+            catch (Exception e) when (e is ArgumentException || e is InvalidOperationException) { return Refused; }
         }
 
         static bool Matches(XeniaApiRoutes.Route r, string method, string path)

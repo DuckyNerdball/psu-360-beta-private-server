@@ -1052,6 +1052,25 @@
    ],
    "purpose": "Clad 6's control room: the missions the game has that are also on the lists of Portable 2 Infinity's own Mission Counter there, one of each, in its order (Clad 6, Parum, Neudaiz, Moatoob). A name that isn't in the database is left out by itself; add a mission by adding its name",
    "source": "request 2026-12-24: 'For the warp pad under my feet of where im standing it's supposed to take us to the control room. The control rooms allows us to do missions in it. look into the psp infinity code'; its lists: ServerData/Quest/QuestTable/XB/table0001, 0101, 0104, 0201, 0301"
+  },
+  {
+   "id": "dagora-branch-counter",
+   "counter": 118,
+   "city": "Neudaiz",
+   "missions_from": 118,
+   "open": false,
+   "list": "missions",
+   "name": "GUARDIANS\nDagora Branch",
+   "text": "Missions from the\nGUARDIANS Dagora\nBranch.",
+   "background": 3,
+   "cursor": [
+    640,
+    425
+   ],
+   "purpose": "The round counter's mission list in GUARDIANS Dagora Branch, opened by its type clerk (talk_menus.json type-main-dagora-guardians, Missions); the online airboard race started here. Holds only what is put on counter 118: Vehicle Test (tools/vehicle_test_mission.py)",
+   "source": "the user, 2026-12-28: the airboard race was taken at the GUARDIANS counter on Moatoob; the original server's counter list (ref/egs priv/counters/README): 118 Moatoob GUARDIANS; its door 118 in the online game's xf_sn_cz0002_00 stands on the clerk's own spot (npcs/out/missions/fan_objects.json); words ours",
+   "moved_to": null,
+   "missions": []
   }
  ]
 }

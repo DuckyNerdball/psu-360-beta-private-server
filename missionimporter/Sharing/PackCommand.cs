@@ -52,6 +52,8 @@ namespace MissionImporter.Sharing
                 Console.WriteLine("made by " + c.name + " (" + c.xuid + "), key " + c.fingerprint + ": " + Trust.Say(o.Status) + "; signature good");
                 foreach (var e in o.Manifest.entries) Console.WriteLine("  " + e.name + " " + e.size + " bytes (" + e.packed + " packed)");
                 if (a.Length > 3 && o.Image != null) File.WriteAllBytes(a[3], o.Image);
+                MissionData.LoadImported();
+                Console.WriteLine(Needs.Line(Needs.Of(o.Manifest, data, psp), out _) + string.Concat(Needs.Of(o.Manifest, data, psp).Where(n => !n.Have).Select(n => "; not here: " + n.Says)));
                 var mission = MissionPack.ImportMission(a[2], data, psp, out var notes);
                 Console.WriteLine("reads as " + mission.Name + ": " + mission.Blocks.Count + " blocks, " + mission.Enemies.Count + " groups, " + mission.Models.Count + " models");
                 foreach (var n in notes) Console.WriteLine("  " + n);

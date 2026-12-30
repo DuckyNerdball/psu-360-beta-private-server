@@ -53,7 +53,7 @@
    "title": "Clad 6",
    "sender": "GUARDIANS HQ",
    "date": "2026-12-20",
-   "text": "The door of your room now leads to\nClad 6 too.",
+   "text": "From level 100, the door of your\nroom leads to Clad 6 too.",
    "source": "zones.json clad-6, GameProtocolServer.SendPlaces"
   },
   {

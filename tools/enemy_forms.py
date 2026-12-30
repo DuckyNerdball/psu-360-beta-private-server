@@ -1,6 +1,7 @@
 """sheets/enemy_forms.json: every form of every enemy level table row, the element skins it has and the element it carries (added 2026-12-23).
 
 usage: python -I tools/enemy_forms.py <psu_demo.pe> <beta DATA folder> <params folder> [types.json of our own types]
+       python -I tools/enemy_forms.py elements <folder> check | write     only the elements of AOTI's own types (sheets/own_types.json), read from their files there: the game's DATA (su_en_own_*.nbl) or AOTI's (added 2026-12-29)
 
 Read only on the game's files. One row = one form of one EnemyLVTable row (su_EnemyLVTableZN.nbl, picked by the enemy's level in 823D2DA8):
 - skins: the elements the form's type has a texture package for (type table 8273DBC8 by kind; its package entries {package, element 0-6, ...};
@@ -9,9 +10,10 @@ Read only on the game's files. One row = one form of one EnemyLVTable row (su_En
   makes it carry that one instead (823D10A8: the same bytes as sheets/elements.json).
 - element_percent: the level row's word at +0x14 (5 at every level) x the Param file's rate at +0x24, as 823AD920 and 823AD088 do.
 - rows from 256 on are "this kind at any level" (row = 256 + kind, the game_patch rows enemy-kind-direct-*): one form each, 1-200, with that kind's
-  skins. A kind of our own (types.json: kind, name, elements 0-6, element) gets its skins from there; without the file those rows stay as they are.
+  skins. A kind of our own (types.json: kind, name, elements 0-6) gets its skins from there; without the file those rows stay as they are. Its element is sheets/own_types.json's, which `elements` reads from the creature's
+  own Param file like every other's: until 2026-12-29 it came from types.json, where 32 of the 36 had none and Ubakrada the wrong one.
 server/Data/SpawnFields.cs reads the sheet (Zones.EnemyForms)."""
-import collections, importlib.util, json, os, struct, sys
+import collections, importlib.util, json, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -20,7 +22,46 @@ SKINS = ['none', 'fire', 'ice', 'lightning', 'ground', 'light', 'dark']         
 BYTES = {0: 'none', 1: 'fire', 9: 'ice', 2: 'lightning', 10: 'ground', 4: 'light', 12: 'dark'}
 
 
+def param_of(body, pos):
+    """Where a Param file's numbers begin (eleven rates, one after the other), or None: in AOTI's packs it is Param<name>.ynr, in the game's own packs of them p.ynr"""
+    if len(body) < 0x70: return None
+    root = struct.unpack('>I', body[8:12])[0]
+    for r in (root, root - pos):
+        if not 0 <= r < len(body) - 4: continue
+        a = struct.unpack('>I', body[r:r + 4])[0] - pos
+        if 0 <= a < len(body) - 0x60 and all(0 <= v < 50 for v in struct.unpack('>11f', body[a:a + 44])): return a
+
+
+def elements(folder, write):
+    """The 36 kinds AOTI brought: each one's element out of its own file, into own_types.json and enemy_forms.json"""
+    spec = importlib.util.spec_from_file_location('nbl', os.path.join(HERE, 'nbl.py')); N = importlib.util.module_from_spec(spec); spec.loader.exec_module(N)
+    plain = lambda s: s.lower().replace('_', '').replace('-', ''); found = {}
+    for f in sorted(os.listdir(folder)):
+        if not f.startswith('su_en_') or not f.endswith('.nbl') or f.startswith('su_en_psp_'): continue
+        try: a = N.part(open(os.path.join(folder, f), 'rb').read())
+        except Exception: continue
+        for x in a['files']:
+            m = re.match(r'Param(.+)\.ynr$', x['name']); own = re.match(r'su_en_own_(.+)\.nbl$', f)
+            if not (m or own and x['name'] == 'p.ynr'): continue
+            b = a['body'][x['pos']:x['pos'] + x['size']]; at = param_of(b, x['pos'])
+            if at is not None: found[plain(own.group(1) if own else m.group(1))] = BYTES[b[at + 0x5C]]
+    path = lambda n: os.path.join(ROOT, 'sheets', n + '.json'); load = lambda n: json.load(open(path(n), encoding='utf-8'), object_pairs_hook=collections.OrderedDict)
+    types = load('own_types'); lost = [r['enemy'] for r in types['rows'] if plain(r['enemy']) not in found]
+    if lost: raise SystemExit('no Param file of theirs in %s: %s' % (folder, ', '.join(lost)))
+    want = {r['kind']: found[plain(r['enemy'])] for r in types['rows']}; other = [r['enemy'] for r in types['rows'] if r.get('element') != want[r['kind']]]; t = open(path('enemy_forms'), encoding='utf-8', newline='').read()
+    forms = {r['kind']: r for r in json.loads(t)['rows']}; wrong = ['%s %s -> %s' % (forms[k]['name'], forms[k]['element'], v) for k, v in want.items() if forms[k]['element'] != v]
+    print('%d creatures of AOTI\'s; own_types.json differs for %d, enemy_forms.json for %d%s' % (len(want), len(other), len(wrong), ': ' + ', '.join(wrong) if wrong else ''))
+    if not write: sys.exit(bool(other or wrong))
+    for r in types['rows']: r['element'] = want[r['kind']]
+    if 'element' not in types['columns']: types['columns'].append('element')
+    open(path('own_types'), 'w', encoding='utf-8', newline='\n').write(json.dumps(types, indent=2, ensure_ascii=False) + '\n')
+    def line(m):
+        r = json.loads(m.group(2)); return m.group(0) if r['kind'] not in want else m.group(1) + m.group(2).replace('"element": "%s"' % r['element'], '"element": "%s"' % want[r['kind']])
+    open(path('enemy_forms'), 'w', encoding='utf-8', newline='').write(re.sub(r'(?m)^( *)(\{"id": .*?\})(?=,?\r?$)', line, t))
+
+
 def main():
+    if sys.argv[1] == 'elements': return elements(sys.argv[2], sys.argv[3] == 'write')
     exe, data, params = sys.argv[1:4]
     D = open(exe, 'rb').read()
     u = lambda a: struct.unpack('>I', D[a - BASE:a - BASE + 4])[0]
@@ -58,9 +99,10 @@ def main():
                                                                    ('skins', skins), ('element', el), ('element_percent', pct)])
     direct = {r['kind']: form(r['kind'], r['name'], r['skins'], r['element'], r['element_percent']) for r in reversed(rows)}
     if len(sys.argv) > 4:
+        theirs = {r['kind']: r['element'] for r in json.load(open(os.path.join(ROOT, 'sheets', 'own_types.json'), encoding='utf-8'))['rows']}
         for t in json.load(open(sys.argv[4], encoding='utf-8')).values():
             if t['kind'] not in direct:
-                direct[t['kind']] = form(t['kind'], t['name'], [SKINS[e] for e in sorted(set(t['elements']) | {0})], t.get('element') or 'none', share)
+                direct[t['kind']] = form(t['kind'], t['name'], [SKINS[e] for e in sorted(set(t['elements']) | {0})], theirs[t['kind']], share)
     else:
         for r in json.load(open(os.path.join(ROOT, 'sheets', 'enemy_forms.json'), encoding='utf-8'))['rows']:
             if r['row'] >= 256:

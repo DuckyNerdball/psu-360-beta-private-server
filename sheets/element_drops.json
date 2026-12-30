@@ -1,0 +1,23 @@
+{
+ "sheet": "element_drops",
+ "about": "Guns and line shields that drop with an element of their own, only in Phantasy Star Portable 2 Infinity's missions at Clad 6's counter (names ending in \"(Infinity)\"). The user, 2026-12-29: 'let's have it where when a gun ... when they drop theres a chance they drop with an element percentage just like pspi however for these kind of drops make them only occur in pspi missions at this time. The max percentage they can be is 50%. 50% is considered the rarest of them all 0.0000000001%', 'Make it where amorer can drop in a similar fasion but up to 100% in pspi', 'the weapons are going to have to be done with our own numbers', 'strict', 'it can be fully or half it depends on the elemental photon linked to the weapon. They can split elements and do both elements at the same timer', 'if you meant that the bullet's element should be halved in a split too, yes'. whose: infinity = read from the disc, ours = made here, user = the user's own number. Read by server/Data/ElementDrops.cs. on 0: nothing drops with one, a gun's own element counts nothing, and things that have one keep it.",
+ "on": 1,
+ "missions": {"counter": 360, "ending": "(Infinity)", "whose": "user"},
+ "guns": {
+  "kinds": [14, 15, 16, 18, 19, 20, 21, 23],
+  "kinds_are": "the second byte of a gun's code: rifle, shotgun, longbow, laser cannon, twin handguns, handgun, crossbow, machinegun. Not grenade launchers (17), cards (22), R-Mags, T-Mags, a MAG's weapon",
+  "chance_percent": 20, "from": 5, "to": 49, "half_every": 5, "elements": "all six alike", "whose": "ours (the user took the strict one of two)",
+  "rarest": {"percent": 50, "one_in": 1000000000000, "whose": "user", "what": "0.0000000001 % of the guns dropped: thrown first and by itself, with 64 bits"}
+ },
+ "armor": {
+  "by_maker": [[10, 20, 12.5, 20, 12.5, 12.5, 12.5], [10, 12.5, 20, 12.5, 12.5, 20, 12.5], [10, 12.5, 12.5, 12.5, 20, 12.5, 20], [10, 15, 15, 15, 15, 15, 15], [10, 15, 15, 15, 15, 15, 15]],
+  "by_maker_is": "percent for none, fire, ice, lightning, ground, light, dark; a row for each last byte of the code",
+  "low": 0, "high": 50, "spread": 3.9, "again": [10, 59], "most": 60, "whose": "infinity",
+  "source": "Portable 2 Infinity (English): ga_ItemParam.nbl's itemCommonParam.unr root +14 (6 of 50000 a maker) and +50, +51; program 08ABA690 (which element), 08ABCFC0 (a bell: (low + high) / 2 + 0.5, (high - low) / 3.9 to each side; under 1 or over 60 thrown again as 10 to 59; then at most 60)",
+  "past": {"on": 1, "chance_percent": 5, "from": 61, "to": 100, "half_every": 6, "whose": "ours", "what": "so many of the shields with an element go past Infinity's 60. on 0: Infinity's rule alone, 60 at most"}
+ },
+ "damage": {
+  "gun_alone": 1, "gun_same": 1, "bullet_same": 1, "gun_split": 0.5, "bullet_split": 0.5, "same_most": 100, "whose": "user",
+  "what": "How much of each percent counts. alone: a plain shot, or a bullet without an element. same: the bullet has the gun's element, the two are added, same_most at most. split: they differ, the shot does both. Each element meets the creature by itself (elements.json), then they are added. Without an element of its own a gun shoots as it always did. Status and look are the bullet's"
+ }
+}

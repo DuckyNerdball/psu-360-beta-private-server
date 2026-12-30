@@ -1,0 +1,190 @@
+{
+ "sheet": "boss_looks",
+ "about": "Another boss's body on a beta boss's program (added 2026-12-27; the user: 'for the mission im in where is motherbrain the boss?', 'Build her'; found out: E:/psu-work/pspenemies/bosses/REPORT.md). on false: the patch leaves the gates alone and the server has no gate for any boss that needs a look, so its rooms keep the enemy groups they had. A look: boss = the boss table's row it plays on; look = what sheets/bosses.json's gates write at +0xD (Mother Brain: Sega's number for her, 13, + 1; 0 and 1 mean none); name = the health bar's; packages = the rows of 82714660 that change; files = hers for them, made by tools/mother_brain.py, shared with joiners (content_share.json); names = the lists the second package gets, only what the parts ask for; parts = the class's parts, 14 words each: model, bone names, package, textures, package, moving textures, package, motion table, package, name in scenes, 0, parent part, bone it hangs on, size. They are Infinity's (08EB953C) without its parts 5 and 6, her two flying machines, whose program the beta lacks; 5 and 6 here are the stopped drills that Infinity shows on her arms while a machine is not there (08CFCDBC). beta_words = what stands there without the patch. code: addresses; the room: tools/patch_memory.py.",
+ "on": true,
+ "looks": [
+  {
+   "id": "mother-brain",
+   "boss": 7,
+   "look": 14,
+   "name": "Mother Brain",
+   "packages": [
+    4,
+    5,
+    6
+   ],
+   "files": [
+    "su_boss_motherbrain_body.nbl",
+    "su_boss_motherbrain_arms.nbl",
+    "su_boss_motherbrain_tentacle.nbl"
+   ],
+   "names": {
+    "models": [
+     "en_xxx_1udkf_L_long_arm_b.ynj",
+     "en_xxx_1udkf_R_long_arm_b.ynj",
+     "en_xxx_topdrill_stop.ynj"
+    ],
+    "textures": [
+     "en_xxx_1udkf_L_long_arm_b.ynt",
+     "en_xxx_1udkf_R_long_arm_b.ynt",
+     "en_xxx_topdrill_stop.ynt"
+    ],
+    "bones": [
+     "en_xxx_1udkf_L_long_arm_b.yna",
+     "en_xxx_1udkf_R_long_arm_b.yna",
+     "en_xxx_topdrill_stop.yna"
+    ],
+    "moving": [
+     "en_xxx_1rmom_R_long_arm_b.ynv"
+    ]
+   },
+   "parts": [
+    [
+     0,
+     0,
+     4,
+     0,
+     4,
+     -1,
+     -1,
+     0,
+     5,
+     "scene_body",
+     0,
+     -1,
+     0,
+     1.0
+    ],
+    [
+     0,
+     0,
+     5,
+     0,
+     5,
+     0,
+     5,
+     1,
+     5,
+     "scene_left",
+     0,
+     0,
+     "bone_left",
+     1.0
+    ],
+    [
+     1,
+     1,
+     5,
+     1,
+     5,
+     0,
+     5,
+     2,
+     5,
+     "scene_right",
+     0,
+     0,
+     "bone_right",
+     1.0
+    ],
+    [
+     0,
+     0,
+     6,
+     0,
+     6,
+     -1,
+     -1,
+     3,
+     5,
+     0,
+     0,
+     -1,
+     0,
+     0.6000000238418579
+    ],
+    [
+     0,
+     0,
+     6,
+     0,
+     6,
+     -1,
+     -1,
+     3,
+     5,
+     0,
+     0,
+     -1,
+     0,
+     0.6000000238418579
+    ],
+    [
+     2,
+     2,
+     5,
+     2,
+     5,
+     -1,
+     -1,
+     -1,
+     -1,
+     0,
+     0,
+     1,
+     "bone_left_drill",
+     1.0
+    ],
+    [
+     2,
+     2,
+     5,
+     2,
+     5,
+     -1,
+     -1,
+     -1,
+     -1,
+     0,
+     0,
+     2,
+     "bone_right_drill",
+     1.0
+    ]
+   ],
+   "beta_words": [
+    "0x8200EACC",
+    "0x8200EAB0",
+    "0x8200EA90",
+    "0x8274835C",
+    "0x82748388",
+    "0x827483F4",
+    "0x00000000",
+    "0x82711548",
+    "0x00000005"
+   ],
+   "source": "files: Ambition of the Illuminus for the 360 (package.stfs). Parts: Infinity's program, 08EB9734. Her gates in the missions' own files are number 13 (PC) and 14 (Infinity), at 0, -22, 0"
+  }
+ ],
+ "code": {
+  "folder": "D:\\DATA\\",
+  "data_address": "0x8297FC00",
+  "data_size": 1024,
+  "code_address": "0x82706714",
+  "code_size": 236,
+  "gate": "0x82175B50",
+  "name_call": "0x82172C8C",
+  "text": "0x8226CDA0",
+  "file_there": "0x8264F678",
+  "packages": "0x82714660",
+  "class_parts": "0x8271169C",
+  "loaded": "0x828F76D0",
+  "scene_body": "0x8200A3E8",
+  "scene_left": "0x8200A3CC",
+  "scene_right": "0x8200A398",
+  "bone_left": "0x8200A3B4",
+  "bone_right": "0x8200A380",
+  "bone_left_drill": "0x8200A71C",
+  "bone_right_drill": "0x8200A708"
+ }
+}

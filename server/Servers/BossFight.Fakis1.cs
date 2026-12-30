@@ -23,7 +23,7 @@ namespace PsuServer.Servers
         const int ArmAUp = 2, ArmADown = 0x13, ArmBUp = 1, ArmBDown = 0xC;
         const int TrapSet = 0x21, TrapEnd = 0x22, TentacleOut = 0x23, TentacleStrike = 0x24, TentacleIn = 0x25;
         const int ReactNone = 0x26, ReactBody = 0x27, ReactArm = 0x28, ReactTentacle = 0x29, ReactTrap = 0x2A;
-        const int ArmHpPercent = 10, TentacleHpPercent = 3, BigMoveHpPercent = 20;      // ThinkDulkFakis1.ynr +0x180, +0x184; +0x98
+        const int BigMoveHpPercent = 20;      // ThinkDulkFakis1.ynr +0x98
         const float ArmTurn = 54.613f;                                                    // 8203BDE0: an arm's aim, 0x4000 less this times the target's z
 
         /// <summary>ThinkDulkFakis1.ynr +0x10: each step's {seconds, wind-up seconds, end seconds}, steps 0-0x1F.</summary>
@@ -34,6 +34,17 @@ namespace PsuServer.Servers
             new byte[] { 5, 2, 2 }, new byte[] { 5, 2, 2 }, new byte[] { 5, 2, 2 }, new byte[] { 4, 120, 0 }, new byte[] { 5, 2, 2 }, new byte[] { 5, 2, 2 }, new byte[] { 5, 2, 2 }, new byte[] { 5, 2, 2 },
             new byte[] { 5, 2, 2 }, new byte[] { 5, 2, 2 }, new byte[] { 14, 3, 0 }, new byte[] { 14, 3, 0 }, new byte[] { 10, 5, 0 }, new byte[] { 10, 5, 0 }, new byte[] { 3, 1, 2 }, new byte[] { 3, 1, 5 },
         };
+
+        /// <summary>What differs between those who fight with this program (added 2026-12-27): the share of its health an arm and a tentacle have (its Think file's +0x180, +0x184) and its own steps {step, seconds, wind-up, end}.
+        /// Mother Brain's are ThinkMotherBrain.ynr's, the same in Ambition of the Illuminus and Infinity; the floor's areas and every other step are Dulk Fakis's word for word. Step 0xE, 45 seconds with 10 before it, is one this server never picks.</summary>
+        sealed class FakisNumbers { public int ArmHp = 10, TentacleHp = 3; public byte[][] Own = new byte[0][]; }
+        static readonly Dictionary<string, FakisNumbers> FakisOwn = new Dictionary<string, FakisNumbers>
+        {
+            { "mother-brain", new FakisNumbers { ArmHp = 15, TentacleHp = 8, Own = new[] { new byte[] { 3, 2, 5, 0 }, new byte[] { 0xC, 4, 90, 0 }, new byte[] { 0xE, 45, 10, 0 }, new byte[] { 0x13, 4, 90, 0 } } } },
+        };
+        FakisNumbers Own => FakisOwn.TryGetValue(boss.Moves, out var own) ? own : FakisPlain;
+        static readonly FakisNumbers FakisPlain = new FakisNumbers();
+        byte[] FakisStep(int step) => Own.Own.FirstOrDefault(x => x[0] == step)?.Skip(1).ToArray() ?? FakisSteps[step];
 
         /// <summary>ThinkDulkFakis1.ynr +0x100: the floor's areas {low x, low z, high x, high z}, bits 0-7; the last two are measured 30 degrees round (823BBFE0).</summary>
         static readonly float[][] FakisAreas =
@@ -80,7 +91,7 @@ namespace PsuServer.Servers
             if (!entered)
             {
                 entered = true;
-                fakis.A.Hp = fakis.B.Hp = maxHp * ArmHpPercent / 100;
+                fakis.A.Hp = fakis.B.Hp = maxHp * Own.ArmHp / 100;
                 Log.Info("boss " + boss.Id + " fight begins (fakis1)");
             }
             int frames = Math.Min(Fps, (int)((now - fakis.Ran).TotalSeconds * Fps));
@@ -219,8 +230,9 @@ namespace PsuServer.Servers
             FakisArmAim(players, arm, other);
             if (arm.Step == arm.Down)
             {
-                if (arm.DownFor < (FakisSteps[arm.Down][0] + FakisSteps[arm.Down][1]) * Fps) return;
-                arm.Hp = maxHp * ArmHpPercent / 100;
+                var lies = FakisStep(arm.Down);
+                if (arm.DownFor < (lies[0] + lies[1]) * Fps) return;
+                arm.Hp = maxHp * Own.ArmHp / 100;
                 FakisMove(arm.Up, arm);
             }
             else if (arm.Step == arm.Up)
@@ -310,7 +322,7 @@ namespace PsuServer.Servers
                 {
                     int twin = fakis.Tentacles[1 - i].Spot;
                     t.Spot = twin >= 0 ? (1 - twin / 4) * 4 + dice.Next(4) : dice.Next(8);
-                    t.Hp = Math.Max(1, maxHp * TentacleHpPercent / 100);
+                    t.Hp = Math.Max(1, maxHp * Own.TentacleHp / 100);
                     t.Strikes = 0;
                     FakisSend(TentacleOut, (uint)i, 0, 0, (uint)t.Spot);
                 }
@@ -346,7 +358,7 @@ namespace PsuServer.Servers
         /// <summary>823BBDF0: a body step (arm null) or an arm's: its target, its seconds, and for an arm the way it points.</summary>
         void FakisMove(int newStep, Arm arm)
         {
-            var t = FakisSteps[newStep];
+            var t = FakisStep(newStep);
             int frames = (t[0] + t[1] + t[2]) * Fps, target = arm == null ? fakis.Target : arm.Target;
             if (arm == null) { fakis.Step = newStep; fakis.Left = frames; }
             else

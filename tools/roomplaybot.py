@@ -167,8 +167,12 @@ for bi, b in enumerate(M['blocks']):
         if not did:
             break
     check('block %d: every fight came out' % (bi + 1), not left, [(groups[i]['id'], row[groups[i]['id'].replace(slug, '', 1)].get('waitsFlag')) for i in left])
-    boss = BOSSES.get(b['place'])
+    boss = next((r for r in rows_of('bosses') if r['place'] == b['place'] and (not r.get('map') or r['map'] == b['map'])), None)      # a row that names a map counts only there
     if boss:
+        # the gate as the game gets it (BossBody; added 2026-12-27): its flags, the boss's row + 1, its look (boss_looks.json) and, only where the game has them, scenes
+        way = struct.pack('>6H4B', boss['intro_event'], boss['event'], boss['flag_start'], boss['flag_defeat'], boss['flag_end'], boss.get('variant') or 0, boss['boss'] + 1, boss.get('look') or 0, 0, 0)
+        file = next((p for p in reversed(seen) if cmd(p) == '020F'), b''); spot = file.find(way); check('block %d: the gate stands in the zone file: %s' % (bi + 1, way.hex()), spot > 0)
+        print('  block %d: gate %s scenes %s' % (bi + 1, way.hex(), file[spot + 16:spot + 24].hex() if spot > 0 else ''))
         rounds = fight_boss(boss)
         check('block %d: the boss of %s falls' % (bi + 1, boss['id']), rounds > 0)
         print('  block %d: %s fell after %d hits' % (bi + 1, boss['purpose'].split(' in ')[0], rounds))

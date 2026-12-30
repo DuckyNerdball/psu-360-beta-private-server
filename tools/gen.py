@@ -79,9 +79,13 @@ One sheet row -> one generated piece of code:
   aoti_bullets.json -> AOTI's rows for the guns' shots -> server/Generated/AotiBullets.g.cs
   suv.json         -> the SUV units' weapons -> server/Generated/Suv.g.cs
   planet_select.json -> the spaceport gates' planet select screen -> server/Generated/PlanetSelect.g.cs
+  rare_missions.json -> missions that now and then turn out to be another one -> server/Generated/RareMissions.g.cs (the Level Editor shares it)
+  rare_drops.json  -> what a rare mission drops -> server/Generated/RareDrops.g.cs (its rows: tools/rare_drops.py)
+  rider_gun.json   -> shooting from the airboard, and what a blow takes off it -> server/Generated/RiderGun.g.cs (the game's half: tools/rider_gun_patch.py patch)
   drains.json      -> what gives its user health, costs some or hits harder for it -> server/Generated/Drains.g.cs
   unit_sources.json -> what creatures, bosses and boxes after a mission drop of the units nobody could get -> server/Generated/UnitSources.g.cs (its shops: tools/unit_sources.py sheets)
   aoti_weapons.json -> what creatures and bosses drop of AOTI's weapons nobody could get -> server/Generated/AotiWeapons.g.cs (their other rows: tools/aoti_weapons.py sheets)
+  element_drops.json -> guns and shields that drop with an element of their own -> server/Generated/ElementDrops.g.cs
   pspi_arts.json   -> what Infinity's creatures drop of the PSP games' photon arts -> server/Generated/PspiArts.g.cs (their other rows: tools/pspi_arts.py sheets)
   counters.json    -> one mission counter per row                      -> server/Generated/Counters.g.cs
   talk_npcs.json, talk_menus.json -> one NPC you talk to, one choice window per row -> server/Generated/Counters.g.cs
@@ -108,12 +112,14 @@ import run_patch
 import coin_patch
 import slot_patch
 import counter_patch
+import boss_looks_patch
 import counter_text_patch
 import type_patch
 import bag_patch
 import jukebox_patch
 import level_patch
 import mag_patch
+import gun_element_patch
 import mag_types_patch
 import roll_patch
 
@@ -345,7 +351,7 @@ def own_type_rows():
 
 
 def patch_rows():
-    return [r for r in load('game_patch.json')['rows'] if level_rules() == 'aoti' or not r['id'].startswith('levels-aoti-')] + run_patch.rows(load('run_speed.json')) + type_patch.rows(load('type_window.json')) + bag_patch.rows(load('bag_palette.json')) + jukebox_patch.rows(load('jukebox.json')) + mag_patch.rows(load('mag_auto.json')) + roll_patch.rows(load('roll.json')) + coin_patch.rows(load('coin_box.json')) + slot_patch.rows(load('slot_view.json'), load('coin_box.json')) + counter_patch.rows(load('counter_menu.json')) + level_patch.rows(load('levels.json')) + own_type_rows() + counter_text_patch.rows(load('counter_text.json')) + mag_types_patch.rows(load('mag_types.json'))
+    return [r for r in load('game_patch.json')['rows'] if level_rules() == 'aoti' or not r['id'].startswith('levels-aoti-')] + run_patch.rows(load('run_speed.json')) + type_patch.rows(load('type_window.json')) + bag_patch.rows(load('bag_palette.json')) + jukebox_patch.rows(load('jukebox.json')) + mag_patch.rows(load('mag_auto.json')) + roll_patch.rows(load('roll.json')) + coin_patch.rows(load('coin_box.json')) + slot_patch.rows(load('slot_view.json'), load('coin_box.json')) + counter_patch.rows(load('counter_menu.json')) + boss_looks_patch.rows(load('boss_looks.json')) + level_patch.rows(load('levels.json')) + own_type_rows() + counter_text_patch.rows(load('counter_text.json')) + mag_types_patch.rows(load('mag_types.json')) + gun_element_patch.rows(load('element_drops.json'))
 
 
 def bullet_row(r):
@@ -461,7 +467,7 @@ def gen_zones():
     sheet = load('zones.json')
     out = [HEADER.format('zones.json'), 'namespace PsuServer.Generated', '{',
            '    public static class Zones', '    {',
-           '        public sealed class Map { public string Id, File, Name, Kind, Menu, Title; public int Quest, Zone, Area, MapId, Entry, Music; public float X, Y, Z, Dir; public uint[] Init; }',
+           '        public sealed class Map { public string Id, File, Name, Kind, Menu, Title; public int Quest, Zone, Area, MapId, Entry, Music, MinLevel; public float X, Y, Z, Dir; public uint[] Init; }',
            '        public sealed class MusicTrack { public int Track; public string File, Name; public bool OnDisc; }',
            '        public sealed class Obj { public string Id, Place, Kind; public int Class, Type, I, Entry; public float X, Y, Z, Rx, Ry, Rz; }',
            '        public sealed class Lift { public string Id, Place, Menu, Network; public uint Uni; public float ArriveX, ArriveY, ArriveZ, ArriveDir, X, Y, Z; }',
@@ -481,7 +487,7 @@ def gen_zones():
            '        public sealed class GrindRate { public string Id; public int Plus, Strength, FirstPercent, HighPercent, HighBelow, LowPercent, NoneFrom; }',
            '        public sealed class MapDoor { public string Id, Place; public int Model, Locked, Key, ClearFlag; public float X, Y, Z, Ry; }',
            '        public sealed class Teleporter { public string Id, Place; public float X, Y, Z, Ry, ToX, ToY, ToZ, ToDir, Radius; public bool Warp; public int ShowFlag, Model; }',
-           '        public sealed class Boss { public string Id, Place; public float X, Y, Z, Ry; public int Kind, Slot, IntroEvent, Event, FlagStart, FlagDefeat, FlagEnd, SaveBit, Cutscene, DefeatScene, LevelBonus, PartMode, HitFirst, HitLast; public float HpRate, AtpRate, DfpRate, AtaRate, EvpRate, LuckRate, ExpRate, ReportWait, MoveWait; public string Style, Moves, Arena, Map; public int Form, Variant; public float[][] Param; public byte Element; }',
+           '        public sealed class Boss { public string Id, Place; public float X, Y, Z, Ry; public int Kind, Slot, IntroEvent, Event, FlagStart, FlagDefeat, FlagEnd, SaveBit, Cutscene, DefeatScene, LevelBonus, PartMode, HitFirst, HitLast; public float HpRate, AtpRate, DfpRate, AtaRate, EvpRate, LuckRate, ExpRate, ReportWait, MoveWait; public string Style, Moves, Arena, Map; public int Form, Variant, Look; public float[][] Param; public byte Element; }',
            '        public sealed class RobotMove { public string Id, Boss; public int Phase, Band, Order, Step, Weight, Seconds; public int[] Ints; public float[] Floats; }',      # added 2026-12-23
            '        public sealed class RobotForm { public string Id, Boss; public int[] Phases, PhaseSteps, StaySteps, RoamSteps; public float[] Bands; public float Together, Roam, Elsewhere, Beside; public int RandomTarget, ChargeStep, ChargeDamage, ChargeRow, ChargeSeconds, ChargeEndStep, GoneStep, GoneRow, FinalRow, FinalFirst, FinalAgain, FinalTimes, PairStep, WeakPart, WeakHits, WeakSeconds, StaggerWait, StaggerRow; public bool ThreatFades; }',
            '        public sealed class Transporter { public string Id, Place, Door; public float X, Y, Z, Ry; public int Model; }',
@@ -515,9 +521,9 @@ def gen_zones():
            '        public static Map[] Maps =', '        {']
     tracks = {r['id']: r['track'] for r in load('music.json')['rows']}
     for r in sheet['rows']:
-        out.append('            new Map { Id = %s, Quest = %d, Zone = %d, Area = %d, MapId = %d, Music = %d, File = %s, Name = %s, Entry = %d, X = %sf, Y = %sf, Z = %sf, Dir = %sf, Kind = %s, Menu = %s, Title = %s, Init = new uint[] { %s } },' % (
+        out.append('            new Map { Id = %s, Quest = %d, Zone = %d, Area = %d, MapId = %d, Music = %d, File = %s, Name = %s, Entry = %d, X = %sf, Y = %sf, Z = %sf, Dir = %sf, Kind = %s, Menu = %s, Title = %s, Init = new uint[] { %s }%s },' % (
             cs_str(r['id']), r['quest'], r['zone'], r['area'], r['map'], tracks.get(r['music'], -1), cs_str(r['file']), cs_str(r['name']), r['entry'],
-            r['spawn'][0], r['spawn'][1], r['spawn'][2], r['dir'], cs_str(r['kind']), cs_str(r['menu']), cs_str(r['title']), ', '.join('0x%X' % v for v in r['init'])))
+            r['spawn'][0], r['spawn'][1], r['spawn'][2], r['dir'], cs_str(r['kind']), cs_str(r['menu']), cs_str(r['title']), ', '.join('0x%X' % v for v in r['init']), ', MinLevel = %d' % r['min_level'] if r.get('min_level') else ''))
     out += ['        };', '        /// <summary>sheets/music_tracks.json: every track sound.play_bgm can play (8202DAD8) and whether the beta holds its file.</summary>', '        public static readonly MusicTrack[] MusicTracks =', '        {']
     for r in load('music_tracks.json')['rows']:
         out.append('            new MusicTrack { Track = %d, File = %s, Name = %s, OnDisc = %s },' % (r['track'], cs_str(r['file']), cs_str(r['name']), 'true' if r['on_disc'] else 'false'))
@@ -644,6 +650,7 @@ def gen_zones():
             cs_str(r['id']), cs_str(r['place']), r['pos'][0], r['pos'][1], r['pos'][2], r['ry'], r['to'][0], r['to'][1], r['to'][2], r['to_dir'], r['radius'], 'true' if r['warp'] else 'false', r['show_flag'], r.get('model', 0)))
     out += ['        };', '        public static Boss[] Bosses =', '        {']
     for r in load('bosses.json')['rows']:
+        if r.get('look') and not load('boss_looks.json')['on']: continue      # Mother Brain's gates (added 2026-12-27): her room keeps its group
         out.append('            new Boss { Id = %s, Place = %s, X = %sf, Y = %sf, Z = %sf, Ry = %sf, Kind = %d, Slot = %d, IntroEvent = %d, Event = %d, FlagStart = %d, FlagDefeat = %d, FlagEnd = %d, SaveBit = %d, Cutscene = %d, DefeatScene = %d },' % (
             cs_str(r['id']), cs_str(r['place']), r['pos'][0], r['pos'][1], r['pos'][2], r['ry'], r['boss'], r['slot'], r['intro_event'], r['event'], r['flag_start'], r['flag_defeat'], r['flag_end'], r['save_bit'], r['cutscene'],
             r.get('defeat_scene', r['cutscene'] + 1 if r['cutscene'] >= 0 else -1)))      # the scene table numbers each boss's death one after its start (2026-12-23)
@@ -654,6 +661,8 @@ def gen_zones():
             out[-1] = out[-1][:-3] + ', Element = %d, Param = new float[][] { %s } },' % (q.get('element', 0), ', '.join('new[] { %sf, %sf }' % tuple(q[k]) for k in ('hp', 'atp', 'dfp', 'ata', 'evp', 'luck', 'exp', 'element_percent')))
         if r.get('variant'):      # the gate's +0xA (added 2026-12-23)
             out[-1] = out[-1][:-3] + ', Variant = %d },' % r['variant']
+        if r.get('look'):      # the gate's +0xD: which body (boss_looks.json, added 2026-12-27)
+            out[-1] = out[-1][:-3] + ', Look = %d },' % r['look']
         if r.get('map'):      # the map file its place must be on (added 2026-12-25)
             out[-1] = out[-1][:-3] + ', Map = %s },' % cs_str(r['map'])
     pairs = lambda v: 'new float[][] { ' + ', '.join('new[] { ' + ', '.join('%sf' % x for x in c) + ' }' for c in v) + ' }'
@@ -1095,6 +1104,35 @@ def gen_nanoblast():
         ['        public static readonly sbyte[][] %s = { %s };' % (n, ', '.join(row(r[k]) for r in L)) for n, k in (('Aoti', 'aoti'), ('Beta', 'beta'))] + ['    }', '}']) + '\n'
 
 
+def gen_rare_missions():
+    """sheets/rare_missions.json -> server/Generated/RareMissions.g.cs (added 2026-12-29)."""
+    d = load('rare_missions.json')
+    return '\n'.join([HEADER.format('rare_missions.json'), 'namespace PsuServer.Generated', '{', '    public static class RareMissionRows', '    {', '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+                      '        public sealed class Row { public string Mission, Into, Words; public double Percent; public int Sound; }',
+                      '        public static readonly Row[] Rows = {'] + ['            new Row { Mission = %s, Into = %s, Percent = %s, Sound = %d, Words = %s },' % (cs_str(r['mission']), cs_str(r['into']), float(r['percent']), r['sound'], cs_str(r['words'])) for r in d['rows']] +
+                     ['        };', '        public static readonly string[] OnlyRare = { %s };' % ', '.join(cs_str(r['mission']) for r in d['only_rare']),
+                      '        /// <summary>What can be played with it: the number the game knows it by, -1 for none.</summary>', '        public sealed class Sound { public int Id; public string Name, File; }',
+                      '        public static readonly Sound[] Sounds = {'] + ['            new Sound { Id = %d, Name = %s, File = %s },' % (r['id'], cs_str(r['name']), cs_str(r['file'])) for r in d['sounds']] + ['        };', '    }', '}', ''])
+
+
+def gen_rare_drops():
+    """sheets/rare_drops.json -> server/Generated/RareDrops.g.cs (added 2026-12-29)."""
+    d = load('rare_drops.json')
+    return '\n'.join([HEADER.format('rare_drops.json'), 'namespace PsuServer.Generated', '{', '    public static class RareDropRows', '    {', '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+                      '        public const string Mission = %s;' % cs_str(d['mission']), '        public sealed class Row { public string Rank, From, Name; public bool Box; public uint Code; public float Percent; public int Amount, AmountMax; }',
+                      '        public static readonly Row[] Rows = {'] + ['            new Row { Rank = %s, Box = %s, From = %s, Code = 0x%s, Name = %s, Percent = %sf, Amount = %d, AmountMax = %d },' % (cs_str(r['rank']), 'true' if r['kind'] == 'box' else 'false', cs_str(r['from']), r['item'], cs_str(r['name']), r['percent'], r['amount'], r['amount_max']) for r in d['rows']] +
+                     ['        };', '    }', '}', ''])
+
+
+def gen_rider_gun():
+    """sheets/rider_gun.json -> server/Generated/RiderGun.g.cs (added 2026-12-28)."""
+    d = load('rider_gun.json'); out = [HEADER.format('rider_gun.json'), 'namespace PsuServer.Generated', '{', '    public static class RiderGun', '    {', '        public const int On = %d;' % int(d['on'])]
+    for k, r in d['values'].items(): out.append('        public const int %s = %d;      // %s' % (''.join(w.capitalize() for w in k.split('_')), r['value'], r['meaning']))
+    out += ['        /// <summary>A gun that shoots from there: its type (the second byte of its code), whether it is a stream of bullets, the thirtieths of a second from one shot to the next (0: as its bullet says).</summary>', '        public sealed class Gun { public int Type, Frames; public bool Stream; }',
+            '        public static readonly Gun[] Guns = { %s };' % ', '.join('new Gun { Type = %d, Frames = %d, Stream = %s }' % (g['type'], g['frames'], 'true' if g['stream'] else 'false') for g in d['weapons'])]
+    return '\n'.join(out + ['    }', '}', ''])
+
+
 def gen_planet_select():
     """The spaceport gates and what their screen offers (added 2026-12-27)."""
     d = load('planet_select.json'); p = d['spaceport']; yes = lambda v: 'true' if v else 'false'; fl = lambda v: 'new[] { %s }' % ', '.join('%sf' % x for x in v)
@@ -1148,6 +1186,22 @@ def gen_aoti_weapons():
            '        public static readonly Drop[] Drops =', '        {']
     out += ['            new Drop { From = %s, Name = %s, Code = 0x%s, Percent = %s, Level = %d },' % (cs_str(r['from']), cs_str(r['name']), r['item'], float(r['percent']), r['level']) for r in d['drops']]
     return '\n'.join(out + ['        };', '    }', '}']) + '\n'
+
+
+def gen_element_drops():
+    """sheets/element_drops.json -> server/Generated/ElementDrops.g.cs (added 2026-12-29)."""
+    d = load('element_drops.json'); g, a, m = d['guns'], d['armor'], d['damage']; p = a['past']; num = lambda v: repr(float(v))
+    out = [HEADER.format('element_drops.json'), 'namespace PsuServer.Generated', '{', '    public static class ElementDropRows', '    {', '        public static readonly bool On = %s, ArmorPast = %s;' % (str(bool(d['on'])).lower(), str(bool(p['on'])).lower()),
+           '        public const int Counter = %d;' % d['missions']['counter'], '        public const string Ending = "%s";' % d['missions']['ending'], '        public static readonly int[] Kinds = { %s };' % ', '.join(map(str, g['kinds'])),
+           '        public const double GunChance = %s;' % num(g['chance_percent']), '        public const int GunFrom = %d, GunTo = %d, GunHalf = %d, Rarest = %d;' % (g['from'], g['to'], g['half_every'], g['rarest']['percent']),
+           '        public const long RarestOneIn = %dL;' % g['rarest']['one_in'],
+           '        /// <summary>A shield\'s element by its maker, the code\'s last byte: percent for none, fire, ice, lightning, ground, light, dark.</summary>',
+           '        public static readonly double[][] ByMaker = { %s };' % ', '.join('new[] { %s }' % ', '.join(num(v) for v in r) for r in a['by_maker']),
+           '        public const int ArmorLow = %d, ArmorHigh = %d, AgainFrom = %d, AgainTo = %d, ArmorMost = %d, PastFrom = %d, PastTo = %d, PastHalf = %d;' % (a['low'], a['high'], a['again'][0], a['again'][1], a['most'], p['from'], p['to'], p['half_every']),
+           '        public const double ArmorSpread = %s, PastChance = %s;' % (num(a['spread']), num(p['chance_percent'])),
+           '        public const double GunAlone = %s, GunSame = %s, BulletSame = %s, GunSplit = %s, BulletSplit = %s;' % tuple(num(m[k]) for k in ('gun_alone', 'gun_same', 'bullet_same', 'gun_split', 'bullet_split')),
+           '        public const int SameMost = %d;' % m['same_most']]
+    return '\n'.join(out + ['    }', '}', ''])
 
 
 def gen_pspi_arts():
@@ -1637,7 +1691,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {'Packets.g.cs': gen_packets(), 'Systems.g.cs': gen_systems(), 'GamePatch.g.cs': gen_game_patch(),
              'XeniaLaunch.g.cs': gen_xenia_launch(), 'XeniaApi.g.cs': gen_xenia_api(), 'Zones.g.cs': gen_zones(),
-             'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'MissionTimes.g.cs': gen_mission_times(), 'EnemyMarks.g.cs': gen_enemy_marks(), 'RankRewards.g.cs': gen_rank_rewards(), 'ClearItems.g.cs': gen_clear_items(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'PartnerArmour.g.cs': gen_partner_armour(), 'EnemyPartDefence.g.cs': gen_enemy_part_defence(), 'Nanoblast.g.cs': gen_nanoblast(), 'PlanetSelect.g.cs': gen_planet_select(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
+             'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'ElementDrops.g.cs': gen_element_drops(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'MissionTimes.g.cs': gen_mission_times(), 'EnemyMarks.g.cs': gen_enemy_marks(), 'RankRewards.g.cs': gen_rank_rewards(), 'ClearItems.g.cs': gen_clear_items(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'PartnerArmour.g.cs': gen_partner_armour(), 'EnemyPartDefence.g.cs': gen_enemy_part_defence(), 'Nanoblast.g.cs': gen_nanoblast(), 'PlanetSelect.g.cs': gen_planet_select(), 'RiderGun.g.cs': gen_rider_gun(), 'RareMissions.g.cs': gen_rare_missions(), 'RareDrops.g.cs': gen_rare_drops(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
     pdir = os.path.join(ROOT, 'dist', 'pkg', 'patches')
     os.makedirs(pdir, exist_ok=True)
     with open(os.path.join(pdir, '534507E9 - PSU Private Server.patch.toml'), 'w', encoding='utf-8', newline='\n') as f:

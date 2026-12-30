@@ -2695,4 +2695,236 @@ namespace PsuServer.Generated
         public const int RowsSize = 6560;
     }
 
+    /// <summary>vehicle-make (0F00 C2S, ppc). Client handler 82274228. A mission script asks for a vehicle (numbered call 348: kind, number, map, x, y, z, turn). A vehicle is EF0 to EF5, a player their seat in the block (Lid). Offline 823C4E30 (added 2026-12-28)</summary>
+    public static class VehicleMake
+    {
+        public const byte Category = 0x0F, Sub = 0x00, Channel = 2;
+        public const int Size = 76;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+        public static float X(byte[] p) { return R.F32(p, 0x30); }
+        public static float Y(byte[] p) { return R.F32(p, 0x34); }
+        public static float Z(byte[] p) { return R.F32(p, 0x38); }
+        public static ushort Turn(byte[] p) { return R.U16(p, 0x3E); }
+        public static ushort Map(byte[] p) { return R.U16(p, 0x42); }
+        public static ushort Number(byte[] p) { return R.U16(p, 0x44); }
+        public static byte Kind(byte[] p) { return R.U8(p, 0x46); }
+        public static byte State(byte[] p) { return R.U8(p, 0x47); }
+        public static byte Flags(byte[] p) { return R.U8(p, 0x48); }
+    }
+
+    /// <summary>vehicle-away-ask (0F01 C2S, ppc). Client handler 822742B8. A mission script takes a vehicle away (numbered call 349). Offline 823C4F90 (added 2026-12-28)</summary>
+    public static class VehicleAwayAsk
+    {
+        public const byte Category = 0x0F, Sub = 0x01, Channel = 2;
+        public const int Size = 48;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+    }
+
+    /// <summary>vehicle-ride (0F02 C2S, ppc). Client handler 82274308. A player gets on (Off 0) or off (1); the game holds them until 120A. Offline 823C5078 (added 2026-12-28)</summary>
+    public static class VehicleRide
+    {
+        public const byte Category = 0x0F, Sub = 0x02, Channel = 2;
+        public const int Size = 56;
+        public static uint Who(byte[] p) { return R.U32(p, 0x2C); }
+        public static uint Id(byte[] p) { return R.U32(p, 0x30); }
+        public static byte Seat(byte[] p) { return R.U8(p, 0x34); }
+        public static byte Off(byte[] p) { return R.U8(p, 0x35); }
+        public static ushort Hurt(byte[] p) { return R.U16(p, 0x36); }
+    }
+
+    /// <summary>vehicle-drive (0F03 C2S, ppc). Client handler 82276FA0. Where the driver's vehicle is: +30 place, +3C speed, +48 three turns (65536 a full one), +4E what it hurt itself (counts for the Lunga only), +50 its state. Offline 823C5238 (added 2026-12-28)</summary>
+    public static class VehicleDrive
+    {
+        public const byte Category = 0x0F, Sub = 0x03, Channel = 2;
+        public const int Size = 84;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+        public const int MovingSize = 30;
+        public static byte[] Moving(byte[] p) { return R.Bytes(p, 0x30, 30); }
+        public static ushort Hurt(byte[] p) { return R.U16(p, 0x4E); }
+        public static byte State(byte[] p) { return R.U8(p, 0x50); }
+    }
+
+    /// <summary>vehicle-thrown (0F04 C2S, ppc). Client handler 822743A0. A player is off a vehicle without having got off: it broke, or it went away. Offline 823C5418 (added 2026-12-28)</summary>
+    public static class VehicleThrown
+    {
+        public const byte Category = 0x0F, Sub = 0x04, Channel = 2;
+        public const int Size = 52;
+        public static uint Who(byte[] p) { return R.U32(p, 0x2C); }
+        public static uint Id(byte[] p) { return R.U32(p, 0x30); }
+    }
+
+    /// <summary>vehicle-leaves (0F05 C2S, ppc). Client handler 822743F0. The rider's game leaves the block with it, to that map. Offline 823C5538 (added 2026-12-28)</summary>
+    public static class VehicleLeaves
+    {
+        public const byte Category = 0x0F, Sub = 0x05, Channel = 2;
+        public const int Size = 52;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+        public static ushort Map(byte[] p) { return R.U16(p, 0x30); }
+    }
+
+    /// <summary>vehicle-there (0F06 C2S, ppc). Client handler 82274440. The rider's game has made the next block. Offline 823C55F0 (added 2026-12-28)</summary>
+    public static class VehicleThere
+    {
+        public const byte Category = 0x0F, Sub = 0x06, Channel = 2;
+        public const int Size = 52;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+    }
+
+    /// <summary>vehicle-flags (0F07 C2S, ppc). Client handler 822744E0. Bits of its row's +36 on and off, never the first two. Offline 823C5698 (added 2026-12-28)</summary>
+    public static class VehicleFlags
+    {
+        public const byte Category = 0x0F, Sub = 0x07, Channel = 2;
+        public const int Size = 52;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+        public static byte Set(byte[] p) { return R.U8(p, 0x30); }
+        public static byte Clear(byte[] p) { return R.U8(p, 0x31); }
+        public static ushort Rest(byte[] p) { return R.U16(p, 0x32); }
+    }
+
+    /// <summary>vehicle-shot (0F08 C2S, ppc). Client handler 82274480. The tank fired: so many of its shots are gone. Offline 823C5798 (added 2026-12-28)</summary>
+    public static class VehicleShot
+    {
+        public const byte Category = 0x0F, Sub = 0x08, Channel = 2;
+        public const int Size = 52;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+        public static byte Count(byte[] p) { return R.U8(p, 0x30); }
+    }
+
+    /// <summary>vehicle-back-ask (0F09 C2S, ppc). Client handler 82275518. A broken vehicle asks for its place again; only once the block's script has named one (obj.vehicle_resetpos). Offline 823C5A38 (added 2026-12-28)</summary>
+    public static class VehicleBackAsk
+    {
+        public const byte Category = 0x0F, Sub = 0x09, Channel = 2;
+        public const int Size = 72;
+        public static uint Id(byte[] p) { return R.U32(p, 0x2C); }
+    }
+
+    /// <summary>vehicles (1207 S2C, ppc). Client handler 82274550. All six rows of 3C bytes, for a game that has just loaded the block; free rows FFFFFFFF. Row: +0 id, +4 four seats (Lid or FFFFFFFF), +14 place, +20 speed, +2C three turns, +32 map, +34 kind (0 land bike, 1 Lunga, 2 tank, 3 floater, 4 airboard), +35 state, +36 1 it is there, 2 it has left the block, 4 and 10 its own, +38 health, +3A the tank's shots. Offline 823C4AE8 (added 2026-12-28)</summary>
+    public static class VehicleTable
+    {
+        public const byte Category = 0x12, Sub = 0x07, Channel = 3;
+        public const int Size = 404;
+        public static byte[] Build(uint destGid, byte[] rows)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.Bytes(p, 0x2C, rows, 360);
+            return p;
+        }
+        public const int RowsSize = 360;
+    }
+
+    /// <summary>vehicle-made (1208 S2C, ppc). Client handler 822745A8. A new vehicle's row; the game makes it at its next step (822753D0) if the mission file loaded its kind (quest zone +C). Offline 823C4728 (added 2026-12-28)</summary>
+    public static class VehicleMade
+    {
+        public const byte Category = 0x12, Sub = 0x08, Channel = 3;
+        public const int Size = 108;
+        public static byte[] Build(uint destGid, byte[] row)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.Bytes(p, 0x2C, row, 60);
+            return p;
+        }
+        public const int RowSize = 60;
+    }
+
+    /// <summary>vehicle-away (1209 S2C, ppc). Client handler 822745E0. It is gone; whoever sits on it is put on the ground. Offline 823C47C8 (added 2026-12-28)</summary>
+    public static class VehicleAway
+    {
+        public const byte Category = 0x12, Sub = 0x09, Channel = 3;
+        public const int Size = 48;
+        public static byte[] Build(uint destGid, uint id)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32(p, 0x2C, (uint)(id));
+            return p;
+        }
+    }
+
+    /// <summary>vehicle-rides (120A S2C, ppc). Client handler 82274718. The answer to 0F02, to everybody. Offline 823C4818 (added 2026-12-28)</summary>
+    public static class VehicleRides
+    {
+        public const byte Category = 0x12, Sub = 0x0A, Channel = 3;
+        public const int Size = 60;
+        public static byte[] Build(uint destGid, uint who, uint id, byte seat, byte off, byte refused, ushort hp)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32(p, 0x2C, (uint)(who));
+            W.U32(p, 0x30, (uint)(id));
+            W.U8(p, 0x34, (byte)(seat));
+            W.U8(p, 0x35, (byte)(off));
+            W.U8(p, 0x36, (byte)(refused));
+            W.U16(p, 0x38, (ushort)(hp));
+            return p;
+        }
+    }
+
+    /// <summary>vehicle-moves (120B S2C, ppc). Client handler 822748A8. Where it is now, to everybody, the driver too. The game does not turn this one's id round (8221B0C0 begins at +30), so it goes out big-endian. Offline 823C4868 (added 2026-12-28)</summary>
+    public static class VehicleMoves
+    {
+        public const byte Category = 0x12, Sub = 0x0B, Channel = 3;
+        public const int Size = 84;
+        public static byte[] Build(uint destGid, uint id, byte[] moving, ushort hp, ushort shots, byte state)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32Be(p, 0x2C, (uint)(id));
+            W.Bytes(p, 0x30, moving, 30);
+            W.U16(p, 0x4E, (ushort)(hp));
+            W.U16(p, 0x50, (ushort)(shots));
+            W.U8(p, 0x52, (byte)(state));
+            return p;
+        }
+        public const int MovingSize = 30;
+    }
+
+    /// <summary>vehicle-empties (120C S2C, ppc). Client handler 822756D0. The answer to 0F04: that player's seat is free. Offline 823C48B8 (added 2026-12-28)</summary>
+    public static class VehicleEmpties
+    {
+        public const byte Category = 0x12, Sub = 0x0C, Channel = 3;
+        public const int Size = 56;
+        public static byte[] Build(uint destGid, uint who, uint id, uint sunk)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32(p, 0x2C, (uint)(who));
+            W.U32(p, 0x30, (uint)(id));
+            W.U32(p, 0x34, (uint)(sunk));
+            return p;
+        }
+    }
+
+    /// <summary>vehicle-flagged (120F S2C, ppc). Client handler 82274AC8. 0F07 to everybody. Offline 823C49A8 (added 2026-12-28)</summary>
+    public static class VehicleFlagged
+    {
+        public const byte Category = 0x12, Sub = 0x0F, Channel = 3;
+        public const int Size = 52;
+        public static byte[] Build(uint destGid, uint id, byte set, byte clear, ushort rest)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32(p, 0x2C, (uint)(id));
+            W.U8(p, 0x30, (byte)(set));
+            W.U8(p, 0x31, (byte)(clear));
+            W.U16(p, 0x32, (ushort)(rest));
+            return p;
+        }
+    }
+
 }

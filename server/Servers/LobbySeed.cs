@@ -156,7 +156,7 @@ namespace PsuServer.Servers
                 foreach (var drop in Loot.RollBox(loot.Box, table, kind, dice))
                 {
                     Log.Info("loot: " + o.Id + " dropped " + drop.Name + " x" + drop.Amount);
-                    DropItem(drop.Code, drop.Name, drop.Amount, o.X, o.Y, o.Z);
+                    DropLoot(drop, o.X, o.Y, o.Z);
                 }
             });
             return true;

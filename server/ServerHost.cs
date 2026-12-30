@@ -18,6 +18,7 @@ namespace PsuServer
             Settings = s;
             Storage = new Storage(s);
             InfinityDiscs.Start();      // after the missions are in (added 2026-12-25)
+            RareMissions.Setup(s.RarePercent);      // added 2026-12-29
             PlanetSelect.Setup(s.PlanetSelect);      // the spaceport gates, after the Lobby editor's changes (added 2026-12-27)
         }
 
@@ -35,9 +36,11 @@ namespace PsuServer
             login.GamertagFrom = api.GamertagFrom;
             login.ReachedAt = api.ReachedAt;
             api.DeleteAccount = (xuid, slot) => game.Playing(xuid) || login.Playing(xuid) ? "playing" : Storage.Remove(xuid, slot);
+            var desk = new InventoryDesk(Storage, System.IO.Path.Combine(System.IO.Directory.Exists(Settings.GameDir ?? "") ? Settings.GameDir : Settings.DataDir, "dev"), game.WithAccount);      // the inventory window (added 2026-12-29)
+            api.Inventory = (ask, at, proof) => Storage.Proven(ask + "\n" + at, proof) && Storage.InTime(at) ? desk.Ask(ask) : null;
             api.TakeCopies = Storage.TakeCopies;
             api.BagCheck = game.BagCheck;
-            api.ContentList = () => Data.ContentShare.List(Settings.GameDir);
+            api.ContentList = () => Data.RareMissions.WithMaps(Data.ContentShare.List(Settings.GameDir));
             api.ContentFile = id => Data.ContentShare.File1(Settings.GameDir, id);
             api.PaletteNotes = (body, remote) => Data.PaletteNotes.Keep(Settings.DataDir, api.GamertagFrom(remote) ?? remote, body);
             api.StopAsked = () =>

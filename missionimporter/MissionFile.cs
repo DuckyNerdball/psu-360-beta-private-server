@@ -106,6 +106,8 @@ namespace MissionImporter
                 else if (!string.IsNullOrEmpty(r.Sha1) && Sha1(p) != r.Sha1) notes.Add("Its map " + r.File + " is a different file on this PC than on the PC it was made on: check where things stand.");
             }
             foreach (var b in m.Blocks) if (b.Map != null && rename.TryGetValue(b.Map, out var to)) b.Map = to;
+            if (m.RareInto == null) RareMission.Load(m, null);      // a file from before: as the server has it (added 2026-12-29)
+            if (RareMission.Lacks(m)) notes.Add("Now and then it turns into \"" + m.RareInto + "\", which this PC hasn't got: until you add that mission it simply plays as always.");
             return m;
         }
     }

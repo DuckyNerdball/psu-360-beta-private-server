@@ -14,7 +14,7 @@ import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEETS = os.path.join(ROOT, 'sheets')
-PLACEHOLDERS = {'{server}', '{patch_port}', '{login_port}', '{api_port}', '{title}', '{client_ip}', '{server_ip}', '{player}', '{in_lobby}', '{game_patch}', '{save_copies}', '{copies_taken}', '{palette_kept}', '{bag_put_back}', '{stopping}', '{account_deleted}', '{content_list}'}
+PLACEHOLDERS = {'{server}', '{patch_port}', '{login_port}', '{api_port}', '{title}', '{client_ip}', '{server_ip}', '{player}', '{in_lobby}', '{game_patch}', '{save_copies}', '{copies_taken}', '{palette_kept}', '{bag_put_back}', '{stopping}', '{account_deleted}', '{inventory}', '{content_list}'}
 TYPES = {'u8': 1, 'u16': 2, 'u32': 4, 'u16be': 2, 'u32be': 4, 'f32': 4}
 problems = []
 
@@ -368,6 +368,15 @@ import pspi_technics_code as _pk
 if {(r['id'], int(r['address'], 16), r['value'].upper().replace('0X', '')) for r in load('game_patch.json')['rows'] if r['id'].startswith('technics-')} != {('technics-' + n, a, v.hex().upper() if isinstance(v, bytes) else '%08X' % v) for n, a, v, _, _ in _pk.rows()}: problems.append('pspi_technics: run tools/pspi_technics.py patch')
 for r in _pa['rows'] + _pt.sheet()['rows']:
     if any(len(t.split('\n')) > 5 or max(map(len, t.split('\n'))) > 22 for t in r['explain'].values()) or set(r['explain']) != {'AE', 'F', 'G'}: problems.append('PSP arts / %s / explain: AE, F and G, at most 5 lines of 22 letters' % r['name'])
+
+# guns and shields with an element of their own (added 2026-12-29)
+_ed = load('element_drops.json'); _g, _a = _ed['guns'], _ed['armor']
+if _ed['on'] not in (0, 1) or _a['past']['on'] not in (0, 1): problems.append('element_drops / on: 0 or 1')
+if not 0 <= _g['chance_percent'] <= 100 or not 1 <= _g['from'] <= _g['to'] < _g['rarest']['percent'] <= 100 or min(_g['half_every'], _a['past']['half_every']) < 1 or not 1 <= _g['rarest']['one_in'] <= 10 ** 15: problems.append('element_drops / guns: a chance in percent, from <= to < the rarest <= 100')
+if any(len(r) != 7 or abs(sum(r) - 100) > 1e-6 or min(r) < 0 for r in _a['by_maker']): problems.append('element_drops / armor by_maker: seven chances a row (none and six elements), 100 together')
+if not 0 <= _a['low'] < _a['high'] <= _a['most'] < _a['past']['from'] <= _a['past']['to'] <= 100 or not 1 <= _a['again'][0] <= _a['again'][1] <= _a['most'] or not 0 <= _a['past']['chance_percent'] <= 100: problems.append('element_drops / armor: low < high <= most < past from <= to <= 100')
+if set(_g['kinds']) - set(range(14, 24)): problems.append('element_drops / guns kinds: 14 to 23')
+if any(not 0 <= _ed['damage'][k] <= 1 for k in ('gun_alone', 'gun_same', 'bullet_same', 'gun_split', 'bullet_split')) or not 0 < _ed['damage']['same_most'] <= 100: problems.append('element_drops / damage: each share 0 to 1')
 
 unused_weapons = load('unused_weapons.json')
 _uw = {r['code']: r for r in unused_weapons['rows'] if r['install']}; _uw_boards = {r['board']['code']: r for r in _uw.values() if 'board' in r}
@@ -814,7 +823,9 @@ check_columns(enemy_forms, 'enemy_forms')
 if [r['id'] for r in spawn_fields['rows']] != ['elements', 'level_offsets', 'own_element', 'sega_waves'] or any(r['on'] not in (0, 1) for r in spawn_fields['rows']):
     problems.append('spawn_fields: it holds the rows elements, level_offsets, own_element and sega_waves, each on 0 or 1')
 element_names = {e['id'] for e in load('elements.json')['rows']}
+_oel = {r['kind']: r.get('element') for r in load('own_types.json')['rows']}      # added 2026-12-29
 for r in enemy_forms['rows']:
+    if r['kind'] in _oel and r['element'] != _oel[r['kind']]: problems.append('enemy_forms / %s: not the element own_types.json has from its file (tools/enemy_forms.py elements)' % r['id'])
     if set(r['skins']) - element_names - {'none'} or r['element'] not in element_names | {'none'} or not 1 <= r['from'] <= r['to'] <= 200:
         problems.append('enemy_forms / %s: a skin, element or level that is not one' % r['id'])
 enemy_parts = load('enemy_parts.json')
@@ -1187,6 +1198,17 @@ for r in bosses['rows']:
             problems.append('bosses / %s / %s: a map flag is under 0x100 (65535 for none)' % (r['id'], c))
     if any(s['place'] == r['place'] and s['slot'] <= r['slot'] + 1 < s['slot'] + 48 for s in load('spawns.json')['rows']):
         problems.append('bosses / %s / slot: overlaps the numbers of a spawn' % r['id'])
+looks = load('boss_looks.json')      # Mother Brain's body on Dulk Fakis's program (added 2026-12-27)
+import boss_looks_patch                      # noqa: E402
+try:
+    boss_looks_patch.rows(looks)
+except SystemExit as e:
+    problems.append('boss_looks: the patch does not build (%s)' % e)
+for r in bosses['rows']:
+    if r.get('look') and (r['boss'], r['look']) not in {(x['boss'], x['look']) for x in looks['looks']}:
+        problems.append('bosses / %s / look: %s is no look of boss %s in boss_looks.json' % (r['id'], r['look'], r['boss']))
+if looks['on'] and {f for x in looks['looks'] for f in x['files']} - {r['file'] for r in load('content_share.json')['rows']}:
+    problems.append('boss_looks: its files are not all in content_share.json: friends would not get them')
 trans = load('transporters.json')      # party teleporters (added 2026-12-12)
 check_columns(trans, 'transporters')
 for r in trans['rows']:

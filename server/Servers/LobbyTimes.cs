@@ -12,6 +12,7 @@ namespace PsuServer.Servers
 
         /// <summary>A player's game has loaded this block and stands in it.</summary>
         public void HasArrived() { lock (gate) if (firstLoad == default(DateTime)) firstLoad = DateTime.UtcNow; }
+        public void HasArrived(Session s) { HasArrived(); RaceArrives(s); }      // and to a race's start (added 2026-12-28)
 
         /// <summary>A blow between a player and a creature, either way round; fell: the creature is down.</summary>
         void ClockBlow(bool fell)

@@ -34,11 +34,13 @@ namespace AccountManager
         bool mongoOff;
 
         readonly Label where = new Label { Dock = DockStyle.Top, Height = 40, Padding = new Padding(8, 6, 8, 0) };
-        readonly ListView accounts = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false };
+        readonly SortedView accounts = new SortedView { Dock = DockStyle.Fill, MultiSelect = false };      // sorts by a click on a column (added 2026-12-29)
         readonly ListBox picks = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Segoe UI", 10f) };
         readonly Button delete = new Button { Text = "Delete…", Dock = DockStyle.Bottom, Height = 36, Enabled = false, BackColor = Color.FromArgb(200, 60, 50), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
         readonly CheckBox showSims = new CheckBox { Text = "Show simulated players", AutoSize = true };
         readonly Button refresh = new Button { Text = "Refresh", AutoSize = true };
+        readonly Button inventory = new Button { Text = "Inventory…", AutoSize = true, Enabled = false }, odd = new Button { Text = "Things that look odd…", AutoSize = true };      // InventoryForm.cs (added 2026-12-29)
+        readonly Desk desk = new Desk(PsuServer.Settings.Load());
         readonly Label status = new Label { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(8, 4, 8, 4) };
         List<AccountRemoval.Listed> all = new List<AccountRemoval.Listed>();
 
@@ -47,23 +49,30 @@ namespace AccountManager
         public MainForm()
         {
             Text = "PSU Player Account Manager";
-            Width = 1020; Height = 580;
+            Width = 1240; Height = 600;
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Segoe UI", 9.5f);
             ReadServerSettings();
 
-            accounts.Columns.Add("Xbox Live name", 170);
-            accounts.Columns.Add("Characters", 250);
-            accounts.Columns.Add("Last played", 130);
-            accounts.Columns.Add("Account number", 140);
+            accounts.Columns.Add("Xbox Live name", 140);
+            accounts.Columns.Add("Characters", 330);
+            accounts.Columns.Add("Highest level", 92);
+            accounts.Columns.Add("Its type", 108);
+            accounts.Columns.Add("Last played", 120);
+            accounts.Columns.Add("Account number", 135);
             accounts.SelectedIndexChanged += (o, e) => ShowPicks();
             picks.SelectedIndexChanged += (o, e) => delete.Enabled = picks.SelectedItem is Pick;
             delete.Click += (o, e) => DeleteChosen();
             refresh.Click += (o, e) => Reload();
+            inventory.Click += (o, e) => OpenInventory(Chosen(), (picks.SelectedItem as Pick)?.Slot);
+            accounts.DoubleClick += (o, e) => OpenInventory(Chosen(), null);
+            odd.Click += (o, e) => { using (var f = new OddForm(desk, (xuid, slot) => OpenInventory(all.FirstOrDefault(a => a.Xuid == xuid), slot))) f.ShowDialog(this); };
             showSims.CheckedChanged += (o, e) => Fill();
 
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, Padding = new Padding(4) };
             bar.Controls.Add(refresh);
+            bar.Controls.Add(inventory);
+            bar.Controls.Add(odd);
             bar.Controls.Add(showSims);
             var left = new Panel { Dock = DockStyle.Fill };
             left.Controls.Add(accounts);
@@ -109,13 +118,13 @@ namespace AccountManager
             catch { return null; }
         }
 
-        static bool ServerRunning()
+        bool ServerRunning()
         {
             try
             {
                 using (var c = new TcpClient())
                 {
-                    var t = c.ConnectAsync("127.0.0.1", Systems.XeniaApiPort);
+                    var t = c.ConnectAsync("127.0.0.1", desk.Settings.ApiPort);
                     return t.Wait(500) && c.Connected;
                 }
             }
@@ -143,8 +152,9 @@ namespace AccountManager
             accounts.Items.Clear();
             foreach (var a in all.Where(x => showSims.Checked || !x.Sim))
             {
-                string chars = a.Characters.Count == 0 ? "(none)" : string.Join(", ", a.Characters.OrderBy(c => c.Item1).Select(c => c.Item2 + " Lv" + c.Item3));
-                var item = new ListViewItem(new[] { a.Name.Length > 0 ? a.Name : "(not seen yet)", chars, a.LastLogin == default(DateTime) ? "" : a.LastLogin.ToString("yyyy-MM-dd HH:mm"), a.Xuid }) { Tag = a.Xuid };
+                string chars = a.Characters.Count == 0 ? "(none)" : string.Join(", ", a.Characters.OrderBy(c => c.Item1).Select(c => c.Item2 + " Lv" + c.Item3 + (TypeOf(a, c.Item1).Length > 0 ? " " + TypeOf(a, c.Item1) : "")));
+                var best = a.Characters.OrderByDescending(c => c.Item3).FirstOrDefault();
+                var item = new ListViewItem(new[] { a.Name.Length > 0 ? a.Name : "(not seen yet)", chars, best == null ? "" : best.Item3.ToString(), best == null ? "" : TypeOf(a, best.Item1), a.LastLogin == default(DateTime) ? "" : a.LastLogin.ToString("yyyy-MM-dd HH:mm"), a.Xuid }) { Tag = a.Xuid, ToolTipText = chars.Replace(", ", "\n") };
                 if (a.Name.Length == 0) item.ForeColor = Color.DimGray;
                 accounts.Items.Add(item);
                 if (a.Xuid == was) item.Selected = true;
@@ -156,19 +166,29 @@ namespace AccountManager
             ShowPicks();
         }
 
+        /// <summary>"Hunter 8": the type a character plays and its level (added 2026-12-29).</summary>
+        static string TypeOf(AccountRemoval.Listed a, int slot) => a.Types.TryGetValue(slot, out var t) ? t : "";
+
         AccountRemoval.Listed Chosen() => accounts.SelectedItems.Count == 0 ? null : all.FirstOrDefault(a => a.Xuid == (string)accounts.SelectedItems[0].Tag);
 
         static string Who(AccountRemoval.Listed a) => a.Name.Length > 0 ? a.Name : "account " + a.Xuid;
 
+        void OpenInventory(AccountRemoval.Listed a, int? slot)
+        {
+            if (a == null) return;
+            using (var f = new InventoryForm(desk, a.Xuid, Who(a), a.Characters, slot)) f.ShowDialog(ActiveForm ?? this);
+        }
+
         void ShowPicks()
         {
+            inventory.Enabled = Chosen()?.Characters.Count > 0;
             picks.Items.Clear();
             delete.Enabled = false;
             var a = Chosen();
             if (a == null) return;
             picks.Items.Add(new Pick { Text = "The whole account (" + (a.Characters.Count == 1 ? "1 character" : a.Characters.Count + " characters") + ")", Slot = null });
             foreach (var c in a.Characters.OrderBy(c => c.Item1))
-                picks.Items.Add(new Pick { Text = c.Item2 + "  (level " + c.Item3 + ", slot " + (c.Item1 + 1) + ")", Slot = c.Item1, Name = c.Item2 });
+                picks.Items.Add(new Pick { Text = c.Item2 + "  (level " + c.Item3 + (TypeOf(a, c.Item1).Length > 0 ? ", " + TypeOf(a, c.Item1) : "") + ", slot " + (c.Item1 + 1) + ")", Slot = c.Item1, Name = c.Item2 });
         }
 
         void DeleteChosen()
@@ -203,11 +223,11 @@ namespace AccountManager
             Reload();
         }
 
-        static string ThroughServer(string xuid, int? slot)
+        string ThroughServer(string xuid, int? slot)
         {
             var json = new JavaScriptSerializer();
             var bytes = Encoding.UTF8.GetBytes(json.Serialize(new Dictionary<string, object> { { "xuid", xuid }, { "slot", slot.HasValue ? slot.Value : -1 } }));
-            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + Systems.XeniaApiPort + "/psu/account-delete");
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + desk.Settings.ApiPort + "/psu/account-delete");
             req.Method = "POST"; req.ContentType = "application/json"; req.ContentLength = bytes.Length; req.Timeout = 15000; req.ReadWriteTimeout = 15000;
             using (var s = req.GetRequestStream()) s.Write(bytes, 0, bytes.Length);
             string body;

@@ -40,6 +40,7 @@ import quests as Q              # noqa: E402
 import online_lobbies as OL     # noqa: E402
 import online_missions as OM    # noqa: E402  (record, capture_variant, mission, stand-ins, GAME_DATA, LEAVE)
 import full360_missions as FM   # noqa: E402
+import mission_music as MM      # noqa: E402
 import pspi_missions as P       # noqa: E402
 
 TABLES = {'a4d382d5bd4033a1264755bc1801a1c3': 'Mission Packs 1, 2', '83cf9ee8c2d5b579a3ee320cd6334733': 'Mission Packs 4, 5'}
@@ -74,7 +75,7 @@ def music_of(code):
 def set_music(made):
     for m in made:
         for b in m['blocks']:
-            b['music'] = music_of(OM.own_code(b['map']))
+            b['music'] = MM.track(m['name'], OM.own_code(b['map']), music_of(OM.own_code(b['map'])))      # the mission's own script (added 2026-12-27)
 
 
 def entry(path, name):

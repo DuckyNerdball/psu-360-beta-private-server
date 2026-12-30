@@ -1,9 +1,10 @@
 """A T-Mag casts, a second player sees both kinds of mag put on, and an R-Mag's shots at one creature: how many hit and what they do (added 2026-12-26). magfight.sh starts it.
-usage: magfight.py <account> <host> <rows file> 0 | 1      0: the server knows the mags by today's numbers, 1: by AOTI's (sheets/mag_types.json types). SHOTS (400): shots of each R-Mag."""
+usage: magfight.py <account> <host> <rows file> 0 | 1      0: the server knows the mags by today's numbers, 1: by AOTI's (sheets/mag_types.json types). SHOTS (400): shots of each R-Mag. LEFT: the hand of the T-Mags, else as the sheet has it."""
 import os, sys
-TYPES = sys.argv[-1] == '1'; LEFT = os.environ.get('LEFT') == '1'; HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/'); s_ = open(HERE_ + '/../testunused/unusedbot.py', encoding='utf-8').read(); __file__ = HERE_ + '/../testunused/unusedbot.py'
+TYPES = sys.argv[-1] == '1'; HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/'); s_ = open(HERE_ + '/../testunused/unusedbot.py', encoding='utf-8').read(); __file__ = HERE_ + '/../testunused/unusedbot.py'
 exec(compile(s_[:s_.index("if MODE in ('fight', 'off', 'low'):")], 'unusedbot', 'exec'))
-MAGS = {m['name']: m for m in json.load(open(HERE + '/../sheets/mag_types.json', encoding='utf-8'))['mags']}; code = lambda n: MAGS[n]['code' if TYPES else 'old']; WAIT = {'Duke': 60, 'Elsral': 60}; SHOTS = int(os.environ.get('SHOTS', 400))
+MT = json.load(open(HERE + '/../sheets/mag_types.json', encoding='utf-8')); MAGS = {m['name']: m for m in MT['mags']}; LEFT = os.environ.get('LEFT', str(int(TYPES and next(r['value'] for r in MT['rows'] if r['id'] == 'left_hand')))) == '1'      # a T-Mag is in the left hand since 2026-12-26 (left_hand 1): it casts only once that hand is out (the sheet says so; LEFT=0 or 1 for a server built otherwise)
+code = lambda n: MAGS[n]['code' if TYPES else 'old']; WAIT = {'Duke': 60, 'Elsral': 60}; SHOTS = int(os.environ.get('SHOTS', 400))
 bag = [(0x7000 + i, int(code(n), 16), 1, n) for i, n in enumerate(('Pit', 'Delpi', 'Duke', 'Elsral'))]; IDS = {b[3]: b[0] for b in bag}
 A = make(1, bag, ['Foie'], level=int(os.environ.get('LEVEL', 100))); C = make(2, [(0x7900, 0x01090000, 1, 'Saber')]); ALL = [A, C]
 invite_all(A, [C]); [to_counter(P, M['counter']) for P in ALL]; q = packet(0xC, 1, 48); q[0x2C:0x30] = struct.pack('<I', QUEST); A.send(q)

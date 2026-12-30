@@ -16,7 +16,7 @@ CLAD = next(z for z in ZONES if z['id'] == 'clad-6'); ROOM = next(z for z in ZON
 CLERK = next(n for n in sheet('talk_npcs') if n['id'] == NEW['npc'])
 PICKS = {r['job']: r for r in sheet('class_picks')}
 LEVELS_ = {(r['job'], r['class_level']): r for r in sheet('class_levels')}
-BASE = {(r['race'], r['sex']): r for r in sheet('levels') if r['level'] == 1}
+BASE = {(r['race'], r['sex']): r for r in sheet('levels') if r['level'] == int(os.environ.get('PSU_TEST_LEVEL', 1))}
 CONTROL = 360; GROUP = 'Plains Overlord'
 checks = []
 

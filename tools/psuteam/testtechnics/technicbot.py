@@ -7,6 +7,10 @@ s_ = s_.replace("NAMES = ['Resta', 'Foie', 'Diga', 'Giresta']", "NAMES = ['Foie'
 exec(compile(s_[:s_.index('def button(')], 'rodbot', 'exec')); wear = lambda i, on=1: (item_action(A, slot(A, i), 1 if on else 2, i), A.drain(.25)); ON = MODE == 'on'
 RULES_ = {r['id']: r['value'] for r in sheet('damage_rules')}; SHEET = json.load(open(TOP_ + '/sheets/technic_hits.json', encoding='utf-8')); KIND = {r['id']: r['kind'] for r in sheet('enemies')}; RATE = {r['kind']: r['rate'] for r in SHEET['rows']}; LOW = {w['code']: w for w in SHEET['weapons']}
 PC = {r['name']: r['tiers'][0]['attack'] for r in sheet('photon_arts')}; WHO = ('delnadian', 'bil-de-vear', 'fullyen-curtz'); LEVEL = 110; mst = lambda f: int(SHEET['levels'][LEVEL - 1] * RATE[KIND[f]])
+# a creature's own element (spawn_fields own_element, 2026-12-29) against the technic's: 10 percent at its first level, and the creature's
+OWNEL = next(r['on'] for r in sheet('spawn_fields') if r['id'] == 'own_element'); ELF = {r['row']: r for r in sheet('enemy_forms') if r['from'] <= LEVEL <= r['to']}; NUM = {'none': 0, 'fire': 1, 'ice': 2, 'lightning': 3, 'ground': 4, 'light': 5, 'dark': 6}; OF = {'Foie': 1, 'Barta': 2, 'Diga': 4}
+def factor(name, f):
+    r = ELF[next(e['row'] for e in sheet('enemies') if e['id'] == f)]; n = NUM[r['element']] if OWNEL else 0; return 1 if not n or (n - 1) // 2 != (OF[name] - 1) // 2 else 1 + (-1 if n == OF[name] else 1) * (10 + r['element_percent']) / 100
 def hits(foe, word, button=None, n=70, most=None):
     """{damage: times} of hits that are not critical, the critical ones, those that did nothing"""
     seen, crit, none = {}, [], 0
@@ -26,11 +30,11 @@ stance(False); top = {k: max(v[0]) for k, v in GOT.items()}; low = {k: min(v[0])
 if ON:
     ok('630 hits of Foie, Barta and Diga: none misses', nothing == 0, nothing); w = LOW['01180000']; bad = []
     for name in ('Foie', 'Barta', 'Diga'):
-        a, b, c = (top[name, f] * 5 for f in WHO); m = [mst(f) for f in WHO]
-        if abs((a - b) - (m[1] - m[0])) > 12 or abs((a - c) - (m[2] - m[0])) > 12: bad.append((name, a - b, a - c))
-    ok('creatures take their MST off: %s' % dict(zip(WHO, map(mst, WHO))), not bad, bad)
-    tp = {(n, f): (top[n, f] * 5 + mst(f)) * 100 / PC[n] for n, f in GOT}; ok('the same TP behind all three once their percents (%s) are taken out: %.0f to %.0f' % ([PC[n] for n in ('Foie', 'Barta', 'Diga')], min(tp.values()), max(tp.values())), max(tp.values()) - min(tp.values()) < 6, tp)
-    roll = [(top[k] - low[k]) * 500 / PC[k[0]] for k in GOT]; ok('it rolls over the weapon\'s own %d to %d' % (w['low'], w['high']), all(w['high'] - w['low'] - 5 <= r <= w['high'] - w['low'] + 4 for r in roll), roll)
+        p = [(top[name, f] * 5 + mst(f)) / factor(name, f) for f in WHO]
+        if max(p) - min(p) > 12: bad.append((name, p))
+    ok('creatures take their MST off, their element is counted: %s' % dict(zip(WHO, map(mst, WHO))), not bad, bad)
+    tp = {(n, f): (top[n, f] * 5 + mst(f)) * 100 / PC[n] / factor(n, f) for n, f in GOT}; ok('the same TP behind all three once their percents (%s) are taken out: %.0f to %.0f' % ([PC[n] for n in ('Foie', 'Barta', 'Diga')], min(tp.values()), max(tp.values())), max(tp.values()) - min(tp.values()) < 6, tp)
+    roll = [(top[k] - low[k]) * 500 / PC[k[0]] / factor(*k) for k in GOT]; ok('it rolls over the weapon\'s own %d to %d' % (w['low'], w['high']), all(w['high'] - w['low'] - 5 <= r <= w['high'] - w['low'] + 4 for r in roll), roll)
     crit = [c for k in GOT for c in GOT[k][1]]; ok('critical hits, half as much again at most: %d' % len(crit), crit and all(c <= top[k] * 1.5 + 2 for k in GOT for c in GOT[k][1]))
 else: ok('one damage for all three technics on a creature, and some miss', all(len({top[n, f] for n in ('Foie', 'Barta', 'Diga')}) == 1 for f in WHO) and nothing > 0, (top, nothing))
 time.sleep(3.6); a = exps(); stance(True); j = hits('rappy', ROD | 2 << 29, 2, 20); stance(False); time.sleep(3.8); e = exps(); harm = sum(j[0].values()) + len(j[1])

@@ -21,6 +21,7 @@ namespace MissionImporter
             if (args.Length >= 4 && (args[0] == "--export" || args[0] == "--import-check")) { Environment.Exit(FileCheck(args)); return; }
             if (args.Length >= 2 && (args[0] == "--profile" || args[0] == "--pack" && args.Length >= 4 || (args[0] == "--pack-all" || args[0] == "--pack-set") && args.Length >= 3 || args[0] == "--open-pack" && args.Length >= 3)) { Environment.Exit(Sharing.PackCommand.Run(args)); return; }      // mission packs to share (Sharing/, added 2026-12-22)
             if (args.Length >= 1 && Sharing.ShareCommand.Handles(args[0])) { Environment.Exit(Sharing.ShareCommand.Run(args)); return; }      // mission sharing checks (Sharing/ShareCommand.cs, added 2026-12-22)
+            if (args.Length >= 3 && args[0] == "--rare-check") { Environment.Exit(RareMission.Check(args)); return; }      // RareMission.cs (added 2026-12-29)
             if (args.Length >= 2 && args[0] == "--lobby-check") { Environment.Exit(LobbyCheck(args)); return; }
             if (args.Length >= 3 && args[0] == "--convert-model") { Environment.Exit(MainForm.ConvertModelCli(args)); return; }      // ModelSpots.cs (added 2026-12-22)
             Application.EnableVisualStyles();
@@ -2281,7 +2282,7 @@ namespace MissionImporter
             dst.Name = src.Name; dst.City = src.City; dst.Counter = src.Counter; dst.Location = src.Location;
             dst.Orders = src.Orders; dst.ClearText = src.ClearText; dst.Quest = src.Quest; dst.MaxRank = src.MaxRank;
             dst.FinishTo = src.FinishTo; dst.CancelTo = src.CancelTo; dst.Enabled = src.Enabled; dst.GuardiansList = src.GuardiansList;
-            dst.ServerOwn = src.ServerOwn; dst.Changed = src.Changed; dst.HadOwnDrops = src.HadOwnDrops; dst.SavedAs = src.SavedAs; dst.RandomLayouts = src.RandomLayouts; dst.Layouts = src.Layouts;
+            dst.ServerOwn = src.ServerOwn; dst.Changed = src.Changed; dst.HadOwnDrops = src.HadOwnDrops; dst.SavedAs = src.SavedAs; dst.RandomLayouts = src.RandomLayouts; dst.Layouts = src.Layouts; RareMission.Copy(src, dst);
             dst.NewCounter = new NewCounter
             {
                 Use = src.NewCounter.Use, Number = src.NewCounter.Number, Place = src.NewCounter.Place,

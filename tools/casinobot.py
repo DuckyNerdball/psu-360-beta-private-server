@@ -337,7 +337,7 @@ tidy = lambda t: re.sub(' +', ' ', re.sub('[\uF800-\uF80F]', '', t).replace('\u2
 R3 = [r['stops'] if 'stops' in r else r['value'] for r in of('reel')]
 before = coins()
 v, s = look(901, ['-', 'A', 'B'])
-check('close-up: a coin in, then B: nothing is taken', coins() == before and v.log[1:] == [('fever', 0), ('lines', 0x21)] and not s, v.log)
+check('close-up: a coin in, then B: nothing is taken', coins() == before and [x[0] for x in v.log[1:]] == ['fever', 'lines'] and v.log[1][1] in (0, 1) and v.log[2][1] == 0x21 and not s, v.log)      # the machine may be in its fever by chance (2026-12-29)
 check('close-up: its frames are gone afterwards', SHOWN[3:] == [None] * 4, SHOWN)
 for k in range(12):
     n, before, held = 1 + k % 3, coins(), []
