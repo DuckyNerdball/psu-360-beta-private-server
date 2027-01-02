@@ -87,9 +87,23 @@ def recipe(c, bad):
 
 
 if __name__ == '__main__':
-    sheet = [r for r in U.sheet()['rows'] if r['install']]; wrong = 0
+    only = {int(b) for b in os.environ.get('BATCH', '').split(',') if b}      # BATCH=10,11: these batches alone, for files that have no others of the sheet's new ones (added 2026-12-29)
+    sheet = [r for r in U.sheet()['rows'] if r['install'] and (not only or r.get('batch', 1) in only)]; wrong = 0
     aoti = json.load(open(os.path.join(P.SHEETS, 'aoti_weapons.json'), encoding='utf-8')); worth = {r['code']: r['stars'] for r in aoti['worth']}      # and what tools/aoti_weapons.py puts in (added 2026-12-26)
     sheet += [{'code': r['code'], 'name': r['name'], 'stars': None} for r in aoti['mags']] + [{'code': r['code'], 'name': r['name'], 'stars': r['stars']} for r in aoti['worth']] + [{'code': r['product'], 'name': r['name'], 'stars': None, 'board': r} for r in aoti['boards']]
+    mags = [r for r in sheet if U.G.is_mag(r['code']) or U.W.is_more(r['code'])]; sheet = [r for r in sheet if r not in mags]
+    if mags:      # T-Mags, R-Mags and the numbers past 0D: the program with the whole game patch, which loads the files itself (added 2026-12-29); Pit and Duke as a control
+        import mag_types_patch_test as T
+        plain, E = E, T.program(g, True, 'real', json.load(open(os.path.join(P.SHEETS, 'mag_types.json'), encoding='utf-8'))['rows'][1]['value']); E.w(ITEMS + 0x134, next(iter(lay([g.values], 0x62000000).values()))); E.w(ITEMS + 0x184, E.roots['itemExplaneIndex.ynr'])
+        own = {r['code']: r for r in json.load(open(os.path.join(P.SHEETS, 'mag_types.json'), encoding='utf-8'))['mags']}
+        for r in [own[c] for c in ('011a0000', '011b0000', '011b0603')] + mags:
+            bad = []; c = r['code']
+            if c in own: details[c] = dict(r, detail=r['detail'][:0x22] + '02' + r['detail'][0x24:]) if c[2:4] == '1a' else r; values[c] = r; r = {'code': c, 'name': r['name'], 'stars': None}
+            got = weapon(c, bad); jobs = [j for j in range(15) if T.may(E, c, j, True) == 0]
+            if r['stars'] and got and got[0] != r['stars'] - 1: bad.append('stars %d' % got[0])
+            if not jobs: bad.append('no class may hold it')
+            wrong += bool(bad); print('ok ' if not bad else 'BAD', c, r['name'], got, 'classes', jobs, '; '.join(bad[:6]))
+        E = plain
     for r in [{'code': c, 'name': n, 'stars': None} for c, n in (('01090900', 'Crimson'), ('01010b00', 'De Ragan Slayer'), ('01140900', 'Viper'), ('01180b01', 'Okarod'))] + sheet:
         bad = []; got = weapon(r['code'], bad)
         if r['stars'] and got and got[0] != r['stars'] - 1: bad.append('stars %d' % got[0])

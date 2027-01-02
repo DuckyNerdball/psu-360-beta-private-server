@@ -108,6 +108,8 @@ namespace PsuServer.Data
             if (p.Length == 2 && p[0] == "menu") return menus.Contains(p[1]) ? null : "no window " + p[1];
             if (p.Length == 2 && p[0] == "lesson") return LessonPages(npc.Id, p[1]) != null ? null : "no lesson " + p[1];
             if (does == "type-window") return null;
+            if (p.Length == 2 && p[0] == "job") return WeeklyJobRows.Rows.Any(r => r.Id == p[1] && r.Npc == npc.Id) ? null : "no job " + p[1] + " of theirs";      // added 2026-12-30
+            if (p.Length == 2 && p[0] == "say") return ListLines(npc.Id, "say-" + p[1]).Length > 0 ? null : "nothing to say for " + p[1];
             if (p.Length == 2 && p[0] == "nano") return int.TryParse(p[1], out int type) && type >= Nanoblast.First && type <= Nanoblast.Types ? null : "no beast " + p[1];      // added 2026-12-27
             if (p.Length == 2 && p[0] == "counter")
             {
@@ -120,7 +122,7 @@ namespace PsuServer.Data
                 var door = section == null ? null : Zones.Doors.FirstOrDefault(d => d.Id == section.Door && d.Place == npc.Place);
                 return door != null && Counters.Rows.Any(r => r.Id == p[1] && r.Number == door.Counter) ? null : "no mission list " + p[1] + ":" + p[2] + " here";
             }
-            return "\"" + does + "\" isn't leave, menu:, lesson:, list:, counter:, nano: or type-window";
+            return "\"" + does + "\" isn't leave, menu:, lesson:, list:, counter:, nano:, job:, say: or type-window";
         }
 
         static List<Dictionary<string, object>> Docs(Dictionary<string, object> d, string k) =>

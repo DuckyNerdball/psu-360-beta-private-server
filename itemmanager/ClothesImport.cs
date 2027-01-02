@@ -525,9 +525,10 @@ namespace ItemManager
             }
             var texts = Importer.ReadNbl(File.ReadAllBytes(Path.Combine(data, Importer.TextNbl)));
             File.WriteAllBytes(Path.Combine(data, PartsAfs), afs);
-            File.WriteAllBytes(Path.Combine(data, TblNbl), PsuServer.Data.Nbl.Pack(tbl));
-            File.WriteAllBytes(Path.Combine(data, MakeNbl), PsuServer.Data.Nbl.Pack(make));
+            foreach (var (file, list) in new[] { (TblNbl, tbl), (MakeNbl, make) })      // the other files and the pictures stay as they are (Nbl.Pack dropped them; added 2026-12-30)
+                File.WriteAllBytes(Path.Combine(data, file), TablePack.Replace(File.ReadAllBytes(Path.Combine(data, file)), list.Where(x => x.Name == "partsinfo.ynr").ToList()));
             File.WriteAllBytes(Path.Combine(data, Importer.ParamNbl), PsuServer.Data.Nbl.Pack(param));
+            TablePack.Sync(data);      // the game reads the item tables from ga_tbl.nbl (added 2026-12-30)
             foreach (string item in codes)      // one code per row: male at the list's old end, female after it (added 2026-12-22)
             {
                 Importer.Rename(game, item, name);

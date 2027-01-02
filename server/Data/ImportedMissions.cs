@@ -135,21 +135,21 @@ namespace PsuServer.Data
         }
 
         /// <summary>A box's flag when it breaks ("place|box id"), the flag an enemy group waits on (spawn id), the box a key comes out of (key id).</summary>
-        public static readonly Dictionary<string, int> BoxFlags = new Dictionary<string, int>(), SpawnFlags = new Dictionary<string, int>();
+        public static Dictionary<string, int> BoxFlags = new Dictionary<string, int>(), SpawnFlags = new Dictionary<string, int>();
         /// <summary>
         /// A box's own flags, by "place|box id", as Sega's boxes carry them (added 2026-12-24): its row's raisesFlag as it breaks (BoxFlags), waitsFlag before it
         /// is there (BoxWaits; its show flag, which the server then doesn't raise as the block loads) and breakableAt before it can be broken (BoxOpens, +0x40).
         /// </summary>
-        public static readonly HashSet<string> BoxWaits = new HashSet<string>();
+        public static HashSet<string> BoxWaits = new HashSet<string>();
         /// <summary>The rest of a box's flags (its row's alsoFlags), as Lobby.WorkFlag takes them.</summary>
-        public static readonly Dictionary<string, List<int>> BoxMore = new Dictionary<string, List<int>>();
-        public static readonly Dictionary<string, int> BoxOpens = new Dictionary<string, int>();
+        public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<int>> BoxMore = new System.Collections.Concurrent.ConcurrentDictionary<string, List<int>>();
+        public static Dictionary<string, int> BoxOpens = new Dictionary<string, int>();
         static int? Flag(Dictionary<string, object> row, string key) { int f = I(row, key); return f > 0 && f < 0x100 ? f : (int?)null; }
         static void BoxFlagsOf(Dictionary<string, object> b, string place, Dictionary<string, int> raises, HashSet<string> waits, Dictionary<string, int> opens)
         {
             string at = place + "|" + Text(b, "_id");
             if (Flag(b, "raisesFlag") is int f) raises[at] = f;
-            if (b.TryGetValue("alsoFlags", out var v) && v is System.Collections.IEnumerable more && !(v is string)) lock (BoxMore) BoxMore[at] = more.Cast<object>().Select(x => (int)Convert.ToDouble(x, CultureInfo.InvariantCulture)).ToList();
+            if (b.TryGetValue("alsoFlags", out var v) && v is System.Collections.IEnumerable more && !(v is string)) BoxMore[at] = more.Cast<object>().Select(x => (int)Convert.ToDouble(x, CultureInfo.InvariantCulture)).ToList();
             if (Flag(b, "waitsFlag") != null) waits.Add(at);
             if (Flag(b, "breakableAt") is int o) opens[at] = o;
         }
@@ -158,14 +158,14 @@ namespace PsuServer.Data
         /// spawn and 3rd ... and so on"): their waves go out with "most out at once" 1 (wave +6, ZoneFiles.EnemyYnr), so the gateway lets the
         /// next one out only when the last has fallen. One wave, so the enemies keep the numbers they have (slot + 1 on).
         /// </summary>
-        public static readonly HashSet<string> Sequenced = new HashSet<string>();
+        public static HashSet<string> Sequenced = new HashSet<string>();
         /// <summary>
         /// Enemy groups with Sequencing in waves (Level Editor's "In waves (row by row)", Akari's design from her Debug branch, both kept as requested
         /// 2026-12-01: 'we do want a wave system and we want a 1 by 1 system both'): each row of the group is its own wave (saved "waveSequencing" with one wave a
         /// row), and the game lets out the next wave when every enemy of the last is down. The gateway numbers every wave's enemies one after another, so its
         /// size counts them all (WaveSize).
         /// </summary>
-        public static readonly HashSet<string> WaveSequenced = new HashSet<string>();
+        public static HashSet<string> WaveSequenced = new HashSet<string>();
         const int MostInAWave = 10, MostInAllWaves = 30, RoomInAGateway = 29;
 
         /// <summary>A group's waves when Sequencing is in waves: its saved "waves", or one wave a row of its "enemies" (as Akari's editor reads them).</summary>
@@ -221,38 +221,38 @@ namespace PsuServer.Data
         static readonly Dictionary<string, string> categories = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public static string CategoryOf(string mission) => mission != null && categories.TryGetValue(mission, out var c) ? c : "";
         static bool On(Dictionary<string, object> d, string k) => Text(d, k).Equals("True", StringComparison.OrdinalIgnoreCase);
-        public static readonly Dictionary<string, string> KeyBoxes = new Dictionary<string, string>();
+        public static Dictionary<string, string> KeyBoxes = new Dictionary<string, string>();
         /// <summary>A finish pad (an end door's "after fight") and the enemy group whose fall brings it out (pad id -> spawn id).</summary>
-        public static readonly Dictionary<string, string> GoalsAfter = new Dictionary<string, string>();
+        public static Dictionary<string, string> GoalsAfter = new Dictionary<string, string>();
         /// <summary>A way on (BlockDoor id) that isn't there until this flag of its block is set (added 2026-12-23).</summary>
-        public static readonly Dictionary<string, int> GoalFlags = new Dictionary<string, int>();
+        public static Dictionary<string, int> GoalFlags = new Dictionary<string, int>();
         /// <summary>
         /// A way on that takes the players along by itself (a next door's goesOn: the frames, 30 a second, it waits once its afterFight is won), as Sega's
         /// story missions go on after a fight; and the map flag an enemy group raises as its last one falls (its raisesFlag; +0x5C of Sega's spawn objects, which
         /// Sega's servers read), which other groups (waitsFlag, +0x5E), doors, fences and scripts of the block wait on. Added 2026-12-23.
         /// </summary>
-        public static readonly Dictionary<string, int> GoesOn = new Dictionary<string, int>(), FightFlags = new Dictionary<string, int>();
+        public static Dictionary<string, int> GoesOn = new Dictionary<string, int>(), FightFlags = new Dictionary<string, int>();
         /// <summary>
         /// More of Sega's own flags in the story missions (added 2026-12-24): the flag that ends an enemy group (its row's endsFlag, +0x60 of the spawn), the flag a
         /// warp pad raises once it has carried someone (raisesFlag; its waitsFlag is its show flag), and the flags a next or end door waits for (afterFlags, a
         /// list: all of them on). Such a way on stays where it stands and comes out by OwnWayFlag.
         /// </summary>
-        public static readonly Dictionary<string, int> EndFlags = new Dictionary<string, int>(), PadFlags = new Dictionary<string, int>(), PadWorks = new Dictionary<string, int>();      // PadWorks: a warp pad that lies there dark and carries nobody until this flag is on (worksFlag, Sega's list at +0x3C; added 2026-12-25)
-        public static readonly Dictionary<string, List<int>> GoalsWait = new Dictionary<string, List<int>>();
+        public static Dictionary<string, int> EndFlags = new Dictionary<string, int>(), PadFlags = new Dictionary<string, int>(), PadWorks = new Dictionary<string, int>();      // PadWorks: a warp pad that lies there dark and carries nobody until this flag is on (worksFlag, Sega's list at +0x3C; added 2026-12-25)
+        public static Dictionary<string, List<int>> GoalsWait = new Dictionary<string, List<int>>();
         /// <summary>The ways on that come out once any one of their flags is on (the door row's afterAny; +5 = 0 of Sega's door), not all of them. Added 2026-12-25.</summary>
-        public static readonly HashSet<string> GoalsAny = new HashSet<string>();
+        public static HashSet<string> GoalsAny = new HashSet<string>();
         public static bool WayOpen(string id, ICollection<int> on) => GoalsWait.TryGetValue(id, out var w) && (GoalsAny.Contains(id) ? w.Any(on.Contains) : w.All(on.Contains));
         public const int OwnWayFlag = 199;
         /// <summary>A fight door (MapDoor id) and the spawn whose group, once down, sets its flag (ClearFlag). Added 2026-12-21.</summary>
-        public static readonly Dictionary<string, string> DoorsAfter = new Dictionary<string, string>();
+        public static Dictionary<string, string> DoorsAfter = new Dictionary<string, string>();
         /// <summary>A fight fence (Fence id, no terminal) and the spawn whose group, once down, sets its switch. Added 2026-12-21.</summary>
-        public static readonly Dictionary<string, string> FencesAfter = new Dictionary<string, string>();
+        public static Dictionary<string, string> FencesAfter = new Dictionary<string, string>();
         public const int FinishPadFlag = Zones.FinishPadFlag;
         const int FirstBreakFlag = 96, LastBreakFlag = 127;
 
-        static readonly Dictionary<Zones.Key, int> keyNumbers = new Dictionary<Zones.Key, int>();
-        static readonly Dictionary<Zones.MapDoor, int> doorNumbers = new Dictionary<Zones.MapDoor, int>();
-        static readonly Dictionary<Zones.Fence, int> fenceNumbers = new Dictionary<Zones.Fence, int>();
+        static Dictionary<Zones.Key, int> keyNumbers = new Dictionary<Zones.Key, int>();
+        static Dictionary<Zones.MapDoor, int> doorNumbers = new Dictionary<Zones.MapDoor, int>();
+        static Dictionary<Zones.Fence, int> fenceNumbers = new Dictionary<Zones.Fence, int>();
 
         // Built-in missions predate editor numbers and used the same index within each kind range.
         static int LegacyNumber(int kind) => kind >= Zones.KeyKinds || kind < Zones.FirstTwoPieceKind ? kind
@@ -522,7 +522,7 @@ namespace PsuServer.Data
         /// An arena's boxes stay hidden until its fight is won (added 2026-12-23): Infinity's stand round the boss and wait for its flag, and stood inside
         /// it from the start here. Place -> the flag they show on: the gate's flag_defeat, or for a stand-in fight ("b3-boss", the importers') its pad's.
         /// </summary>
-        public static readonly Dictionary<string, int> BoxesAfter = new Dictionary<string, int>();
+        public static Dictionary<string, int> BoxesAfter = new Dictionary<string, int>();
 
         /// <summary>The flag a box shows on: a box with one of its own (not the importers' 32) keeps it.</summary>
         public static int BoxFlag(string place, int flag) => (flag == 32 || flag == 0xFFFF) && BoxesAfter.TryGetValue(place, out int f) ? f : flag;
@@ -871,7 +871,7 @@ namespace PsuServer.Data
         static bool Unset(Dictionary<string, object> d) => F(d, "arriveX") == 0 && F(d, "arriveY") == 0 && F(d, "arriveZ") == 0;
 
         static readonly System.Reflection.MethodInfo memberwise = typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        static T Clone<T>(T o) => (T)memberwise.Invoke(o, null);
+        internal static T Clone<T>(T o) => (T)memberwise.Invoke(o, null);
         /// <summary>The server's value when the saved one is the same but for the guide's rounding (dev/Missions.json gives positions to 0.1).</summary>
         static float Keep(float was, float now) => Math.Abs(was - now) < 0.06f ? was : now;
         static string KindOf(Zones.BlockDoor d) => d.Ends == "finish" ? "end" : d.Ends == "cancel" ? "start" : d.Number == 1 ? "next" : "back";
@@ -1114,6 +1114,43 @@ namespace PsuServer.Data
         }
 
         static string Clip(string s, int n) => s.Length <= n ? s : s.Substring(0, n);
+
+        // ---- a random dungeon's rows (Dungeons.cs, added 2026-12-30) come and go while players are in, on threads of their own. So the tables are never changed under a reader: each is made anew with the rows
+        // in it or out of it and put in the old one's place. Whoever is reading the old one reads it to its end.
+
+        static readonly object runGate = new object();
+
+        static Dictionary<K, V> With<K, V>(Dictionary<K, V> all, Dictionary<K, V> more) { if (more.Count == 0) return all; var d = new Dictionary<K, V>(all, all.Comparer); foreach (var kv in more) d[kv.Key] = kv.Value; return d; }
+        static Dictionary<K, V> Without<K, V>(Dictionary<K, V> all, Dictionary<K, V> less) { if (less.Count == 0) return all; var d = new Dictionary<K, V>(all, all.Comparer); foreach (var k in less.Keys) d.Remove(k); return d; }
+        static HashSet<string> With(HashSet<string> all, HashSet<string> more) => more.Count == 0 ? all : new HashSet<string>(all.Concat(more));
+        static HashSet<string> Without(HashSet<string> all, HashSet<string> less) => less.Count == 0 ? all : new HashSet<string>(all.Where(x => !less.Contains(x)));
+
+        /// <summary>The gates of a dungeon's bosses, before it is built (its doors and boxes ask for them).</summary>
+        internal static void AddBosses(List<Zones.Boss> bosses) { if (bosses.Count > 0) lock (runGate) Zones.Bosses = Zones.Bosses.Concat(bosses).ToArray(); }
+        internal static void TakeBossesOut(List<Zones.Boss> bosses) { if (bosses.Count > 0) lock (runGate) Zones.Bosses = Zones.Bosses.Where(b => !bosses.Contains(b)).ToArray(); }
+
+        /// <summary>What reading a run's boxes put down beside its rows.</summary>
+        internal static void ForgetBoxes(string places) { foreach (var at in BoxMore.Keys.Where(k => k.StartsWith(places, StringComparison.Ordinal)).ToList()) BoxMore.TryRemove(at, out _); }
+
+        internal static void AddRun(Rows r) { lock (runGate) Swap(r, true); }
+        internal static void TakeRunOut(Rows r) { lock (runGate) Swap(r, false); }
+
+        static void Swap(Rows r, bool put)
+        {
+            T[] A<T>(T[] all, List<T> mine) { if (mine.Count == 0) return all; if (put) return all.Concat(mine).ToArray(); var out_ = new HashSet<T>(mine); return all.Where(x => !out_.Contains(x)).ToArray(); }
+            Dictionary<K, V> D<K, V>(Dictionary<K, V> all, Dictionary<K, V> mine) => put ? With(all, mine) : Without(all, mine);
+            HashSet<string> S(HashSet<string> all, HashSet<string> mine) => put ? With(all, mine) : Without(all, mine);
+            if (!put) Counters.Missions = A(Counters.Missions, r.Missions);      // out: first what leads to the rest
+            Zones.Maps = A(Zones.Maps, r.Maps); Zones.Spawns = A(Zones.Spawns, r.Spawns); Zones.Boxes = A(Zones.Boxes, r.Boxes); Zones.BlockDoors = A(Zones.BlockDoors, r.BlockDoors); Zones.MapDoors = A(Zones.MapDoors, r.MapDoors);
+            Zones.Teleporters = A(Zones.Teleporters, r.Teleporters); Zones.Keys = A(Zones.Keys, r.Keys); Zones.Fences = A(Zones.Fences, r.Fences); Zones.Things = A(Zones.Things, r.Things);
+            BoxFlags = D(BoxFlags, r.BoxFlags); BoxWaits = S(BoxWaits, r.BoxWaits); BoxOpens = D(BoxOpens, r.BoxOpens); SpawnFlags = D(SpawnFlags, r.SpawnFlags); Sequenced = S(Sequenced, r.Sequenced); WaveSequenced = S(WaveSequenced, r.WaveSequenced);
+            KeyBoxes = D(KeyBoxes, r.KeyBoxes); keyNumbers = D(keyNumbers, r.KeyNumbers); doorNumbers = D(doorNumbers, r.DoorNumbers); fenceNumbers = D(fenceNumbers, r.FenceNumbers); GoalsAfter = D(GoalsAfter, r.GoalsAfter);
+            GoalFlags = D(GoalFlags, r.GoalFlags); GoesOn = D(GoesOn, r.GoesOn); FightFlags = D(FightFlags, r.FightFlags); EndFlags = D(EndFlags, r.EndFlags); PadFlags = D(PadFlags, r.PadFlags); PadWorks = D(PadWorks, r.PadWorks);
+            GoalsWait = D(GoalsWait, r.GoalsWait); GoalsAny = S(GoalsAny, r.GoalsAny); BoxesAfter = D(BoxesAfter, r.BoxesAfter); DoorsAfter = D(DoorsAfter, r.DoorsAfter); FencesAfter = D(FencesAfter, r.FencesAfter);
+            foreach (var kv in r.Vehicles) Vehicles.Set(kv.Key, put ? kv.Value : new List<Vehicles.Spot>());
+            foreach (var kv in r.Races) Races.Set(kv.Key, put ? kv.Value : null);
+            if (put) Counters.Missions = A(Counters.Missions, r.Missions);
+        }
 
         static void Add(Rows r)
         {

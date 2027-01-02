@@ -1,0 +1,3 @@
+# numbers.sh <server exe folder> [off]: numbers.cs against that server's code (added 2026-12-30); off: with the guard switched off, which must be noticed
+. /e/psu-work/env.sh; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W); D=$PSU_RUN/numbers$$; mkdir -p $D/data; cp "$1"/PSUPrivateServer.exe $D/; printf "sheets_dir =\nmongo_uri =\ngame_dir = $(cygpath -m $D)\n" > $D/data/server.ini
+cd $D && /c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe -nologo -out:numbers.exe -r:PSUPrivateServer.exe -r:System.Web.Extensions.dll "$(cygpath -w $HERE/numbers.cs)" | grep -i error; MELTY_NET_DIR="$(cygpath -w $D/data)" ./numbers.exe $2 | grep -v "INFO\|^ *$"; cd /; rm -rf $D

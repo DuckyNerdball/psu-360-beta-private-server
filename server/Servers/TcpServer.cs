@@ -137,7 +137,9 @@ namespace PsuServer.Servers
         public void Start()
         {
             listener = new TcpListener(localOnly ? IPAddress.Loopback : IPAddress.Any, port);
+#if !LINUX_SERVER      // a Windows option; Linux keeps a port to one program by itself (linuxserver/, added 2026-12-31)
             listener.ExclusiveAddressUse = true;
+#endif
             listener.Start();
             running = true;
             thread = new Thread(AcceptLoop) { IsBackground = true, Name = name + " accept" };

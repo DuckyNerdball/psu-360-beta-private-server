@@ -1082,6 +1082,39 @@ namespace PsuServer.Generated
         }
     }
 
+    /// <summary>partners-held (1602 S2C, static). Client handler 82312AB0. Which computer partners' cards the player holds (added 2026-12-30), 0x1D0 bytes: from +0x30 43 rows {u16 number 0 to 0x2A, u16 group, u32 bits: 0 held, 1 may be asked along}, no gap between those that count; +0x188 u32 how many; +0x18C 33 UTF-16 characters, the MAG's name. 0x2A is the MAG. The game asks this list before it hands over the MAG's card after a feeding (8236CDB0, 823123C0). The party menu's Partner Card page adds the rows of groups 0 to 4 to the cards of 1501 (82327C90).</summary>
+    public static class PartnersHeld
+    {
+        public const byte Category = 0x16, Sub = 0x02, Channel = 3;
+        public const int Size = 48;
+        public static byte[] Build(uint destGid, byte[] tail)
+        {
+            var p = W.New((Size + tail.Length + 3) & ~3, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(0xFFFF));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.Bytes(p, Size, tail, tail.Length);
+            return p;
+        }
+    }
+
+    /// <summary>partner-got (1603 C2S, static). Client handler 82312928. A partner's card was just handed over in the game (82312C40, added 2026-12-30): sent twice, bit 0 (held) and bit 1 (may be asked along), then 1605. Off 1 takes the bit away. The server gives nothing for it: what is held it knows itself.</summary>
+    public static class PartnerGot
+    {
+        public const byte Category = 0x16, Sub = 0x03, Channel = 2;
+        public const int Size = 52;
+        public static ushort Number(byte[] p) { return R.U16(p, 0x30); }
+        public static byte Bit(byte[] p) { return R.U8(p, 0x32); }
+        public static byte Off(byte[] p) { return R.U8(p, 0x33); }
+    }
+
+    /// <summary>partners-held-ask (1605 C2S, static). Client handler 82312A28. The game asks for the list again after 1603 (added 2026-12-30); answered with 1602</summary>
+    public static class PartnersHeldAsk
+    {
+        public const byte Category = 0x16, Sub = 0x05, Channel = 2;
+        public const int Size = 48;
+    }
+
     /// <summary>partner-online-ask (1506 C2S, static). Client handler 82328324. The game asks which cards are online; answered with 1507</summary>
     public static class PartnerOnlineAsk
     {
@@ -2925,6 +2958,25 @@ namespace PsuServer.Generated
             W.U16(p, 0x32, (ushort)(rest));
             return p;
         }
+    }
+
+    /// <summary>announcement (0228 S2C, static). Client handler 8220B568. A server's words on the screen, SEGA's own (added 2026-12-30). +0x2C the kind: 0 a window in the middle that goes after 3 s or with a button (82294530, the class behind it is the message window's), 1 the band along the edge (82289E98), 2 lines of news at the right, as 'joined the party' (8227DA20, TBroadCast), 3 a band that stays (82289AE0). +0x30 how much it matters (kind 0: at least 2) or for how long (3). +0x34 512 letters, turned round one by one</summary>
+    public static class Announcement
+    {
+        public const byte Category = 0x02, Sub = 0x28, Channel = 3;
+        public const int Size = 1076;
+        public static byte[] Build(ushort lid, uint destGid, uint kind, uint weight, string text)
+        {
+            var p = W.New(Size, Category, Sub, Channel);
+            W.U16(p, 0x8, (ushort)(lid));
+            W.U32Be(p, 0x1C, (uint)(0x11300));
+            W.U32(p, 0x20, (uint)(destGid));
+            W.U32(p, 0x2C, (uint)(kind));
+            W.U32(p, 0x30, (uint)(weight));
+            W.Utf16(p, 0x34, text, 1024);
+            return p;
+        }
+        public const int TextSize = 1024;
     }
 
 }

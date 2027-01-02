@@ -3,8 +3,9 @@
 it (and its small change of pc_items.py) in this checkout. It adds to the files as it finds them, with the room tickets in or not; taking either out leaves the other.
 usage: python -X utf8 tools/disc_item.py check | go | undo [--data <DATA folder, the game's by default>] [--dry] [--locked]
 check: exit 1 while the disc is not (or not wholly) in the files. go: closes nothing and asks nothing; the game must be closed. undo: Sega's empty place again.
+The game reads the item tables from ga_tbl.nbl alone, so go and undo end with tools/item_tables.py go; then the text files' own lengths (tools/text_lengths.py) and the packs (tools/pack_check.py) are looked at (added 2026-12-30).
 After go, "on": true in sheets/infinity_discs.json, tools/gen.py and a server build bring the discs; before undo switch them off."""
-import json, os, sys
+import json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -23,19 +24,33 @@ T.KEPT, T.TAG = 'Mission disc backup', 'tools/disc_item.py'
 T.prices = lambda: {DISC.code: DISC.price}
 
 
+def tool(name, *words):
+    """Another tool of ours on the same files; False when it finds something."""
+    got = subprocess.run([sys.executable, '-X', 'utf8', os.path.join(HERE, name)] + list(words), capture_output=True, text=True, encoding='utf-8')
+    print('%s: %s' % (name, (got.stdout + got.stderr).strip()[-300:])); return got.returncode == 0
+
+
+def sound(data):
+    """The three rules every file must keep that the game loads."""
+    texts = tool('text_lengths.py', 'check', '--data', data); tables = tool('item_tables.py', 'check', '--data', data)
+    packs = tool('pack_check.py', *[os.path.join(data, n) for n in T.FILES if n.endswith('.nbl')], os.path.join(data, 'ga_tbl.nbl'))
+    return texts and tables and packs
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] not in ('check', 'go', 'undo'): raise SystemExit(__doc__)
     data = a[a.index('--data') + 1] if '--data' in a else T.GAME_DATA
-    if a[0] == 'go': T.install(data, '--dry' in a, '--locked' in a)
-    elif a[0] == 'undo': T.undo(data, '--dry' in a, '--locked' in a)
+    if a[0] in ('go', 'undo'):
+        (T.install if a[0] == 'go' else T.undo)(data, '--dry' in a, '--locked' in a)
+        if '--dry' not in a and not (tool('item_tables.py', 'go', '--data', data) and sound(data)): raise SystemExit('something is not as it must be: see above')
     else:
         T.P.DATA = data
         g = T.Game(data)
         for l in T.LANGS: print(l, repr(g.name(l, DISC.code)), repr(g.explanation(l, g.entry(DISC.code))))
         lack = T.add(g)
         print('the disc is in the files' if not lack else 'the disc is not in:\n  ' + '\n  '.join(lack))
-        sys.exit(bool(lack))
+        sys.exit(not sound(data) or bool(lack))
 
 
 if __name__ == '__main__': main()

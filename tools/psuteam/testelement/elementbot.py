@@ -4,7 +4,7 @@ drops: creatures leave guns, shields, a launcher, a card, a Duke and a saber: wh
 started anew all of it is still there. grind: ground at the Colony's counter. hurt: creatures' blows on a player's shield. ordinary: another counter's mission, nothing has one. off, offdrops: the sheet on 0."""
 import os, sys
 HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/'); s_ = open(HERE_ + '/../testunused/unusedbot.py', encoding='utf-8').read(); __file__ = HERE_ + '/../testunused/unusedbot.py'
-exec(compile(s_[:s_.index("if MODE in ('fight', 'off', 'low'):")], 'unusedbot', 'exec')); from math import isclose
+exec(compile(s_[:s_.index("if MODE in ('fight', 'off', 'low'")], 'unusedbot', 'exec')); from math import isclose
 E = json.load(open(HERE + '/../sheets/element_drops.json', encoding='utf-8')); D_ = E['damage']; NAMES = ['', 'Fire', 'Ice', 'Lightning', 'Ground', 'Light', 'Dark']; KEEP_ = os.path.join(DATA, 'elements.json')
 RIFLE = 0x010e0200; GUNS = {0x7000: (0, 0), 0x7001: (1, 49), 0x7002: (6, 30)}; SKIN = {'polavohra': 0, 'grarl-basta': 2, 'booma': 1, 'delnadian': 5, 'endrum-vobis': 6, 'rogues-male': 0}      # the colours mission.py gives; 0: none
 OWN_ = next(r['on'] for r in sheet('spawn_fields') if r['id'] == 'own_element'); FORM_ = {r['row']: r for r in sheet('enemy_forms') if r['from'] <= 110 <= r['to']}; PCT = FORM_[1]['element_percent'] if OWN_ else 0      # a creature's own element and Sega's percent (2026-12-29)

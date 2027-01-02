@@ -2883,6 +2883,87 @@
    "notes": "200 bytes from +0x2C, one per card index, copied to the card table +0x1F8: 1 online"
   },
   {
+   "id": "partners-held",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "1602",
+   "name": "PartnersHeld",
+   "size": 48,
+   "channel": 3,
+   "tail": true,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "0xFFFF"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    }
+   ],
+   "client_handler": "82312AB0",
+   "swap": "8220DE08",
+   "verified": "static",
+   "notes": "Which computer partners' cards the player holds (added 2026-12-30), 0x1D0 bytes: from +0x30 43 rows {u16 number 0 to 0x2A, u16 group, u32 bits: 0 held, 1 may be asked along}, no gap between those that count; +0x188 u32 how many; +0x18C 33 UTF-16 characters, the MAG's name. 0x2A is the MAG. The game asks this list before it hands over the MAG's card after a feeding (8236CDB0, 823123C0). The party menu's Partner Card page adds the rows of groups 0 to 4 to the cards of 1501 (82327C90)."
+  },
+  {
+   "id": "partner-got",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "1603",
+   "name": "PartnerGot",
+   "size": 52,
+   "channel": 2,
+   "fields": [
+    {
+     "name": "Number",
+     "off": 48,
+     "type": "u16",
+     "value": "read"
+    },
+    {
+     "name": "Bit",
+     "off": 50,
+     "type": "u8",
+     "value": "read"
+    },
+    {
+     "name": "Off",
+     "off": 51,
+     "type": "u8",
+     "value": "read"
+    }
+   ],
+   "client_handler": "82312928",
+   "swap": "8220DF08",
+   "verified": "static",
+   "notes": "A partner's card was just handed over in the game (82312C40, added 2026-12-30): sent twice, bit 0 (held) and bit 1 (may be asked along), then 1605. Off 1 takes the bit away. The server gives nothing for it: what is held it knows itself."
+  },
+  {
+   "id": "partners-held-ask",
+   "server": "game",
+   "dir": "C2S",
+   "cmd": "1605",
+   "name": "PartnersHeldAsk",
+   "size": 48,
+   "channel": 2,
+   "fields": [],
+   "client_handler": "82312A28",
+   "swap": "82216CD0",
+   "verified": "static",
+   "notes": "The game asks for the list again after 1603 (added 2026-12-30); answered with 1602"
+  },
+  {
    "id": "partner-online-ask",
    "server": "game",
    "dir": "C2S",
@@ -8168,6 +8249,58 @@
    "swap": "82212D18",
    "verified": "ppc",
    "notes": "0F07 to everybody. Offline 823C49A8 (added 2026-12-28)"
+  },
+  {
+   "id": "announcement",
+   "server": "game",
+   "dir": "S2C",
+   "cmd": "0228",
+   "name": "Announcement",
+   "size": 1076,
+   "channel": 3,
+   "fields": [
+    {
+     "name": "Lid",
+     "off": 8,
+     "type": "u16",
+     "value": "arg"
+    },
+    {
+     "name": "DestType",
+     "off": 28,
+     "type": "u32be",
+     "value": "0x11300"
+    },
+    {
+     "name": "DestGid",
+     "off": 32,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Kind",
+     "off": 44,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Weight",
+     "off": 48,
+     "type": "u32",
+     "value": "arg"
+    },
+    {
+     "name": "Text",
+     "off": 52,
+     "type": "utf16",
+     "value": "arg",
+     "len": 1024
+    }
+   ],
+   "client_handler": "8220B568",
+   "swap": "822199D0",
+   "verified": "static",
+   "notes": "A server's words on the screen, SEGA's own (added 2026-12-30). +0x2C the kind: 0 a window in the middle that goes after 3 s or with a button (82294530, the class behind it is the message window's), 1 the band along the edge (82289E98), 2 lines of news at the right, as 'joined the party' (8227DA20, TBroadCast), 3 a band that stays (82289AE0). +0x30 how much it matters (kind 0: at least 2) or for how long (3). +0x34 512 letters, turned round one by one"
   }
  ]
 }

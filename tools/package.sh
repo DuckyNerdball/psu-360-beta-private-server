@@ -7,6 +7,8 @@ cd "$ROOT"
 python -I tools/preflight.py
 python -I tools/gen.py
 (cd server && dotnet build -c Release 2>&1 | grep -E " error |Build succeeded")
+# no place's zone file longer than the game takes: it would be empty there without a word (added 2026-12-30)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/zone_sizes.ps1 server/bin/Release/net48/PSUPrivateServer.exe
 cp server/bin/Release/net48/PSUPrivateServer.exe server/bin/Release/net48/PSUPrivateServer.exe.config dist/pkg/
 # the NPC model viewer (creator 2026-11-11), installed into the game folder's dev folder beside NPCs.json
 (cd viewer && dotnet build -c Release 2>&1 | grep -E " error |Build succeeded")
@@ -49,6 +51,9 @@ cp "dlcimporter/Import PSU Full Game Maps.bat" dist/pkg/dev/      # one click: t
 cmd //c "$(cygpath -w "$ROOT/gamelauncher/xinput/build.cmd")" 2>&1 | grep -iE "error|warning" || true
 mkdir -p dist/pkg/gamelauncher
 cp "gamelauncher/bin/Release/net48/Game Launcher.exe" "gamelauncher/bin/Release/net48/Game Launcher.exe.config" gamelauncher/xinput/out/xinput1_4.dll dist/pkg/gamelauncher/
+# the server for a Linux machine without a screen (added 2026-12-31): a package of its own, not part of the Windows one
+(cd linuxserver && dotnet build -c Release 2>&1 | grep -E " error |Build succeeded")
+python -I tools/linux_package.py "$V"
 ZIP="dist/psu-360-beta-private-server-$V.zip"
 rm -f "$ZIP"
 python -I -c "

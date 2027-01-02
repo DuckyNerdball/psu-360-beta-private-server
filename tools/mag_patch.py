@@ -17,7 +17,7 @@ Times use the time base (mftb, 50,000,000 a second) like the run's code."""
 import struct
 
 TICKS = 50000000
-SIZE = 0xB00                    # bytes checked free at code_address (0x800, then 0x900 on 2026-12-10; the function table and constants moved to 8270AC00 / 8270AD80)
+SIZE = 0x940                    # bytes checked free at code_address (0xB00 until 2026-12-30: from 8270A940 on stands tools/weapon_more.py; before that 0x800, then 0x900 on 2026-12-10; the function table and constants moved to 8270AC00 / 8270AD80)
 VT_SLOTS = 94                   # the beta's weapon tables
 ENTRY = 8                       # the mag table: u32 count, then {u32 item, u8 wait, u8 gap, u8 shots, u8 bullet kind}
 MAX_MAGS = 180

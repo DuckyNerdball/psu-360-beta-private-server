@@ -158,7 +158,9 @@ def main():
     for c, g, titles, *_ in M:
         ranks.setdefault(g, []).extend(t for t in titles if t not in ranks.get(g, [])); g in names[c] or names[c].append(g)
     menus = load('counter_menu.json')['rows']; D = load('infinity_discs.json')
-    bosses = list(dict.fromkeys(b['name'] for b in D['rows']))
+    # the random dungeons (server/Data/DiscCode.cs, added 2026-12-30): each disc's title, some of them a second time, and what stands beside it: the boss, the boost and up to five bonuses, a line each
+    rows = {b['boss']: b for b in D['rows']}; bosses = list(dict.fromkeys(D['areas'][str(a)] + ' ' + rows[b]['title'] for a, b, _ in D['discs'])); bosses += [max(bosses, key=len) + ' 2']; who = max((b['name'] for b in D['rows']), key=len)
+    long_ = sorted((x['says'].format('+' + str(max(x['steps'])), 'Lightning') for x in D['bonuses']), key=len, reverse=True); says = ['Boss: %s\nMonster level +49' % who, 'Boss: %s\nMonster level +49\n%s' % (who, '\n'.join(long_[:5]))]
     for b in bosses: ranks.setdefault('%s (Code)' % b, ['%s (Code) %s' % (b, r) for r in 'CBAS\u221e'])
     lists = [('counter %s' % c, n[i:i + 100]) for c, n in sorted(names.items()) for i in range(0, len(n), 100)] + [('menus', [m['name'] for m in menus])] + [('mission by itself', [g]) for g in ranks] + ([('discs', ['%s (Code)' % b for b in bosses])] if bosses else [])
     print('%d names with %d titles, %d counters, %d disc bosses' % (len(ranks), sum(map(len, ranks.values())), len(names), len(bosses)))
@@ -179,8 +181,9 @@ def main():
             for t in titles: seen.setdefault((t, place, needs(level, enemy), orders))
         for r in load('guardians_counter.json')['rows']: seen.setdefault((r['title'], 'Lesson', r['more'], r['text']))
         for b in bosses:
-            seen.setdefault(('Disc: ' + b, 'Code Counter', 'You have one like it already.', 'Hands this disc in. It opens a mission with ' + b + ' for you and your party.'))
-            seen.setdefault((b + ' (Code) \u221e', 'Underground Plant', needs(180, 180), ''))
+            for o in says:
+                seen.setdefault(('Disc: ' + b, who, 'Monster level +49\nThe disc is used up.', o)); seen.setdefault((b + ' (Code)', who, "From WWWWWWWWWW's disc.", o))
+                seen.setdefault((b + ' (Code) \u221e', who, needs(120, 200), o))
         F = collections.Counter(); wrong = []; lines = collections.Counter(); keep = {}
         for i, (t, p, n, o) in enumerate(seen):
             if i % 23 == 0: F['before'] += bool(faults(old.page(t, o, n, p), 190)); F['of'] += 1

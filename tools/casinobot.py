@@ -75,6 +75,7 @@ def load(s):
                 p = recv_packet(s)
                 zone[cmd(p)] = p
             ZONE = zone['020F']
+            if len(ZONE) > 0x19000 + 52: raise SystemExit('the casino is %d bytes: the game takes 102400 and drops more without a word' % (len(ZONE) - 52))      # added 2026-12-30
             return zone
 
 
@@ -146,6 +147,8 @@ def lines_of(text):
     return out
 
 
+TYPED = []          # every amount typed: (amount, least, most, the question that stood over the window)
+plain = lambda t: re.sub('[\uF800-\uF80F]', '', t)
 LEFT_ON = []        # what each routine left on its stack
 HIDDEN = {}         # windows with more text than the player sees
 
@@ -205,6 +208,13 @@ def run(s, name, picks, quiet=False):
         elif x == 0x60:
             f = links[i]
             i += 1
+            if f == 'q.mes.select_win_number':      # Sega's "type a number" (822F2990): place, least, most; A gives the number (0 if none was typed), B -1
+                most, least, y, x_ = st.pop(), st.pop(), st.pop(), st.pop()
+                assert 1 <= least <= most <= 99999999 and 0 < x_ < 0.8 and 0 < y < 0.9, (x_, y, least, most)
+                want = picks.pop(0) if picks else None
+                TYPED.append((want, least, most, SHOWN[3] and plain(SHOWN[3][4])))
+                st.append(-1 if want is None else want if want == 0 else max(least, min(most, want)))
+                continue
             v = st.pop() if f.endswith('_set') else 0
             st.append(ask(s, 2 if f.endswith('_set') else 1, st.pop(), v))
         elif x == 0x61:
@@ -384,10 +394,28 @@ for r in of('square'):
         v = ask(g, 1, 60)
         assert v == r['number'], ('square', r['number'], v)
 check('all 42 squares are found under the player', True)
+# people stand anywhere on a field, not on its middle (added 2026-12-30: until then 63 % of a dozen's field said 'Stand on one of the squares')
+import math
+at = lambda ring, deg: (ring * math.sin(math.radians(deg)), -ring * math.cos(math.radians(deg)))
+stood = 0
+for r in of('square'):
+    (r0, r1), (a0, a1) = r['ring'], r['arc']
+    for far in (r0 + 3, (r0 + r1) / 2, r1 - 3):
+        for k in range(3 if r['number'] < 37 else 9):
+            deg = a0 + 1.5 + (a1 - a0 - 3) * k / (2 if r['number'] < 37 else 8)
+            go(g, *at(far, deg))
+            v = ask(g, 1, 60)
+            assert v == r['number'], ('field', r['label'], far, deg, v)
+            stood += 1
+check('anywhere on a field is on that square', stood == 37 * 9 + 5 * 27, stood)
+for x, z in (at(96, 0), at(96, 180), at(155, 0), at(245, 90), at(300, 10)):     # the green between red and black, beside the wheel
+    go(g, x, z)
+    assert ask(g, 1, 60) < 0, (x, z)
+check('the green and the ground beside the wheel are no square', True)
 
 
 def open_round(least):
-    end = time.time() + 90
+    end = time.time() + 120
     while time.time() < end:
         v = ask(g, 1, 62)
         if v >= least: return
@@ -398,26 +426,34 @@ def open_round(least):
 open_round(20)
 WALK.clear()
 red, black, before = [r for r in of('square') if r['number'] in (40, 41)][0], None, coins()
-go(g, red['spots'][0][0], red['spots'][0][2])
+field = [r for r in of('square') if r['number'] == 37][0]
+go(g, *at(sum(field['ring']) / 2, 15))            # on 1-12, 48 units from the nearest mark
 CHAT.clear()
-s = run(g, FLOOR, ['1 bronze'], True)
-check('the roulette floor shows the coins you have', 'You have: %d bronze' % before in s[0], repr(s[0]))
-print(s[-1])
+TYPED.clear()
+check('B at the amount: no bet, nothing said', run(g, FLOOR, [None], True) == [] and coins() == before and SHOWN[3] is None, SHOWN[3])
+check('A with no amount typed: no bet', run(g, FLOOR, [0], True) == [] and SHOWN[3] is None)
+check('No at the question: no bet', run(g, FLOOR, [1, 'No'], True) == ['? Is this okay?'] and SHOWN[3] is None)
+check('the question stands over the window, in the online words, the most is every coin', TYPED[0][1:3] == (1, before) and TYPED[0][3].startswith('How many coins will you bet on "1-12"?\nIt pays 3 times. Bets close in '), TYPED)
+s = run(g, FLOOR, [1, 'Yes'], True)
+check('the bet is taken from the middle of nowhere on 1-12', 'Bet complete' in s[-1] and SHOWN[3] is None, s)
+go(g, red['spots'][0][0], red['spots'][0][2])
+s = run(g, FLOOR, [1, 'Yes'], True)
+check('the next one may be as large as the coins left', TYPED[-1][2] == before - 1, TYPED[-1])
 go(g, 0, 380)
-run(g, RECEPTION, ['Play roulette', 'Black (even)', '1 bronze', 'Back', 'Leave'], True)
+run(g, RECEPTION, ['Play roulette', 'Black (even)', 1, 'Yes', 'Back', 'Leave'], True)
 check('bets are promised, not yet taken', coins() == before)
 time.sleep(1.5)
 coins()
-plain = lambda t: re.sub('[\uF800-\uF80F]', '', t)
 rows = [re.sub(' +', ' ', plain(l).replace('\u2002', ' ').replace('\u2003', ' ')) for l in SHOWN[2][4].split('\n')]
-check('the bets show at the top right', rows == ['Red \u25CF00\u25CF00\u25CF01', 'Black \u25CF00\u25CF00\u25CF01'] and SHOWN[2][3] == 56, SHOWN[2])
-check('the coins there are less by the bets', COUNTER[-1] == before - 2, (COUNTER[-1], before))
-last, end = None, time.time() + 70
-while time.time() < end and not any('win' in c for c in CHAT):
+check('the bets show at the top right', rows == ['1-12 \u25CF00\u25CF00\u25CF01', 'Red \u25CF00\u25CF00\u25CF01', 'Black \u25CF00\u25CF00\u25CF01'] and SHOWN[2][3] == 74, SHOWN[2])
+check('the coins there are less by the bets', COUNTER[-1] == before - 3, (COUNTER[-1], before))
+last, end = None, time.time() + 100
+told_ = lambda: any('payout' in c or 'No win' in c for c in CHAT)
+while time.time() < end and not told_():
     ask(g, 1, 62)
     time.sleep(0.5)
 print(CHAT)
-check('the number was told', any('win' in c for c in CHAT))
+check('the number was told', told_())
 n = ask(g, 1, 63)
 told = time.time()
 walked = [(at, f) for at, f, on, _ in WALK if on and f < 37]
@@ -435,7 +471,7 @@ while time.time() < end:
     blink.append(frozenset(LIT))
     time.sleep(0.1)
 check('the number and what it pays blink', frozenset(wins) in blink and frozenset() in blink and set(blink) <= {frozenset(wins), frozenset()}, (n, sorted(map(sorted, set(blink)))))
-check('red and black: one of them pays double, 0 takes both', coins() == before - (2 if n == 0 else 0), n)
+check('1-12 pays 3 times, red or black twice, 0 takes all', coins() == before - 3 + (3 if 1 <= n <= 12 else 0) + (0 if n == 0 else 2), (n, coins(), before))
 # the reels against the wins, for as long as the coins last
 go(g, *[M[901]['pos'][i] for i in (0, 2)])
 lines = [(0, 0, 0), (-1, -1, -1), (1, 1, 1), (-1, 0, 1), (1, 0, -1)]

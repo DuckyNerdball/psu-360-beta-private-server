@@ -28,16 +28,16 @@ namespace PsuServer
             {
                 file?.Dispose();
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                KeepOld(path, KeepServerLogs);
+                KeepOld(path, KeepServerLogs, ShortLog);
                 file = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite), new UTF8Encoding(false), 1 << 16);
             }
             StartWriter();
         }
 
-        public const int KeepServerLogs = 20, KeepXeniaLogs = 5;
+        public const int KeepServerLogs = 20, KeepXeniaLogs = 5, ShortLog = 64 << 10;      // a start nobody plays on writes about 40 KB
 
-        /// <summary>A log from an earlier run moves to logs\<name>-<when it ended>.log instead of being written over; only the newest few of each are kept.</summary>
-        public static void KeepOld(string path, int keep)
+        /// <summary>A log from an earlier run moves to logs\<name>-<when it ended>.log instead of being written over; only the newest few of each are kept. Logs under brief bytes are counted by themselves: twenty starts nobody played on pushed out the ones with players (added 2026-12-30).</summary>
+        public static void KeepOld(string path, int keep, long brief = 0)
         {
             try
             {
@@ -45,7 +45,8 @@ namespace PsuServer
                 string dir = Path.Combine(Path.GetDirectoryName(path), "logs"), name = Path.GetFileNameWithoutExtension(path);
                 Directory.CreateDirectory(dir);
                 File.Move(path, Path.Combine(dir, name + "-" + File.GetLastWriteTime(path).ToString("yyyyMMdd-HHmmss") + Path.GetExtension(path)));
-                foreach (var old in new DirectoryInfo(dir).GetFiles(name + "-*" + Path.GetExtension(path)).OrderByDescending(f => f.Name).Skip(keep)) old.Delete();
+                foreach (var kind in new DirectoryInfo(dir).GetFiles(name + "-*" + Path.GetExtension(path)).GroupBy(f => f.Length < brief))
+                    foreach (var old in kind.OrderByDescending(f => f.Name).Skip(keep)) old.Delete();
             }
             catch (IOException) { }     // another copy has it open: it is written over, as before
             catch (UnauthorizedAccessException) { }

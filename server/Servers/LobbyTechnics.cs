@@ -11,7 +11,7 @@ namespace PsuServer.Servers
     public sealed partial class Lobby
     {
         /// <summary>Null: not a technic (or damage_rules technics_count 0), and the hit is worked out as any other.</summary>
-        Combat.Outcome TechnicBlow(Fighter a, Fighter t, uint weapon)
+        Combat.Outcome TechnicBlow(Fighter a, Fighter t, uint weapon, bool timed)
         {
             if (combat.Rule("technics_count") == 0 || a.Player == null || t.Row == null) return null;
             var s = a.Player;
@@ -20,7 +20,7 @@ namespace PsuServer.Servers
             var target = StatsOf(t, 0);
             target.Mst = MstOf(t);
             var drain = DrainOf(a, weapon);
-            return TechnicHits.Hit(combat, s.Character, thrown, TpTimes(a), target, dice, power => Drains.Stronger(drain, power, a.Hp, a.MaxHp));
+            return TechnicHits.Hit(combat, s.Character, thrown, TpTimes(a), target, dice, power => Drains.Stronger(drain, power, a.Hp, a.MaxHp), timed);
         }
 
         /// <summary>The level of the technic a hit on a friend is of: a mag's from her weapon, else the caster's own.</summary>

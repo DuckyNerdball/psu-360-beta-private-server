@@ -1,6 +1,6 @@
 {
  "sheet": "talk_menus",
- "about": "The choice windows talking NPCs show (mes.select_win_b, syscall 121: push the choices last to first, the question, the count, the one picked at first; 0x56 waits; the script manager pushes the pick when the window closes, 822EC9A8). One row = one window: question, its choices as [label, does], and back (what B does: menu:<id> opens that window; list:<counter>:<section> says the section's talk (guardians_counter.json), then moves the player into the section's hidden counter door (player.get_my_id 150, then player.set_pos 151: pops angle in degrees (x 182.04 = game units), z, y, x as floats, then the player: push id, x, y, z, angle) and ends the talk, so the game walks them through the door and opens the counter window (0811 with the door's entry, which names the section); lesson:<id> says that lesson's talk pages and comes back to this window; leave ends the talk. counter:<door> says the NPC's counter_lines for that door, then moves the player into that hidden counter door (doors.json, in the NPC's place) like list:. type:<class_picks id> says the NPC's counter_lines for 'type-change', then player.change_unit (152) to its own place with entry 950 + the type's job, so the game sends 0807 and the server changes the character's type for its change_price and puts it back where it stood (GameProtocolServer.TypeChangeByTalk). nano:<1 to 4> asks the server for another type of nanoblast and says its answer (added 2026-12-27; Nanoblast.Says).",
+ "about": "The choice windows talking NPCs show (mes.select_win_b, syscall 121: push the choices last to first, the question, the count, the one picked at first; 0x56 waits; the script manager pushes the pick when the window closes, 822EC9A8). One row = one window: question, its choices as [label, does], and back (what B does: menu:<id> opens that window; list:<counter>:<section> says the section's talk (guardians_counter.json), then moves the player into the section's hidden counter door (player.get_my_id 150, then player.set_pos 151: pops angle in degrees (x 182.04 = game units), z, y, x as floats, then the player: push id, x, y, z, angle) and ends the talk, so the game walks them through the door and opens the counter window (0811 with the door's entry, which names the section); lesson:<id> says that lesson's talk pages and comes back to this window; leave ends the talk. counter:<door> says the NPC's counter_lines for that door, then moves the player into that hidden counter door (doors.json, in the NPC's place) like list:. type:<class_picks id> says the NPC's counter_lines for 'type-change', then player.change_unit (152) to its own place with entry 950 + the type's job, so the game sends 0807 and the server changes the character's type for its change_price and puts it back where it stood (GameProtocolServer.TypeChangeByTalk). nano:<1 to 4> asks the server for another type of nanoblast and says its answer (added 2026-12-27; Nanoblast.Says). job:<weekly_jobs id> asks the server how the player's job stands and says the person's answer to it, with the question to take it or the pay; say:<key> says the person's say-<key> bubbles and comes back to this window (both added 2026-12-30).",
  "columns": [
   "id",
   "npc",
@@ -364,6 +364,36 @@
    "back": "menu:type-main-clad-6",
    "purpose": "Which of the four a Beast's nanoblast makes of them; free, and nothing reloads",
    "source": "the user, 2026-12-27: 'every beast starts with type 1 and can change the type at an existing counter'"
+  },
+  {
+   "id": "emun-main",
+   "npc": "emun-ohka",
+   "question": "What would you like to know?",
+   "choices": [
+    [
+     "Do you have work for me?",
+     "job:emun-rocks"
+    ],
+    [
+     "What counts as a rock?",
+     "say:rocks"
+    ],
+    [
+     "Where are many rocks?",
+     "say:tips"
+    ],
+    [
+     "What is a ???+10?",
+     "say:grinder"
+    ],
+    [
+     "Leave",
+     "leave"
+    ]
+   ],
+   "back": "leave",
+   "purpose": "Emun Ohka's choices: her weekly job (the server says how it stands), and what a new player needs to know",
+   "source": "user 2026-12-30: 'Re-use our level editor to edit her dialog a little bit and that she tells you she hires you on to destoy 100 rocks and she will give you 1 grinder +10'; 're-using these npcs for these systems should attract new players to keep them'. The words are ours"
   }
  ]
 }

@@ -10,7 +10,7 @@
 - objects rows: place is a zones row, pos and rot have 3 numbers, kind known
 Exit code 1 when anything is listed.  usage: python -I tools/preflight.py
 """
-import json, os, re, sys
+import math, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEETS = os.path.join(ROOT, 'sheets')
@@ -339,7 +339,14 @@ if not any(r['id'] == infinity_discs['menu'] and r['counter'] == infinity_discs[
     problems.append('infinity_discs / menu: no counter_menu row of its counter')
 if len(infinity_discs['chance']) != 5 or any(not 0 <= c <= 100 for c in infinity_discs['chance']):
     problems.append('infinity_discs / chance: five percent numbers')
+if [r['rank'] for r in infinity_discs['ranks']] != ['C', 'B', 'A', 'S', 'S2'] or infinity_discs['free_after'] < 30:      # the random dungeons (added 2026-12-30)
+    problems.append('infinity_discs / ranks: C, B, A, S, S2 in this order; free_after: 30 seconds at least, a finished run\'s last timers still ask for its rows')
+if any(len(c) != 32 or c.strip('0123456789abcdef') for c in infinity_discs['first_codes']):
+    problems.append('infinity_discs / first_codes: 32 small hex figures each')
+if {x['boss'] for x in infinity_discs['without']} - {r['boss'] for r in infinity_discs['rows']} or [b['number'] for b in infinity_discs['bonuses']] != list(range(1, 13)) or any(len(b['steps']) != 3 for b in infinity_discs['bonuses']):
+    problems.append('infinity_discs: without names a boss that has no row, or bonuses are not 1 to 12 with three steps each')
 # the weapons Sega left unused (added 2026-12-26)
+import arms_shop; problems += arms_shop.problems()      # added 2026-12-30: Gawik's trades, their words and where the parts come from
 import unit_sources; problems += unit_sources.problems()      # added 2026-12-26: where the units come from that nobody could get
 # the PSP games' photon arts (added 2026-12-26): what is on stands in the other sheets with the same numbers, Clad 6's counter sells exactly these, and only creatures the game has drop them
 import arts_limit as _al      # the game's rows and the server's number say the same (added 2026-12-26)
@@ -370,8 +377,14 @@ for r in _pa['rows'] + _pt.sheet()['rows']:
     if any(len(t.split('\n')) > 5 or max(map(len, t.split('\n'))) > 22 for t in r['explain'].values()) or set(r['explain']) != {'AE', 'F', 'G'}: problems.append('PSP arts / %s / explain: AE, F and G, at most 5 lines of 22 letters' % r['name'])
 
 # guns and shields with an element of their own (added 2026-12-29)
+_th = load('timed_hits.json')
+if len({r['value'] for r in load('content_share.json')['rows'] if r['id'] in ('timed-hit-sign', 'timed-hit-sound')}) != 1: problems.append('content_share: timed-hit-sign and timed-hit-sound go together')
+if _th['on'] not in (0, 1) or not 0 < _th['frames_per_second'] <= 60 or min(_th[k] for k in ('before', 'after', 'room_seconds', 'block_from')) < 0 or _th['block_to'] <= _th['block_from'] or not 1 <= _th['most_in_a_row'] <= 6: problems.append('timed_hits: the switch or a number out of its range')
+if len({(r['weapon'], r['sex'], r['row']) for r in _th['rows']}) != len(_th['rows']) or any(r['sex'] not in ('m', 'w', 'c') or r['mark'] <= 0 for r in _th['rows']): problems.append('timed_hits: a row twice, or without a mark')
+if _th['on'] and (_th['before'], _th['after'], _th['block_from'], _th['block_to'], _th['most_in_a_row']) != (6, 2, 5, 12, 6): problems.append('timed_hits: the game patch has 6, 2, 5, 12 and 6 built in; other numbers need tools/timed_hit_patch.py')
 _ed = load('element_drops.json'); _g, _a = _ed['guns'], _ed['armor']
 if _ed['on'] not in (0, 1) or _a['past']['on'] not in (0, 1): problems.append('element_drops / on: 0 or 1')
+if any(not isinstance(n, str) or not n or '"' in n for n in _ed['missions'].get('guns_also', [])): problems.append('element_drops / missions guns_also: names of missions')
 if not 0 <= _g['chance_percent'] <= 100 or not 1 <= _g['from'] <= _g['to'] < _g['rarest']['percent'] <= 100 or min(_g['half_every'], _a['past']['half_every']) < 1 or not 1 <= _g['rarest']['one_in'] <= 10 ** 15: problems.append('element_drops / guns: a chance in percent, from <= to < the rarest <= 100')
 if any(len(r) != 7 or abs(sum(r) - 100) > 1e-6 or min(r) < 0 for r in _a['by_maker']): problems.append('element_drops / armor by_maker: seven chances a row (none and six elements), 100 together')
 if not 0 <= _a['low'] < _a['high'] <= _a['most'] < _a['past']['from'] <= _a['past']['to'] <= 100 or not 1 <= _a['again'][0] <= _a['again'][1] <= _a['most'] or not 0 <= _a['past']['chance_percent'] <= 100: problems.append('element_drops / armor: low < high <= most < past from <= to <= 100')
@@ -383,7 +396,14 @@ _uw = {r['code']: r for r in unused_weapons['rows'] if r['install']}; _uw_boards
 _uw_has = {n: {r['item']: r for r in load(n + '.json')['rows']} for n in ('item_details', 'item_values', 'item_catalog')}; _uw_syn = {r['board']: r for r in load('synthesis.json')['rows']}
 _uw_sold = {(r['counter'], r['item']): r for r in load('shop_items.json')['rows']}; _uw_foes = {r['id'] for r in load('enemies.json')['rows']}
 if unused_weapons['on'] not in (0, 1): problems.append('unused_weapons / on: 0 or 1')
+if set(unused_weapons.get('off_batches', [])) - {r.get('batch', 1) for r in unused_weapons['rows']}: problems.append('unused_weapons / off_batches: numbers of batches the sheet has')
+for r in unused_weapons['rows']:
+    if 'words' in r and (set(r['words']) != {'AE', 'F', 'G'} or any(len(t.split('\n')) > 6 or max(map(len, t.split('\n'))) > 30 for t in r['words'].values())): problems.append('unused_weapons / %s / words: AE, F and G, at most 6 lines of 30 letters' % r['name'])
 if len(_uw) + len(_uw_boards) != len(set(_uw) | set(_uw_boards)) or len({r['code'] for r in unused_weapons['rows']}) != len(unused_weapons['rows']): problems.append('unused_weapons: a code twice')
+import weapon_numbers as _wn; problems += _wn.problems()      # no weapon number the game's tables don't hold (added 2026-12-30)
+import second_motion as _sm; problems += _sm.problems()      # a weapon's motion for the blow or shot: sheet, list and AOTI's numbers agree (added 2026-12-30)
+import weapon_effects as _we; problems += _we.problems()      # AOTI's weapons with an effect of their own: sheet, server and list agree (added 2026-12-30)
+import aoti_unused as _au; problems += ['aoti_unused / ' + x for x in _au.catalogue_problems(json.load(open(_au.COPY, encoding='utf-8')), _au.mine(), unused_weapons['rows'])]      # the whips' and slicers' codes against the catalogue of AOTI's weapons (added 2026-12-29)
 for c, r in _uw.items():
     n = r['numbers']; d = bytes.fromhex(_uw_has['item_details'].get(c, {'detail': '00' * 24})['detail']); w = 'unused_weapons / ' + r['name']
     if [d[i] | d[i + 1] << 8 for i in (4, 6, 8, 10)] != [n['pp'], n['atp'], n['ata'], n['need']] or any(c not in v for v in _uw_has.values()): problems.append(w + ': the other sheets have other numbers: run tools/unused_weapons.py sheets')
@@ -394,6 +414,11 @@ for c, r in _uw.items():
     if 'board' in r and (r['board']['code'] not in _uw_syn or _uw_syn[r['board']['code']]['product'] != c or [(m['item'], m['count']) for m in _uw_syn[r['board']['code']]['materials'][1:]] != [tuple(m) for m in r['board']['materials']]): problems.append(w + ': its recipe: run tools/unused_weapons.py sheets')
 for r in unused_weapons['drops']:
     if r['from'] not in _uw_foes or not 0 < r['percent'] <= 100 or not 1 <= r['level'] <= 200 or r['item'][:2] in ('01', '0d') and r['item'] not in {x['code'] for x in unused_weapons['rows']} | {x['board']['code'] for x in unused_weapons['rows'] if 'board' in x}: problems.append('unused_weapons / drops: %s from %s' % (r['name'], r['from']))
+import pc_items as _pi
+if os.path.exists(os.path.join(_pi.DATA, _pi.PARAM)):      # where the game is: the weapons it has already stand on the model places the server names (added 2026-12-30); elsewhere the installer's check says it
+    import unused_weapons as _uwt
+    _again = {c for c, r in _uw.items() if r.get('batch', 1) in unused_weapons.get('again', [])}      # batches that go into the files once more with this very server
+    problems += ['unused_weapons / ' + x + ': put it back, or list its batch in again' for c, x in _uwt.places_wrong(_uwt.Game(_pi.DATA)).items() if c not in _again]
 # AOTI's weapons nobody could get (added 2026-12-26)
 _aw = load('aoti_weapons.json'); _aw_moves = {r.get('moves') for r in load('bosses.json')['rows']}
 if _aw['on'] not in (0, 1): problems.append('aoti_weapons / on: 0 or 1')
@@ -506,12 +531,18 @@ for n in talk_npcs['rows']:
             for i, page in enumerate(pair[1]):
                 bubble_ok(page, 'talk_npcs / %s / counter_lines type-window %d' % (n['id'], i + 1))
             continue
+        if isinstance(pair, list) and len(pair) == 2 and pair[0].startswith(('job-', 'say-')):      # the answers of a weekly job's person, bubbles a say: choice says (added 2026-12-30)
+            for i, page in enumerate(pair[1]):
+                bubble_ok(page, 'talk_npcs / %s / counter_lines %s %d' % (n['id'], pair[0], i + 1))
+            continue
         if not door or door['place'] != n['place'] or not any(c['counter'] == door['counter'] for c in counters['rows']):
             problems.append('talk_npcs / %s / counter_lines: %s is not a counter door in %s' % (n['id'], pair[0] if isinstance(pair, list) and pair else pair, n['place']))
             continue
         for i, page in enumerate(pair[1]):
             bubble_ok(page, 'talk_npcs / %s / counter_lines %s %d' % (n['id'], pair[0], i + 1))
 for r in load('lobby_objects.json')['rows']:      # the game keeps one person a talk number in a place, the last one made (added 2026-12-23)
+    if any(n['lobby_npc'] == r['id'] and n['talk'] == r.get('talk') and n['place'] == r['place'] for n in talk_npcs['rows']):      # the same person, who talks with choices now (added 2026-12-30)
+        continue
     if r.get('talk') is not None and r.get('lines') and (r['place'], r['talk']) in talks:
         problems.append('lobby_objects / %s / talk: %s is taken by another person in %s, who could not be talked to' % (r['id'], r['talk'], r['place']))
     if r.get('talk') is not None and r.get('lines'):
@@ -546,6 +577,10 @@ for m in talk_menus['rows']:
         if does == 'type-window':
             continue
         if kind == 'nano' and rest in ('1', '2', '3', '4'):      # another type of nanoblast (added 2026-12-27)
+            continue
+        if kind == 'job' and any(j['id'] == rest and j['npc'] == m['npc'] for j in load('weekly_jobs.json')['rows']):      # a weekly job (added 2026-12-30)
+            continue
+        if kind == 'say' and any(pair[0] == 'say-' + rest and pair[1] for n in talk_npcs['rows'] if n['id'] == m['npc'] for pair in n['counter_lines']):
             continue
         if kind == 'counter':
             npc = next((n for n in talk_npcs['rows'] if n['id'] == m['npc']), None)
@@ -667,6 +702,9 @@ for m in _mt['mags']:
 try:
     import gen, mag_types_patch
     problems += mag_types_patch.problems(load('mag_types.json'), gen.patch_rows())
+    import patch_check, second_motion_patch, weapon_more
+    problems += patch_check.problems(second_motion_patch.rows(True), patch_check.image(), 'second_motion')      # a weapon's motion for the blow or shot (added 2026-12-30)
+    problems += patch_check.problems(weapon_more.rows(True), patch_check.image(), 'weapon_more')      # weapon numbers past 0D (added 2026-12-30)
 except (SystemExit, KeyError, ValueError) as e:
     problems.append('mag_types: the patch does not build (%s)' % e)
 # one list of who owns which free place of the game, for every part of the patch (added 2026-12-24)
@@ -854,6 +892,9 @@ for odds in ('chance', 'chance_fever'):
         problems.append('casino / symbols / %s: three coins would win more often than always' % odds)
 if [r['number'] for r in cas('square')] != list(range(42)) or any(not r['spots'] or set(r['wins']) - set(range(37)) for r in cas('square')):
     problems.append('casino: 42 roulette squares numbered 0 to 41, each with a spot and the numbers it wins on')
+for r in cas('square'):       # its painted field (added 2026-12-30): the server goes by it, so every marked spot must lie on it
+    if not (0 < r['ring'][0] < r['ring'][1] and 0 < r['arc'][1] - r['arc'][0] < 360 and all(r['ring'][0] <= math.hypot(p[0], p[2]) <= r['ring'][1] and (math.degrees(math.atan2(p[0], -p[2])) - r['arc'][0]) % 360 <= r['arc'][1] - r['arc'][0] for p in r['spots'])):
+        problems.append('casino / %s: ring and arc must be its painted field, with its spots on it' % r['id'])
 if [r['number'] for r in cas('prize')] != list(range(len(cas('prize')))) or any(len(r['label']) > 30 or r['price'] < 1 for r in cas('prize')):
     problems.append('casino: prizes numbered from 0, a price of 1 or more, a label of at most 30 characters')
 if len({r['group'] for r in cas('prize')}) > 6:
@@ -876,8 +917,10 @@ for r in load('spawns.json')['rows']:
             if e.get('element') and e['element'] not in element_names or not -200 <= e.get('level', 0) <= 200:
                 problems.append('spawns / %s: %s has an element or level that is not one' % (r['id'], e['enemy']))
 for r in load('missions.json')['rows']:
-    if r['enemy_level'] not in have_levels:
-        problems.append('missions / %s / enemy_level: no enemy_levels row for level %s' % (r['id'], r['enemy_level']))
+    if r['enemy_level'] not in have_levels or r['enemy_level'] > 200:      # the levels above are for bosses' numbers only: the game knows no creature above 200 (added 2026-12-30)
+        problems.append('missions / %s / enemy_level: no enemy_levels row for level %s, or over 200' % (r['id'], r['enemy_level']))
+if have_levels != set(range(1, 251)):
+    problems.append('enemy_levels: 1 to 250 expected; run tools/enemy_levels_more.py go')
 levels = load('levels.json')
 check_columns(levels, 'levels')
 # added 2026-12-22: level_rules picks AOTI's rows (up to aoti_level_cap) or the in_beta ones with their beta numbers; both sets must hold
@@ -913,6 +956,11 @@ try:      # the client's PlyLevelParamData.ynr in ga_PlyCommon.nbl and ga_tbl.nb
         problems += ['levels / %s: %s' % (level_rules, m) for m in aoti_levels.problems()]
 except SystemExit as e:
     problems.append('levels: tools/aoti_levels.py: %s' % e)
+try:      # the item tables where the game reads them (added 2026-12-30; only where the game folder is)
+    import item_tables
+    if os.path.isdir(item_tables.P.DATA): import text_lengths; problems += item_tables.problems() + text_lengths.problems()
+except SystemExit as e:
+    problems.append('item tables: tools/item_tables.py: %s' % e)
 consumables = load('consumables.json')
 check_columns(consumables, 'consumables')
 for r in consumables['rows']:
@@ -1177,6 +1225,8 @@ for b in bosses['rows']:
             problems.append('bosses / %s: its gyaos_forms arena needs 8 numbers and points of x, y, z' % b['id'])
     if b.get('arena') and not any(f['id'] == b['arena'] and f['boss'] == b.get('moves', b['id']) for f in gforms['rows'] + dforms['rows']):      # a map's own arena points (2026-12-23)
         problems.append('bosses / %s / arena: "%s" is not a gyaos_forms or dragon_forms row of its moves' % (b['id'], b['arena']))
+    if (b.get('moves') or b['id']) not in bosses['elements'] and not b.get('param') and b.get('moves') not in ('de-ragnus',):      # added 2027-01-01
+        problems.append('bosses / %s: its moves "%s" are in no row of elements (none: say so in preflight, as De Ragnus)' % (b['id'], b.get('moves')))
     if 'param' in b and any(len(b['param'].get(k, [])) != 2 for k in ('hp', 'atp', 'dfp', 'ata', 'evp', 'luck', 'exp', 'element_percent')):      # added 2026-12-23
         problems.append('bosses / %s / param: each stat is [base, a level]' % b['id'])
     if not b['hit_ids'][0] <= b['hit_ids'][1]:
@@ -1747,6 +1797,11 @@ try:
         problems.append('jukebox: jukebox_patch_test.py failed: ' + (_t.stdout + _t.stderr).strip()[-200:])
 except (SystemExit, KeyError, ValueError, TypeError) as e:
     problems.append('jukebox: the patch does not build (%s)' % e)
+for _n, _a in (('room_names_test.py', []), ('whip_patch_test.py', ['quick'])):      # added 2026-12-29
+    import subprocess
+    _t = subprocess.run([sys.executable, '-X', 'utf8', os.path.join(ROOT, 'tools', _n)] + _a, capture_output=True, text=True, encoding='utf-8')
+    if _t.returncode:
+        problems.append('%s failed: %s' % (_n, (_t.stdout + _t.stderr).strip()[-300:]))
 if not (0 <= load('exits.json').get('leave_notice_ms', -1) <= 5000):
     problems.append('exits: leave_notice_ms 0-5000')
 shx = load('shop_items.json')
@@ -2124,7 +2179,7 @@ except Exception as _e:
 sr = load('save_rules.json')
 check_columns(sr, 'save_rules')
 srv = {r['id']: r['value'] for r in sr['rows']}
-for need, num in (('write-every', True), ('check-every', True), ('copy-every', True), ('stop-wait', True), ('key-file', False), ('copy-folder', False), ('deleted-folder', False), ('deleted-margin', True)):
+for need, num in (('write-every', True), ('check-every', True), ('copy-every', True), ('stop-wait', True), ('server-start-wait', True), ('key-file', False), ('copy-folder', False), ('deleted-folder', False), ('deleted-margin', True)):
     if need not in srv:
         problems.append('save_rules / %s: missing' % need)
     elif num and not (isinstance(srv[need], int) and srv[need] > 0):
@@ -2209,6 +2264,51 @@ for r in sp['rows']:
         problems.append('story_partners / %s: one or two different people of the sheet, block 1 up' % r['id'])
 if len({(r['mission'], r['block']) for r in sp['rows']}) != len(sp['rows']):
     problems.append('story_partners: two rows for one block')
+
+# riding over things picks them up (added 2026-12-30)
+rp = load('ride_pickup.json')
+check_columns(rp, 'ride_pickup')
+_rp = {r['id']: r['value'] for r in rp['rows']}
+if set(_rp) != {'on', 'metres', 'vehicles', 'jump'} or _rp['on'] not in (0, 1) or not 0 < _rp['metres'] <= 50 or not 100 <= _rp['jump'] <= 2000 or not set(_rp['vehicles']) <= {'bike', 'lunga', 'tank', 'floater', 'airboard'}:
+    problems.append('ride_pickup: on 0 or 1, metres up to 50, jump 100 to 2000, vehicles of bike, lunga, tank, floater, airboard')
+
+# weekly jobs (added 2026-12-30): each has its person here, who says every answer; the pay is an item of ours that no shop has; the chat bubble's patch is the sheet's
+wj = load('weekly_jobs.json')
+check_columns(wj, 'weekly_jobs')
+if wj['on'] not in (0, 1): problems.append('weekly_jobs / on: 0 or 1')
+_wj_people, _wj_items = {r['id']: r for r in load('lobby_objects.json')['rows']}, {r['item']: r for r in load('item_details.json')['rows']}
+for r in wj['rows']:
+    _n = next((n for n in talk_npcs['rows'] if n['id'] == r['npc']), None); _o = _wj_people.get(r['person'])
+    if not _n or not _o or _n['lobby_npc'] != r['person'] or (_n['place'], _n['talk']) != (_o['place'], _o['talk']):
+        problems.append('weekly_jobs / %s: npc a talk_npcs row whose lobby_npc is person, a lobby_objects row of the same place and talk number' % r['id']); continue
+    _said = dict(_n['counter_lines'])
+    if any(not _said.get(k) for k in wj['parts'] if k.startswith('job-')) or len(_said.get('job-ask', [])) != 3: problems.append('weekly_jobs / %s: %s needs words for every job- answer, and three for job-ask: the question, yes, no' % (r['id'], r['npc']))
+    if not any(c[1] == 'job:' + r['id'] for m in talk_menus['rows'] if m['npc'] == r['npc'] for c in m['choices']): problems.append('weekly_jobs / %s: no choice of %s does job:%s' % (r['id'], r['npc'], r['id']))
+    if not (1 <= r['number'] <= 15 and 1 <= r['goal'] <= 9999 and 1 <= r['pay_count'] <= 99 and r['mark'] in ('first_talk', 'each_week', 'off') and all(1 <= t <= r['goal'] for t in r['tell_at'])): problems.append('weekly_jobs / %s: number 1-15, goal 1-9999, pay_count 1-99, mark first_talk, each_week or off, tell_at up to the goal' % r['id'])
+    if any(len(r[k]) > 78 for k in ('line', 'done_line')): problems.append('weekly_jobs / %s: a chat line holds 80 letters' % r['id'])
+    _i = _wj_items.get(r['pay_item'])
+    if not _i or not bytes.fromhex(_i['tail'])[7] & 0x80: problems.append("weekly_jobs / %s: pay_item needs an item_details row with SEGA's mark that it can't be sold (tail byte 7, 80)" % r['id'])
+    if any(x['item'] == r['pay_item'] for x in load('shop_items.json')['rows']): problems.append('weekly_jobs / %s: its pay is sold at a counter' % r['id'])
+if len({r['number'] for r in wj['rows']}) != len(wj['rows']): problems.append('weekly_jobs: one number a job')
+if wj['chat_mark']['flag'] in (250, 251, 254) or not 0 <= wj['chat_mark']['flag'] < 256: problems.append('weekly_jobs / chat_mark flag: 0-255 and none of 250, 251, 254')
+import npc_mark_patch as _nm      # noqa: E402
+_nm_rows = {r['id'][9:]: (int(r['address'], 16), r['value'].lower()) for r in load('game_patch.json')['rows'] if r['id'].startswith('npc-mark-')}
+if _nm_rows != {n: (a, v.hex() if isinstance(v, bytes) else '0x%08x' % v) for n, a, v, _, _ in _nm.rows()}: problems.append('game_patch: the chat bubble is not weekly_jobs.json\'s; run tools/npc_mark_patch.py patch')
+
+# the list of active quests on the screen (added 2026-12-30)
+ql = load('quest_list.json'); check_columns(ql, 'quest_list')
+import quest_list_patch as _ql      # noqa: E402
+_v = _ql.values(ql)
+if _v['on'] not in (0, 1) or _v['kind'] in (3, next(r['value'] for r in load('coin_box.json')['rows'] if r['id'] == 'kind')): problems.append("quest_list: on 0 or 1, kind neither a script's (3) nor the casino's display's")
+if any(not re.fullmatch('[0-9A-Fa-f]{8}', _v[k]) for k in _v if k.endswith('_colour')): problems.append('quest_list: colours are red, green, blue, opacity, 8 hex digits')
+if _v['announce_kind'] not in (0, 1, 2): problems.append('quest_list / announce_kind: 0, 1 or 2')
+for q in ql['quests']:
+    if q['id'] not in {r['id'] for r in wj['rows']}: problems.append('quest_list / %s: no weekly job of that id' % q['id'])
+    _goal = str(next((r['goal'] for r in wj['rows'] if r['id'] == q['id']), 0))
+    if max(_ql.width(q['words']) + 12 + _ql.width(_goal + '/' + _goal), _ql.width(q['done']), _ql.width(q['next']), _ql.width(_v['heading'])) > _v['wide'] - 16: problems.append('quest_list / %s: too long for a panel %d wide' % (q['id'], _v['wide']))
+    if len(q['accepted'].split('\n')) > 3 or any(len(l) > 34 for l in q['accepted'].split('\n')): problems.append('quest_list / %s: the announcement holds three lines of 34 letters' % q['id'])
+_ql_rows = {r['id'][11:]: (int(r['address'], 16), r['value'].lower()) for r in load('game_patch.json')['rows'] if r['id'].startswith('quest-list-')}
+if _ql_rows != {n: (a, v.hex() if isinstance(v, bytes) else '0x%08x' % v) for n, a, v, _, _ in _ql.rows()}: problems.append("game_patch: the list of quests is not quest_list.json's; run tools/quest_list_patch.py patch")
 
 # how the server passes messages on (0.6.166): every rule filled with a whole number above 0
 nr = load('net_rules.json')

@@ -77,13 +77,14 @@ namespace PsuServer.Servers
             if (boss == null) return null;
             bool where = p.Length >= 0x44;
             var f = new BossFight(boss, place, R.Bytes(p, 0x2C, 12), where ? R.F32(p, 0x38) : 0, where ? R.F32(p, 0x3C) : 0, where ? R.F32(p, 0x40) : 0);
-            int level = ZoneFiles.EnemyLevelOf(place.Map.Quest) + boss.LevelBonus;
+            int level = Dungeons.BossLevel(place.Map.Quest, ZoneFiles.EnemyLevelOf(place.Map.Quest) + boss.LevelBonus);
             var rates = new Zones.Enemy { Id = boss.Id, Name = boss.Id, AtpLow = 0.9f, HpRate = boss.HpRate, AtpRate = boss.AtpRate, DfpRate = boss.DfpRate, AtaRate = boss.AtaRate,
                 EvpRate = boss.EvpRate, LuckRate = boss.LuckRate, ExpRate = boss.ExpRate };
+            if (Zones.BossElements.TryGetValue(boss.Moves ?? boss.Id, out var own)) { rates.Element = own[0]; rates.ElementPercent = own[1]; }      // SEGA's own (bosses.json elements, added 2027-01-01); a param of its own says it itself
             var row = boss.Param != null ? OwnStats(boss, rates, level) : Combat.AtLevel(rates, Math.Max(2, level));
             place.AddBoss((uint)boss.HitFirst, (uint)boss.HitLast, row);
             f.maxHp = f.lastHp = place.BossHp((uint)boss.HitFirst);
-            Log.Info("boss " + boss.Id + " made at " + f.X + "," + f.Y + "," + f.Z + ": level " + level + ", HP " + place.BossHp((uint)boss.HitFirst));
+            Log.Info("boss " + boss.Id + " made at " + f.X + "," + f.Y + "," + f.Z + ": level " + level + ", HP " + place.BossHp((uint)boss.HitFirst) + ", element " + row.Element + " " + row.ElementPercent + "%");
             return f;
         }
 

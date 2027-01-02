@@ -1,0 +1,25 @@
+{
+  "sheet": "whip_lash",
+  "about": "The whips' lash, drawn by the game as AOTI's program does it (added 2026-12-29: 'the whips from aoti are still not imported right'). on: 0 = only the handle, as before. The numbers are AOTI's (PC program 4DE970-4E0970, E:/psu-work/whips/WHIPS.md); only looks, no hits. After a change: tools/gen.py, a server build, tools/whip_patch_test.py.",
+  "on": 1,
+  "data_address": "0x8297E000",
+  "state_address": "0x8297E100",
+  "places": [
+    {"address": "0x8270DE00", "size": 2336, "was": "the first name tables of the added room goods, unused since room-goods2; the names moved to 8297D600"}
+  ],
+  "values": {
+    "glow": {"value": 1, "about": "1: drawn in the glow layer too, as AOTI does; 0: only the strip"},
+    "slots": {"value": 16, "about": "how many lashes at once; more whips than that show only the handle"},
+    "age": {"value": 8, "about": "a lash that was not moved for so many pictures is not drawn"},
+    "length": {"value": [8.75, 6.25, 12.5, 4.1666665], "about": "a piece's length (nine pieces): in a blow, in an art, in the moment of an art's hit, after its last hit. At rest 0"},
+    "pull": {"value": [30, 600, 500], "about": "how strongly a point follows the one before: at rest, blow, art"},
+    "damping": {"value": [10, 24.4, 20], "about": "at rest, blow, art"},
+    "weight": {"value": 100, "about": "how it falls at rest; nothing in blows and arts"},
+    "pull_by_rate": {"value": [1, 0.7, 0.6, 0.5], "about": "after an art's last hit, by the game's frame rate: 60, 30, 20, 15"},
+    "stretch": {"value": 1.3, "about": "a piece is never longer than this times its length"},
+    "shrink": {"value": 0.9, "about": "nor shorter than this"},
+    "snap": {"value": [0.8285714, 0.7714286, 0.7285714, 0.6857143, 0.6857143, 0.6857143, 0.6857143, 0.6857143, 0.6857143], "about": "in the moment of a hit: how much of the way to the hand's line each point goes in a frame (58, 54, 51, 48 ... of 70)"},
+    "width": {"value": [1, 1, 1, 0.8, 0.6, 0.4, 0.2, 0.1, 0.05], "about": "how wide the strip is at each point, times its way in a thirtieth of a second"},
+    "colours": {"value": ["#2DAA68", "#940023", "#092FD4", "#DBE809", "#FF1E00", "#323232", "#520092"], "about": "by the weapon's element: none, fire, ice, lightning, ground, light, dark"}
+  }
+}

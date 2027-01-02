@@ -48,13 +48,33 @@ namespace PsuServer.Data
         {
             int Text(string s) { int i = texts.IndexOf(s); if (i < 0) { texts.Add(s); i = texts.Count - 1; } return i; }
             var c = new Code();
-            void Say(string line) => c.Add(Push, 0, Push, 0, Push, 0, Push, (uint)Text(line), PushFloat, Bits(BubbleWidth), PushFloat, Bits(BubbleHeight), Push, (uint)npc.Talk, Syscall, Bubble, Wait);
+            void Say(string line) => Words(line, 0);
+            void Words(string line, uint numbers) => c.Add(Push, numbers, Push, 0, Push, 0, Push, (uint)Text(line), PushFloat, Bits(BubbleWidth), PushFloat, Bits(BubbleHeight), Push, (uint)npc.Talk, Syscall, Bubble, Wait);
             void End(bool andReturn = true) { c.Add(Syscall, PadOn, Push, (uint)npc.Talk, Syscall, TalkEnd); if (andReturn) c.Add(Return); }
             void IntoDoor(Zones.Door door)
             {
                 End(false);
                 c.Add(Syscall, MyId, PushFloat, Bits(door.X), PushFloat, Bits(door.Y), PushFloat, Bits(door.Z), PushFloat, Bits(door.Ry), Syscall, SetPos, Return);
             }
+            // a weekly job's person (added 2026-12-30; WeeklyJobs): the server is asked as for a nanoblast; {done} and {left} stand in the bubble as numbers, which mes.fukidasi_npc takes from the stack as mes.system_win does (822ED348: the last one first, then how many)
+            var job = WeeklyJobs.ByNpc(npc.Id);
+            void Ask(int what) { c.Add(Push, WeeklyJobs.AskNumber, Push, (uint)(job.Number * WeeklyJobs.PerJob + what)); c.Call(AskServer); }
+            void Answer(string key)
+            {
+                foreach (var page in TalkEdits.ListLines(npc.Id, key))
+                {
+                    var asks = new[] { ("{done}", WeeklyJobs.AskBroken), ("{left}", WeeklyJobs.AskLeft) }.Where(x => page.Contains(x.Item1)).ToList();
+                    string line = page.Replace("{all}", job.Goal.ToString());
+                    for (int i = asks.Count - 1; i >= 0; i--) { Ask(asks[i].Item2); line = line.Replace(asks[i].Item1, ((char)(FirstNumber + i)).ToString()); }
+                    Words(line, (uint)asks.Count);
+                }
+            }
+            void Window(string question, string[] labels)
+            {
+                for (int i = labels.Length - 1; i >= 0; i--) c.Add(Push, (uint)Text(labels[i]));
+                c.Add(Push, (uint)Text(question), Push, (uint)labels.Length, Push, 0, Syscall, Choose, Wait);
+            }
+            void On(int answer, string otherwise) { c.Add(Push, (uint)answer, Over, Equal); c.JumpTo(JumpIfZero, otherwise); c.Add(Drop); }
             int asked = 0;
             void Do(string does, string menu)
             {
@@ -110,12 +130,51 @@ namespace PsuServer.Data
                     Say(Nanoblast.NoAnswer);
                     c.JumpTo(Jump, "end");
                 }
+                else if (p[0] == "say")
+                {
+                    foreach (var page in SayPages(npc.Id, p[1])) Say(page);
+                    c.JumpTo(Jump, "menu:" + menu);
+                }
+                else if (p[0] == "job" && job != null)
+                {
+                    string here = "job" + ++asked;
+                    var ask = TalkEdits.ListLines(npc.Id, "job-ask");
+                    if (ask.Length != 3) ask = new[] { "Will you do it?", "Yes", "No" };
+                    Ask(WeeklyJobs.AskState);
+                    On(WeeklyJobs.Offer, here + ":working");
+                    Answer("job-offer");
+                    Window(ask[0], new[] { ask[1], ask[2] });
+                    On(0, here + ":no");
+                    Ask(WeeklyJobs.AskTake);
+                    On(WeeklyJobs.Working, here + ":lost");
+                    Answer("job-hired");
+                    Ask(WeeklyJobs.AskTold);      // the announcement, once her words are read
+                    c.Add(Drop);
+                    c.JumpTo(Jump, "end");
+                    c.Label(here + ":no");
+                    c.Add(Drop);
+                    Answer("job-no");
+                    c.JumpTo(Jump, "end");
+                    foreach (var (answer, keys) in new[] { (WeeklyJobs.Working, new[] { "job-working" }), (WeeklyJobs.Paid, new[] { "job-done" }), (WeeklyJobs.PaidLate, new[] { "job-done", "job-late" }),
+                        (WeeklyJobs.Full, new[] { "job-full" }), (WeeklyJobs.Rest, new[] { "job-rest" }) })
+                    {
+                        c.Label(here + ":" + (answer == WeeklyJobs.Working ? "working" : "is" + answer));
+                        On(answer, here + ":" + (answer == WeeklyJobs.Working ? "is" + WeeklyJobs.Paid : answer == WeeklyJobs.Paid ? "is" + WeeklyJobs.PaidLate : answer == WeeklyJobs.PaidLate ? "is" + WeeklyJobs.Full : answer == WeeklyJobs.Full ? "is" + WeeklyJobs.Rest : "lost"));
+                        foreach (var key in keys) Answer(key);
+                        c.JumpTo(Jump, "end");
+                    }
+                    c.Label(here + ":lost");
+                    c.Add(Drop);
+                    Answer("job-closed");
+                    c.JumpTo(Jump, "end");
+                }
                 else throw new InvalidOperationException("talk_menus: " + does);
             }
 
             c.Add(Syscall, PadOff);
+            if (job != null) { Ask(WeeklyJobs.AskMet); c.Add(Drop); }      // the chat bubble above them goes
             Say(npc.Greeting);
-            foreach (var m in Counters.TalkMenus.Where(m => m.Npc == npc.Id).OrderBy(m => m.Id == npc.Menu ? 0 : 1))
+            foreach (var m in Counters.TalkMenus.Where(m => m.Npc == npc.Id).OrderBy(m => m.Id == npc.Menu ? 0 : 1).Select(m => Told(npc.Id, m)))
             {
                 c.Label("menu:" + m.Id);
                 for (int i = m.Labels.Length - 1; i >= 0; i--) c.Add(Push, (uint)Text(m.Labels[i]));
@@ -135,6 +194,17 @@ namespace PsuServer.Data
             End();
             links = c.Links;
             return c.Finish();
+        }
+
+        const char FirstNumber = '\uF600';      // in a text: the first number of the stack, F601 the second
+
+        /// <summary>The bubbles a say: choice says: a person's own for "say-" + key, tips only of missions this server has (added 2026-12-30).</summary>
+        static string[] SayPages(string npc, string key) => "say-" + key == WeeklyJobRows.TipsKey ? WeeklyJobs.Tips(TalkEdits.ListLines(npc, "say-" + key)) : TalkEdits.ListLines(npc, "say-" + key);
+        /// <summary>A window without the choices that have nothing to say.</summary>
+        static Counters.TalkMenu Told(string npc, Counters.TalkMenu m)
+        {
+            var keep = Enumerable.Range(0, m.Does.Length).Where(i => !m.Does[i].StartsWith("say:") || SayPages(npc, m.Does[i].Substring(4)).Length > 0).ToArray();
+            return keep.Length == m.Does.Length ? m : new Counters.TalkMenu { Id = m.Id, Npc = m.Npc, Question = m.Question, Back = m.Back, Labels = keep.Select(i => m.Labels[i]).ToArray(), Does = keep.Select(i => m.Does[i]).ToArray() };
         }
 
         /// <summary>The words of a full-game townsperson's EVENT.coli_unit&lt;map&gt;_npc&lt;talk&gt; (lobby_objects.json lines): one bubble a line, then the talk ends. Added 2026-12-21.</summary>

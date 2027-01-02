@@ -2573,9 +2573,9 @@
     {
       "id": "vivienne",
       "name": "Vivienne",
-      "row": 83,
-      "kind": 92,
-      "source": "EnemyLevelBaseParam.ynr level 1 x Portable 2 Infinity's ParamVivienne.unr put on the beta's scale by SEEDGuardianTw; looks like SEEDGuardianTw: woman CAST with two handguns: the beta's SEED Guardian Tw is a woman CAST with two handguns too (model codes wc, twin handgun motions), unnamed. element: none (its spawns choose it) (tools/own_enemy_rows.py, 2026-12-23)",
+      "row": 1134,
+      "kind": 137,
+      "source": "EnemyLevelBaseParam.ynr level 1 x Portable 2 Infinity's ParamVivienne.unr put on the beta's scale by SEEDGuardianTw; a type of its own (sheets/pspi_types.json). element: none (its spawns choose it) (tools/own_enemy_rows.py, 2026-12-23)",
       "hp": 840,
       "atp": 82,
       "dfp": 18,

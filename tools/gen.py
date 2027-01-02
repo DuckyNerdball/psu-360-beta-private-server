@@ -79,12 +79,19 @@ One sheet row -> one generated piece of code:
   aoti_bullets.json -> AOTI's rows for the guns' shots -> server/Generated/AotiBullets.g.cs
   suv.json         -> the SUV units' weapons -> server/Generated/Suv.g.cs
   planet_select.json -> the spaceport gates' planet select screen -> server/Generated/PlanetSelect.g.cs
+  whip_lash.json   -> the whips' lash in the game (tools/whip_patch.py): rows of server/Generated/GamePatch.g.cs only
+  second_motion.json -> a weapon's motion for the blow or shot (tools/second_motion_patch.py): rows of server/Generated/GamePatch.g.cs only
+  quest_list.json -> the list of active quests on the screen -> server/Generated/QuestList.g.cs (its drawing: tools/quest_list_patch.py)
+  ride_pickup.json -> riding over things picks them up -> server/Generated/RidePickup.g.cs
+  weekly_jobs.json -> jobs a townsperson gives out once a week -> server/Generated/WeeklyJobs.g.cs (the Level Editor shares it; the chat bubble: tools/npc_mark_patch.py)
+  arms_shop.json   -> Gawik's Desert Arms Shop: talk, trades, where the parts drop -> server/Generated/ArmsShop.g.cs (tools/arms_shop.py checks it)
   rare_missions.json -> missions that now and then turn out to be another one -> server/Generated/RareMissions.g.cs (the Level Editor shares it)
   rare_drops.json  -> what a rare mission drops -> server/Generated/RareDrops.g.cs (its rows: tools/rare_drops.py)
   rider_gun.json   -> shooting from the airboard, and what a blow takes off it -> server/Generated/RiderGun.g.cs (the game's half: tools/rider_gun_patch.py patch)
   drains.json      -> what gives its user health, costs some or hits harder for it -> server/Generated/Drains.g.cs
   unit_sources.json -> what creatures, bosses and boxes after a mission drop of the units nobody could get -> server/Generated/UnitSources.g.cs (its shops: tools/unit_sources.py sheets)
   aoti_weapons.json -> what creatures and bosses drop of AOTI's weapons nobody could get -> server/Generated/AotiWeapons.g.cs (their other rows: tools/aoti_weapons.py sheets)
+  timed_hits.json -> when a blow counts as timed -> server/Generated/TimedHits.g.cs, and the game patch timed-hits
   element_drops.json -> guns and shields that drop with an element of their own -> server/Generated/ElementDrops.g.cs
   pspi_arts.json   -> what Infinity's creatures drop of the PSP games' photon arts -> server/Generated/PspiArts.g.cs (their other rows: tools/pspi_arts.py sheets)
   counters.json    -> one mission counter per row                      -> server/Generated/Counters.g.cs
@@ -120,7 +127,11 @@ import jukebox_patch
 import level_patch
 import mag_patch
 import gun_element_patch
+import timed_hit_patch
+import whip_patch
 import mag_types_patch
+import weapon_more
+import second_motion_patch
 import roll_patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -272,8 +283,8 @@ def gen_systems():
             '        public const int MostSims = %d, SimsPerCopy = %d;' % (int(sim['most-players']), int(sim['per-copy']))]
     rules = {r['id']: r['value'] for r in load('save_rules.json')['rows']}
     out += ['        /// <summary>sheets/save_rules.json: background saves, the periodic check, and the signed copies on players\' PCs.</summary>',
-            '        public const int SaveWriteSeconds = %d, SaveCheckMinutes = %d, CopyEverySeconds = %d, StopWaitSeconds = %d;' % (
-                int(rules['write-every']), int(rules['check-every']), int(rules['copy-every']), int(rules['stop-wait'])),
+            '        public const int SaveWriteSeconds = %d, SaveCheckMinutes = %d, CopyEverySeconds = %d, StopWaitSeconds = %d, ServerStartSeconds = %d;' % (
+                int(rules['write-every']), int(rules['check-every']), int(rules['copy-every']), int(rules['stop-wait']), int(rules['server-start-wait'])),
             '        public const string SaveKeyFile = %s, CopyFolder = %s, DeletedFolder = %s;' % (cs_str(rules['key-file']), cs_str(rules['copy-folder']), cs_str(rules['deleted-folder'])),
             '        public const int DeletedMarginSeconds = %d, SaveThreads = %d;' % (int(rules['deleted-margin']), int(rules['threads']))]
     net = {r['id']: r['value'] for r in load('net_rules.json')['rows']}
@@ -351,7 +362,7 @@ def own_type_rows():
 
 
 def patch_rows():
-    return [r for r in load('game_patch.json')['rows'] if level_rules() == 'aoti' or not r['id'].startswith('levels-aoti-')] + run_patch.rows(load('run_speed.json')) + type_patch.rows(load('type_window.json')) + bag_patch.rows(load('bag_palette.json')) + jukebox_patch.rows(load('jukebox.json')) + mag_patch.rows(load('mag_auto.json')) + roll_patch.rows(load('roll.json')) + coin_patch.rows(load('coin_box.json')) + slot_patch.rows(load('slot_view.json'), load('coin_box.json')) + counter_patch.rows(load('counter_menu.json')) + boss_looks_patch.rows(load('boss_looks.json')) + level_patch.rows(load('levels.json')) + own_type_rows() + counter_text_patch.rows(load('counter_text.json')) + mag_types_patch.rows(load('mag_types.json')) + gun_element_patch.rows(load('element_drops.json'))
+    return [r for r in load('game_patch.json')['rows'] if level_rules() == 'aoti' or not r['id'].startswith('levels-aoti-')] + run_patch.rows(load('run_speed.json')) + type_patch.rows(load('type_window.json')) + bag_patch.rows(load('bag_palette.json')) + jukebox_patch.rows(load('jukebox.json')) + mag_patch.rows(load('mag_auto.json')) + roll_patch.rows(load('roll.json')) + coin_patch.rows(load('coin_box.json')) + slot_patch.rows(load('slot_view.json'), load('coin_box.json')) + counter_patch.rows(load('counter_menu.json')) + boss_looks_patch.rows(load('boss_looks.json')) + level_patch.rows(load('levels.json')) + own_type_rows() + counter_text_patch.rows(load('counter_text.json')) + mag_types_patch.rows(load('mag_types.json')) + gun_element_patch.rows(load('element_drops.json')) + timed_hit_patch.rows(load('timed_hits.json')) + second_motion_patch.rows() + whip_patch.rows(load('whip_lash.json')) + weapon_more.rows()
 
 
 def bullet_row(r):
@@ -505,7 +516,7 @@ def gen_zones():
            '        public sealed class BlockDoor { public string Id, Place, To, Ends; public int Number, Entry, Anim; public bool Button; public float X, Y, Z, Ry, ArriveX, ArriveY, ArriveZ, ArriveDir; public float[] Box, Move, CameraBox, CameraMove; }',
            '        public sealed class Item { public string Id, Name; public uint Code; public int Type, Count, Atp; }',
            '        public sealed class ClassRow { public int Race, Sex, Job, Variant, HpRate, RaceRate; public int[] StatRates; }',
-           '        public sealed class Drop { public string Group, Name, Tier; public int Roll, Amount, AmountMax; public uint Code; public float Percent; }',
+           '        public sealed class Drop { public string Group, Name, Tier; public int Roll, Amount, AmountMax, Disc; public uint Code; public float Percent; }',
            '        public sealed class Reward { public string Mission, Rank, Name; public uint Code; }',
            '        public sealed class ItemDetail { public uint Code; public string Detail, Tail, Equip, GrindPp, GrindAtp; public int PpSeconds; }',
            '        public sealed class RankTime { public string Rank; public int MinScore, MissionPoints; }',
@@ -648,7 +659,10 @@ def gen_zones():
     for r in load('teleporters.json')['rows']:
         out.append('            new Teleporter { Id = %s, Place = %s, X = %sf, Y = %sf, Z = %sf, Ry = %sf, ToX = %sf, ToY = %sf, ToZ = %sf, ToDir = %sf, Radius = %sf, Warp = %s, ShowFlag = %d, Model = %d },' % (
             cs_str(r['id']), cs_str(r['place']), r['pos'][0], r['pos'][1], r['pos'][2], r['ry'], r['to'][0], r['to'][1], r['to'][2], r['to_dir'], r['radius'], 'true' if r['warp'] else 'false', r['show_flag'], r.get('model', 0)))
-    out += ['        };', '        public static Boss[] Bosses =', '        {']
+    bel = load('bosses.json'); num = {e['id']: e['byte'] for e in load('elements.json')['rows']}
+    out += ['        };', '        /// <summary>bosses.json elements: by a boss\'s moves its element byte and percent, where it has no param of its own (added 2027-01-01).</summary>',
+            '        public static readonly System.Collections.Generic.Dictionary<string, byte[]> BossElements = new System.Collections.Generic.Dictionary<string, byte[]> { %s };' % ', '.join('{ %s, new byte[] { %d, %d } }' % (cs_str(k), num[v[0]], v[1]) for k, v in bel['elements'].items() if bel['elements_on'])]
+    out += ['        public static Boss[] Bosses =', '        {']
     for r in load('bosses.json')['rows']:
         if r.get('look') and not load('boss_looks.json')['on']: continue      # Mother Brain's gates (added 2026-12-27): her room keeps its group
         out.append('            new Boss { Id = %s, Place = %s, X = %sf, Y = %sf, Z = %sf, Ry = %sf, Kind = %d, Slot = %d, IntroEvent = %d, Event = %d, FlagStart = %d, FlagDefeat = %d, FlagEnd = %d, SaveBit = %d, Cutscene = %d, DefeatScene = %d },' % (
@@ -934,7 +948,7 @@ def gen_mission_times():
 
 def gen_infinity_discs():
     """Mission Discs and the Code counter that takes them (added 2026-12-25)."""
-    d = load('infinity_discs.json'); door = d['door']; menus = load('counter_menu.json')
+    d = load('infinity_discs.json'); door = d['door']; menus = load('counter_menu.json'); drops = load('infinity_drops.json')
     f = lambda v: ', '.join('%sf' % x for x in v)
     menu = [r['id'] for r in menus['rows']].index(d['menu']) + 1 if menus['on'] else 0      # as gen_counters numbers them
     out = [HEADER.format('infinity_discs.json'), 'using PsuServer.Data;', 'namespace PsuServer.Generated', '{', '    public static class InfinityDiscRows', '    {',
@@ -945,9 +959,21 @@ def gen_infinity_discs():
            '        public static readonly Zones.Door Door = new Zones.Door { Id = "door-code-counter", Place = %s, Only = "always", Counter = %d, Entry = %d, Anim = 0, Button = true, X = %sf, Y = %sf, Z = %sf, Box = new float[] { %s }, Move = new float[] { 0, 0, 0 }, CameraBox = new float[] { %s }, CameraMove = new float[] { 0, 0, 0 }, BackX = %sf, BackY = %sf, BackZ = %sf, BackDir = %sf };' % (
                (cs_str(door['place']), d['counter'], door['entry']) + tuple(door['pos']) + (f(door['box']), f(door['box'])) + tuple(door['back']) + (door['back_dir'],)),
            '        public static readonly InfinityDiscs.Boss[] Bosses =', '        {']
-    out += ['            new InfinityDiscs.Boss { Number = %d, Name = %s, Mission = %s },' % (r['boss'], cs_str(r['name']), cs_str(r['mission']) if r['mission'] else 'null') for r in d['rows']]
+    out += ['            new InfinityDiscs.Boss { Number = %d, Name = %s, Title = %s, Mission = %s },' % (r['boss'], cs_str(r['name']), cs_str(r['title']), cs_str(r['mission']) if r['mission'] else 'null') for r in d['rows']]
     out += ['        };', '        /// <summary>Each disc of the PSP: its area, its boss, its creatures.</summary>',
-            '        public static readonly int[][] Discs = { %s };' % ', '.join('new[] { %d, %d, %d }' % tuple(x) for x in d['discs']), '    }', '}']
+            '        public static readonly int[][] Discs = { %s };' % ', '.join('new[] { %d, %d, %d }' % tuple(x) for x in d['discs']),
+            '        /// <summary>What a code says, in words; a bonus with its percent as {0} and its element as {1}.</summary>',
+            '        public static readonly System.Collections.Generic.Dictionary<int, string> AreaNames = new System.Collections.Generic.Dictionary<int, string> { %s };' % ', '.join('{ %s, %s }' % (k, cs_str(v)) for k, v in d['areas'].items()),
+            '        public static readonly DiscCode.BonusRow[] Bonuses = { %s };' % ', '.join('new DiscCode.BonusRow { Number = %d, Kind = %s, Says = %s, Steps = new[] { %s } }' % (r['number'], cs_str(r['kind']), cs_str(r['says']), ', '.join(str(x) for x in r['steps'])) for r in d['bonuses']),
+            '        public static readonly InfinityDiscs.RankRow[] Ranks = { %s };' % ', '.join('new InfinityDiscs.RankRow { Rank = %s, Required = %d, Level = %d, Hp = %d, Damage = %d, Exp = %d, Reward = %d }' % (
+                cs_str(r['rank']), r['required'], r['level'], r['hp'], r['damage'], r['exp'], r['reward']) for r in d['ranks']),
+            '        public const int FreeAfterSeconds = %d;' % d['free_after'],
+            '        public static readonly System.Collections.Generic.HashSet<int> Without = new System.Collections.Generic.HashSet<int> { %s };      // bosses whose discs are never given' % ', '.join(str(x['boss']) for x in d['without']),
+            '        public static readonly string[] First = { %s };      // the codes an account starts with' % ', '.join(cs_str(x) for x in d['first_codes']), '    }', '',
+            '    /// <summary>The (Infinity) missions\' drop bonus (sheets/infinity_drops.json), for the creatures of a random dungeon that no fixed mission has.</summary>', '    public static class InfinityDropRows', '    {',
+            '        public static readonly bool On = %s; public const double Cap = %s;' % ('true' if drops['on'] else 'false', drops['cap']),
+            '        public static readonly System.Collections.Generic.HashSet<uint> Good = new System.Collections.Generic.HashSet<uint> { %s };' % ', '.join('0x' + g for g in drops['good']),
+            '        public static readonly int[] Bonus = { %s };      // C, B, A, S, S2' % ', '.join(str(drops['bonus'][r]) for r in ('C', 'B', 'A', 'S', 'S2')), '    }', '}']
     return '\n'.join(out) + '\n'
 
 
@@ -972,8 +998,12 @@ def gen_unused_weapons():
     d = load('unused_weapons.json'); rows = [r for r in d['rows'] if r['install']]; have = {r['code'] for r in rows} | {r['board']['code'] for r in rows if 'board' in r}
     out = [HEADER.format('unused_weapons.json'), 'using System.Collections.Generic;', 'namespace PsuServer.Generated', '{', '    public static class UnusedWeaponRows', '    {',
            '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+           '        /// <summary>The highest number a weapon may have (server/Data/WeaponNumbers.cs).</summary>', '        public static readonly int LastNumber = %d;' % d['last_number'],
+           '        /// <summary>The weapons past it that the game knows all the same: tools/weapon_more.py.</summary>', '        public static readonly HashSet<uint> Past = new HashSet<uint> { %s };' % ', '.join('0x' + r['code'] for r in rows if weapon_more.is_more(r['code'])),
            '        /// <summary>The weapons and their synthesis boards.</summary>',
            '        public static readonly HashSet<uint> Codes = new HashSet<uint> { %s };' % ', '.join('0x' + c for c in sorted(have)),
+           '        /// <summary>Those of the batches in the sheet\'s off_batches: neither sold nor dropped (added 2026-12-29).</summary>',
+           '        public static readonly HashSet<uint> Off = new HashSet<uint> { %s };' % ', '.join('0x' + c for r in rows if r.get('batch', 1) in d.get('off_batches', []) for c in [r['code']] + ([r['board']['code']] if 'board' in r else [])),
            '        public sealed class Drop { public string From, Name; public uint Code; public double Percent; public int Level; }',
            '        public static readonly Drop[] Drops =', '        {']
     out += ['            new Drop { From = %s, Name = %s, Code = 0x%s, Percent = %s, Level = %d },' % (cs_str(r['from']), cs_str(r['name']), r['item'], float(r['percent']), r['level'])
@@ -1115,6 +1145,69 @@ def gen_rare_missions():
                       '        public static readonly Sound[] Sounds = {'] + ['            new Sound { Id = %d, Name = %s, File = %s },' % (r['id'], cs_str(r['name']), cs_str(r['file'])) for r in d['sounds']] + ['        };', '    }', '}', ''])
 
 
+def gen_weekly_jobs():
+    """sheets/weekly_jobs.json -> server/Generated/WeeklyJobs.g.cs (added 2026-12-30)."""
+    d = load('weekly_jobs.json'); m = d['chat_mark']; strs = lambda xs: '{ %s }' % ', '.join(cs_str(x) for x in xs)
+    return '\n'.join([HEADER.format('weekly_jobs.json'), 'using System.Collections.Generic;', '', 'namespace PsuServer.Generated', '{', '    public static class WeeklyJobRows', '    {', '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+                      '        public sealed class Row { public string Id, Npc, Person, PayName, Line, DoneLine, Mark; public int Number, Goal, PayCount; public uint PayItem; public int[] TellAt; }',
+                      '        public static readonly Row[] Rows = {'] + ['            new Row { Id = %s, Number = %d, Npc = %s, Person = %s, Goal = %d, PayItem = 0x%s, PayName = %s, PayCount = %d, TellAt = new[] { %s }, Line = %s, DoneLine = %s, Mark = %s },' % (
+                          cs_str(r['id']), r['number'], cs_str(r['npc']), cs_str(r['person']), r['goal'], r['pay_item'].upper(), cs_str(r['pay_name']), r['pay_count'], ', '.join(map(str, r['tell_at'])), cs_str(r['line']), cs_str(r['done_line']), cs_str(r['mark'])) for r in d['rows']] +
+                     ['        };', '        /// <summary>What counts as a rock: the object\'s name, and its model number where a map can\'t be read (-1: none).</summary>', '        public static readonly KeyValuePair<string, int>[] Rocks = {'] +
+                     ['            new KeyValuePair<string, int>(%s, %d),      // %s' % (cs_str(n), k, why) for n, k, why in d['rocks']] +
+                     ['        };', '        /// <summary>The map flag that shows the chat bubble above a person (tools/npc_mark_patch.py).</summary>', '        public const int MarkFlag = %d;' % m['flag'],
+                      '        public const string TipsKey = %s;' % cs_str(d['tips']['key']), '        public static readonly string[] TipsNeed = %s;' % strs(d['tips']['needs']),
+                      '        /// <summary>What the Level Editor calls each of a job person\'s answers.</summary>', '        public static readonly Dictionary<string, string> Parts = new Dictionary<string, string> {'] +
+                     ['            { %s, %s },' % (cs_str(k), cs_str(v)) for k, v in d['parts'].items()] + ['        };', '    }', '}', ''])
+
+
+def gen_quest_list():
+    """sheets/quest_list.json -> server/Generated/QuestList.g.cs (added 2026-12-30)."""
+    d = load('quest_list.json'); v = {r['id']: r['value'] for r in d['rows']}
+    return '\n'.join([HEADER.format('quest_list.json'), 'namespace PsuServer.Generated', '{', '    public static class QuestListRows', '    {', '        public static readonly bool On = %s;' % ('true' if v['on'] else 'false'),
+                      '        public const byte Kind = %d;' % v['kind'], '        public const string Heading = %s;' % cs_str(v['heading']), '        public const double Right = %r, Top = %r, Wide = %r, Step = %r, Slide = %r;' % tuple(float(v[k]) for k in ('right', 'top', 'wide', 'line', 'slide')),
+                      '        public const uint ' + ', '.join('%s = 0x%s' % (pascal(k), v[k]) for k in ('panel_colour', 'rule_colour', 'heading_colour', 'text_colour', 'number_colour', 'done_colour')) + ';      // red, green, blue, opacity',
+                      '        public const int AnnounceMs = %d; public const uint AnnounceKind = %d;' % (round(v['announce_seconds'] * 1000), v['announce_kind']), '        public sealed class Quest { public string Id, Words, Done, Next, Accepted; }', '        public static readonly Quest[] Quests = {'] +
+                     ['            new Quest { Id = %s, Words = %s, Done = %s, Next = %s, Accepted = %s },' % tuple(cs_str(q[k]) for k in ('id', 'words', 'done', 'next', 'accepted')) for q in d['quests']] + ['        };', '    }', '}', ''])
+
+
+def gen_arms_shop():
+    """sheets/arms_shop.json -> server/Generated/ArmsShop.g.cs (added 2026-12-30)."""
+    d = load('arms_shop.json'); t = d['talk']; element = {'': 0, 'any': -1, 'fire': 1, 'ice': 2, 'lightning': 3, 'ground': 4, 'light': 5, 'dark': 6}
+
+    def label(r): return r['name'] + (' x%d' % r['count'] if r['count'] > 1 else '')
+
+    def drop(r):
+        frm, _, mission = r['from'].partition('@'); boss = frm.startswith('boss:'); table = kind = -1
+        if frm.startswith('box:'): mission, _, at = frm[4:].rpartition('/'); table, kind = map(int, at.split('.')); frm = ''
+        return '            new Drop { From = %s, Boss = %s, Mission = %s, Table = %d, Type = %d, Code = 0x%s, Name = %s, Percent = %r, Level = %d, To = %d, Count = %d, CountMax = %d },' % (
+            cs_str(frm[5:] if boss else frm), 'true' if boss else 'false', cs_str(mission) if mission else 'null', table, kind, r['item'].upper(), cs_str(r['name']), float(r['percent']), r['level'], r['to'], r['count'], r['count_max'])
+    return '\n'.join([HEADER.format('arms_shop.json'), 'using System.Collections.Generic;', '', 'namespace PsuServer.Generated', '{', '    public static class ArmsShopRows', '    {', '        public static readonly bool On = %s;' % ('true' if d['on'] else 'false'),
+                      '        public static readonly string[] Persons = { %s };' % ', '.join(map(cs_str, d['persons'])), "        /// <summary>SEGA's own words; U+F812 turns the page.</summary>",
+                      '        public const string GreetMan = %s, GreetWoman = %s, Greet = %s,' % tuple(cs_str(t[k]).replace('\uf812', '\\uF812') for k in ('greet_man', 'greet_woman', 'greet')),
+                      '            ShopLabel = %s, TalkLabel = %s, CancelLabel = %s, Bye = %s,' % tuple(cs_str(t[k]).replace('\uf812', '\\uF812') for k in ('shop', 'talk', 'cancel', 'bye')), '            Story = %s;' % cs_str(t['story']).replace('\uf812', '\\uF812'),
+                      '        public static readonly KeyValuePair<string, string>[] Groups = { %s };' % ', '.join('new KeyValuePair<string, string>(%s, %s)' % (cs_str(a), cs_str(b)) for a, b in d['groups']),
+                      '        /// <summary>A percent and how many of 100 get it.</summary>', '        public static readonly KeyValuePair<int, int>[] Percents = { %s };' % ', '.join('new KeyValuePair<int, int>(%d, %d)' % (a, b) for a, b in d['percents']),
+                      '        public const int BetterBy = %d, BetterMost = %d;' % (d['better_by'], d['better_most']), '        public static readonly uint[] Bound = { %s };' % ', '.join('0x' + x.upper() for x in d['bound']),
+                      '        public sealed class Need { public uint Code; public string Name, Find; public int Count; }',
+                      '        /// <summary>Element: 0 none, -1 any, 1 to 6; Better: the percent is always above the brought one\'s; Once: one of these an account.</summary>',
+                      '        public sealed class Trade { public string Id, Group, Name, Label, Gives, Once; public int Number, Count, Element; public bool Better; public uint Code; public Need[] Needs; }',
+                      '        public static readonly Trade[] Trades =', '        {'] +
+                     ['            new Trade { Id = %s, Number = %d, Group = %s, Code = 0x%s, Name = %s, Label = %s, Count = %d, Element = %d, Better = %s, Once = %s, Gives = %s, Needs = new[] {\n%s } },' % (
+                         cs_str(r['id']), r['number'], cs_str(r['group']), r['item'].upper(), cs_str(r['name']), cs_str(label(r)), r['count'], element[r['element']], 'true' if r['percent'] == 'better' else 'false', cs_str(r['once']), cs_str(r['gives']),
+                         ',\n'.join('                new Need { Code = 0x%s, Name = %s, Count = %d, Find = %s }' % (c.upper(), cs_str(n), k, cs_str(d['find'][n])) for c, n, k in r['needs'])) for r in d['rows']] +
+                     ['        };', '        /// <summary>From: a creature, * any; Boss: a boss by its moves; Table and Type: the box after a mission (-1: no box); Mission: how its name begins, null everywhere.</summary>',
+                      '        public sealed class Drop { public string From, Mission, Name; public bool Boss; public uint Code; public double Percent; public int Level, To, Table, Type, Count, CountMax; }', '        public static readonly Drop[] Drops =', '        {'] +
+                     [drop(r) for r in d['drops']] + ['        };', '        public sealed class Clear { public string Mission, Name; public uint Code; public int Count, Level; }', '        public static readonly Clear[] Clears =', '        {'] +
+                     ['            new Clear { Mission = %s, Level = %d, Code = 0x%s, Name = %s, Count = %d },' % (cs_str(r['mission']), r['level'], r['item'].upper(), cs_str(r['name']), r['count']) for r in d['clears']] + ['        };', '    }', '}', ''])
+
+
+def gen_ride_pickup():
+    """sheets/ride_pickup.json -> server/Generated/RidePickup.g.cs (added 2026-12-30)."""
+    v = {r['id']: r['value'] for r in load('ride_pickup.json')['rows']}
+    return '\n'.join([HEADER.format('ride_pickup.json'), 'namespace PsuServer.Generated', '{', '    public static class RidePickup', '    {', '        public static readonly bool On = %s;' % ('true' if v['on'] else 'false'),
+                      '        public const double Metres = %r, Jump = %r;' % (float(v['metres']), float(v['jump'])), '        public static readonly string[] Kinds = { %s };' % ', '.join(cs_str(k) for k in v['vehicles']), '    }', '}', ''])
+
+
 def gen_rare_drops():
     """sheets/rare_drops.json -> server/Generated/RareDrops.g.cs (added 2026-12-29)."""
     d = load('rare_drops.json')
@@ -1127,7 +1220,8 @@ def gen_rare_drops():
 def gen_rider_gun():
     """sheets/rider_gun.json -> server/Generated/RiderGun.g.cs (added 2026-12-28)."""
     d = load('rider_gun.json'); out = [HEADER.format('rider_gun.json'), 'namespace PsuServer.Generated', '{', '    public static class RiderGun', '    {', '        public const int On = %d;' % int(d['on'])]
-    for k, r in d['values'].items(): out.append('        public const int %s = %d;      // %s' % (''.join(w.capitalize() for w in k.split('_')), r['value'], r['meaning']))
+    for k, r in d['values'].items():
+        if isinstance(r['value'], int): out.append('        public const int %s = %d;      // %s' % (''.join(w.capitalize() for w in k.split('_')), r['value'], r['meaning']))
     out += ['        /// <summary>A gun that shoots from there: its type (the second byte of its code), whether it is a stream of bullets, the thirtieths of a second from one shot to the next (0: as its bullet says).</summary>', '        public sealed class Gun { public int Type, Frames; public bool Stream; }',
             '        public static readonly Gun[] Guns = { %s };' % ', '.join('new Gun { Type = %d, Frames = %d, Stream = %s }' % (g['type'], g['frames'], 'true' if g['stream'] else 'false') for g in d['weapons'])]
     return '\n'.join(out + ['    }', '}', ''])
@@ -1188,11 +1282,21 @@ def gen_aoti_weapons():
     return '\n'.join(out + ['        };', '    }', '}']) + '\n'
 
 
+def gen_timed_hits():
+    """sheets/timed_hits.json -> server/Generated/TimedHits.g.cs (added 2026-12-29)."""
+    d = load('timed_hits.json')
+    out = [HEADER.format('timed_hits.json'), 'namespace PsuServer.Generated', '{', '    public static class TimedHitRows', '    {', '        public static readonly bool On = %s;' % str(bool(d['on'])).lower(),
+           '        public const double Fps = %r, Before = %r, After = %r, BlockFrom = %r, BlockTo = %r, Room = %r;' % tuple(float(d[k]) for k in ('frames_per_second', 'before', 'after', 'block_from', 'block_to', 'room_seconds')),
+           '        public const int MostInARow = %d;' % d['most_in_a_row'], '        public sealed class Line { public int Weapon, Row; public char Sex; public double Mark; }', '        /// <summary>Sex: m, w, or c for both.</summary>', '        public static readonly Line[] All =', '        {']
+    out += ["            new Line { Weapon = %d, Sex = '%s', Row = %d, Mark = %r }," % (r['weapon'], r['sex'], r['row'], float(r['mark'])) for r in d['rows']]
+    return '\n'.join(out + ['        };', '    }', '}', ''])
+
+
 def gen_element_drops():
     """sheets/element_drops.json -> server/Generated/ElementDrops.g.cs (added 2026-12-29)."""
     d = load('element_drops.json'); g, a, m = d['guns'], d['armor'], d['damage']; p = a['past']; num = lambda v: repr(float(v))
     out = [HEADER.format('element_drops.json'), 'namespace PsuServer.Generated', '{', '    public static class ElementDropRows', '    {', '        public static readonly bool On = %s, ArmorPast = %s;' % (str(bool(d['on'])).lower(), str(bool(p['on'])).lower()),
-           '        public const int Counter = %d;' % d['missions']['counter'], '        public const string Ending = "%s";' % d['missions']['ending'], '        public static readonly int[] Kinds = { %s };' % ', '.join(map(str, g['kinds'])),
+           '        public const int Counter = %d;' % d['missions']['counter'], '        public const string Ending = "%s";' % d['missions']['ending'], '        /// <summary>Missions of any counter where guns, not shields, drop with an element too (added 2026-12-30).</summary>', '        public static readonly string[] GunsAlso = { %s };' % ', '.join('"%s"' % n for n in d['missions'].get('guns_also', [])), '        public static readonly int[] Kinds = { %s };' % ', '.join(map(str, g['kinds'])),
            '        public const double GunChance = %s;' % num(g['chance_percent']), '        public const int GunFrom = %d, GunTo = %d, GunHalf = %d, Rarest = %d;' % (g['from'], g['to'], g['half_every'], g['rarest']['percent']),
            '        public const long RarestOneIn = %dL;' % g['rarest']['one_in'],
            '        /// <summary>A shield\'s element by its maker, the code\'s last byte: percent for none, fire, ice, lightning, ground, light, dark.</summary>',
@@ -1665,7 +1769,7 @@ def gen_casino():
     out += ['        /// <summary>The kind byte of 0D04 that means the display at the top right (coin_box.json).</summary>', '        public const byte CounterKind = %d;' % next(r['value'] for r in load('coin_box.json')['rows'] if r['id'] == 'kind')]
     out += ['        public sealed class Symbol { public int Number, Pays, PaysFever, Chance, ChanceFever; public string Label; public bool Fever; }',
             '        public sealed class Machine { public int Number, Coin, Area; public float X, Y, Z; public string CoinName; }',
-            '        public sealed class Square { public int Number, Pays; public string Label; public int[] Wins; public float[][] Spots; }',
+            '        public sealed class Square { public int Number, Pays; public string Label; public int[] Wins; public float[][] Spots; public float[] Ring, Arc; }        // Ring: from and to how far from the middle, Arc: from and to which angle, clockwise from -z',
             '        public sealed class Prize { public int Number, Price; public uint Code; public string Group, Name, Label; }',
             '        public sealed class Person { public string Object, Role; }',
             '        public static readonly Symbol[] Symbols =', '        {']
@@ -1676,8 +1780,8 @@ def gen_casino():
     out += ['            new Machine { Number = %d, X = %sf, Y = %sf, Z = %sf, Coin = %d, CoinName = %s, Area = %d },' % (
         r['number'], r['pos'][0], r['pos'][1], r['pos'][2], r['coin'], cs_str(r['coin_name']), r['area']) for r in of('machine')]
     out += ['        };', '        public static readonly Square[] Squares =', '        {']
-    out += ['            new Square { Number = %d, Label = %s, Pays = %d, Wins = new int[] { %s }, Spots = new float[][] { %s } },' % (
-        r['number'], cs_str(r['label']), r['pays'], il(r['wins']), ', '.join('new float[] { %s }' % fl(x) for x in r['spots'])) for r in of('square')]
+    out += ['            new Square { Number = %d, Label = %s, Pays = %d, Wins = new int[] { %s }, Spots = new float[][] { %s }, Ring = new float[] { %s }, Arc = new float[] { %s } },' % (
+        r['number'], cs_str(r['label']), r['pays'], il(r['wins']), ', '.join('new float[] { %s }' % fl(x) for x in r['spots']), fl(r['ring']), fl(r['arc'])) for r in of('square')]
     out += ['        };', '        public static readonly Prize[] Prizes =', '        {']
     out += ['            new Prize { Number = %d, Group = %s, Code = 0x%s, Name = %s, Label = %s, Price = %d },' % (
         r['number'], cs_str(r['group']), r['item'].upper(), cs_str(r['name']), cs_str(r['label']), r['price']) for r in of('prize')]
@@ -1691,7 +1795,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {'Packets.g.cs': gen_packets(), 'Systems.g.cs': gen_systems(), 'GamePatch.g.cs': gen_game_patch(),
              'XeniaLaunch.g.cs': gen_xenia_launch(), 'XeniaApi.g.cs': gen_xenia_api(), 'Zones.g.cs': gen_zones(),
-             'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'ElementDrops.g.cs': gen_element_drops(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'MissionTimes.g.cs': gen_mission_times(), 'EnemyMarks.g.cs': gen_enemy_marks(), 'RankRewards.g.cs': gen_rank_rewards(), 'ClearItems.g.cs': gen_clear_items(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'PartnerArmour.g.cs': gen_partner_armour(), 'EnemyPartDefence.g.cs': gen_enemy_part_defence(), 'Nanoblast.g.cs': gen_nanoblast(), 'PlanetSelect.g.cs': gen_planet_select(), 'RiderGun.g.cs': gen_rider_gun(), 'RareMissions.g.cs': gen_rare_missions(), 'RareDrops.g.cs': gen_rare_drops(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
+             'ArmsShop.g.cs': gen_arms_shop(), 'PlayerStats.g.cs': gen_player_stats(), 'MagTypes.g.cs': gen_mag_types(), 'ElementDrops.g.cs': gen_element_drops(), 'TimedHits.g.cs': gen_timed_hits(), 'RoomFile.g.cs': gen_room_data(), 'Counters.g.cs': gen_counters(), 'InfinityRanks.g.cs': gen_infinity_ranks(), 'MissionTimes.g.cs': gen_mission_times(), 'EnemyMarks.g.cs': gen_enemy_marks(), 'RankRewards.g.cs': gen_rank_rewards(), 'ClearItems.g.cs': gen_clear_items(), 'InfinityDiscs.g.cs': gen_infinity_discs(), 'PspiArts.g.cs': gen_pspi_arts(), 'ArtsLimit.g.cs': gen_arts_limit(), 'NewClass.g.cs': gen_new_class(), 'UnitSources.g.cs': gen_unit_sources(), 'TechnicBoosts.g.cs': gen_technic_boosts(), 'Drains.g.cs': gen_drains(), 'AotiBullets.g.cs': gen_aoti_bullets(), 'Suv.g.cs': gen_suv(), 'PartnerArmour.g.cs': gen_partner_armour(), 'EnemyPartDefence.g.cs': gen_enemy_part_defence(), 'Nanoblast.g.cs': gen_nanoblast(), 'PlanetSelect.g.cs': gen_planet_select(), 'RiderGun.g.cs': gen_rider_gun(), 'RareMissions.g.cs': gen_rare_missions(), 'WeeklyJobs.g.cs': gen_weekly_jobs(), 'RidePickup.g.cs': gen_ride_pickup(), 'QuestList.g.cs': gen_quest_list(), 'RareDrops.g.cs': gen_rare_drops(), 'AddedArts.g.cs': gen_added_arts(), 'PartnerArts.g.cs': gen_partner_arts(), 'ArtParts.g.cs': gen_art_parts(), 'TechnicHits.g.cs': gen_technic_hits(), 'Shields.g.cs': gen_shields(), 'UnusedWeapons.g.cs': gen_unused_weapons(), 'AotiWeapons.g.cs': gen_aoti_weapons(), 'Shops.g.cs': gen_shops(), 'Casino.g.cs': gen_casino()}
     pdir = os.path.join(ROOT, 'dist', 'pkg', 'patches')
     os.makedirs(pdir, exist_ok=True)
     with open(os.path.join(pdir, '534507E9 - PSU Private Server.patch.toml'), 'w', encoding='utf-8', newline='\n') as f:

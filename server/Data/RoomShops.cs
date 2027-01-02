@@ -104,7 +104,7 @@ namespace PsuServer.Data
 
         const int NotForSaleAt = 0x13, NotForSale = 0x80;      // 823DF1F0: the game's own 'This item cannot be sold.' (8237F6C8)
         /// <summary>Whether an item may be put out: one the game has, not bound to its owner.</summary>
-        public static bool ShopSells(BagItem i) => ShopKnows(i) && !BagFile.IsFixed(i) && (BagFile.HeldBlock(null, i)[NotForSaleAt] & NotForSale) == 0;
+        public static bool ShopSells(BagItem i) => ShopKnows(i) && !BagFile.IsFixed(i) && !WeeklyJobs.IsEarned((uint)i.Code) && !ArmsShop.IsBound((uint)i.Code) && (BagFile.HeldBlock(null, i)[NotForSaleAt] & NotForSale) == 0;
 
         /// <summary>
         /// A character's shop, read only: with MongoDB from their mag document each time, else as last written, whichever copy of the character this is. Empty when
@@ -344,6 +344,7 @@ namespace PsuServer.Data
         /// <summary>Whether the bag takes it, by the same rules as Hand.</summary>
         static bool Fits(Character c, BagItem item, int count)
         {
+            if (WeaponNumbers.TooHigh((uint)item.Code)) return false;      // a number the game has no place for (added 2026-12-30)
             int limit = BagFile.StackMax((uint)item.Code);
             if (limit <= 1) return c.Items.Count < BagFile.MaxItems;
             if (count > limit) return false;
@@ -588,7 +589,7 @@ namespace PsuServer.Data
             string name = Str(d, "name").Trim();
             if (code == 0) code = BagFile.ItemOf(name, 0)?.Code ?? 0;      // a host's own entry by name
             return new BagItem { Code = code, Name = name, Type = (int)(code >> 24), Count = Math.Max(1, (int)Whole(d, "count")), Grind = (int)Whole(d, "grind"), GrindLimit = (int)Whole(d, "grindLimit"),
-                CritAtp = (int)Whole(d, "critAtp"), CritElement = (int)Whole(d, "critElement"), Element = (int)Whole(d, "element"), ElementPercent = (int)Whole(d, "elementPercent"), ArtLevel = (int)Whole(d, "artLevel"), Disc = (int)Whole(d, "disc"), PpUsed = (int)Whole(d, "ppUsed"),
+                CritAtp = (int)Whole(d, "critAtp"), CritElement = (int)Whole(d, "critElement"), Element = (int)Whole(d, "element"), ElementPercent = (int)Whole(d, "elementPercent"), ArtLevel = (int)Whole(d, "artLevel"), Disc = (int)Whole(d, "disc"), DiscCode = Str(d, "discCode"), PpUsed = (int)Whole(d, "ppUsed"),
                 Technics = TechnicsIn(d) };
         }
 

@@ -19,7 +19,7 @@ namespace PsuServer.Data
         const uint Push = 0x02, Add = 0x04, ShiftRight = 0x0A, And = 0x0B, Equal = 0x12, AtLeast = 0x14, Dup = 0x1A, Drop = 0x1B, Swap = 0x1C, Over = 0x1D, Jump = 0x2C, JumpIfZero = 0x2D,
             Wait = 0x56, CallByName = 0x60, Syscall = 0x61, Return = 0x00;
         const int ObjectEnd = 347;      // obj.coli_end(number): 8211F840 state 5 waits for it, or the area works only once
-        const string GetNumber = "q.work.partyworknum_get", SetNumber = "q.work.partyworknum_set";
+        const string GetNumber = "q.work.partyworknum_get", SetNumber = "q.work.partyworknum_set", TypeNumber = "q.mes.select_win_number";      // the last: Sega's own "type a number" (822F2990)
         const char Number = '\uF600', Inserted = '\uF620';
 
         public sealed class Routine { public List<uint> Words; public List<KeyValuePair<int, string>> Links = new List<KeyValuePair<int, string>>(); }
@@ -46,8 +46,6 @@ namespace PsuServer.Data
             "JACKPOT!\nThe GappoGappo jackpot\nis yours!",
         };
 
-        static readonly KeyValuePair<string, int>[] Stakes = { K("1 bronze", 1), K("10 bronze", 10), K("1 silver (100)", 100), K("10 silver (1,000)", 1000), K("1 gold (10,000)", 10000) };
-        static KeyValuePair<string, int> K(string label, int coins) => new KeyValuePair<string, int>(label, coins);
 
         /// <summary>What a person of the casino does (lobby_objects row), or null for everybody else.</summary>
         public static string RoleOf(string lobbyObject) => CasinoRules.People.FirstOrDefault(p => p.Object == lobbyObject)?.Role;
@@ -128,7 +126,7 @@ namespace PsuServer.Data
             c.Go("rules");
             c.Label("about-roulette");
             c.Window("Stand on a square on the floor\nand press the action button,\nor bet here with me.");
-            c.Window("Up to " + CasinoRules.RouletteMostBets + " bets a round.\nThe result shows in the chat.");
+            c.Window("Bet any number of coins,\non one square or several.\nThe result shows in the chat.");
             c.Window("One number pays 36 times,\n1-12, 13-24 or 25-36 pay 3,\nred or black pays 2.");
             c.Window("On 0 only the 0 square wins.");
             c.Go("rules");
@@ -208,27 +206,37 @@ namespace PsuServer.Data
             c.Go(at + "bet");
         }
 
-        /// <summary>A bet on the square the server has in mind (where the player stands, or their pick at the desk).</summary>
+        /// <summary>
+        /// A bet on the square the server has in mind (where the player stands, or their pick at the desk), as online (added 2026-12-30): the amount is typed
+        /// in digit by digit, any number up to the coins held, then confirmed. The question stands over the window as a frame of the server's
+        /// (Casino.QuestionOf): the window itself has no words. It gives the amount for A, -1 for B (822FA2E0, 822FA3E0) and starts at 0.
+        /// </summary>
         static void TakeBet(Writer c, string leave)
         {
-            int names = c.Block(CasinoRules.Squares.Select(q => q.Label));
-            c.Get(Casino.Coins);
-            c.Get(Casino.Seconds);
-            c.Get(Casino.Pays);
-            // the square's name, by the number the server holds: standing players get their spot, a pick at the desk was just set
-            c.SquareName(names);
-            c.Show(Inserted + ": pays " + Number + " times\nBets close in " + (char)(Number + 1) + " s.\nYou have: " + (char)(Number + 2) + " bronze", 3, 1);
-            c.Choose("Bet how much?", Stakes.Select(x => x.Key).Concat(new[] { "No bet" }).ToArray(), leave, Stakes.Select(x => "stake" + x.Value).Concat(new[] { leave }).ToArray());
-            foreach (var x in Stakes)
-            {
-                c.Label("stake" + x.Value);
-                c.Num(Casino.Bet); c.Num(x.Value);
-                c.Go("place");
-            }
-            c.Label("place");
+            c.Float((Casino.QuestionX - 48) / 1280f); c.Float((Casino.NumberY - 18) / 720f);      // a frame stands 48 right of and 18 below where it is put
+            c.Num(1);                               // the least; the most is the server's answer
+            c.Get(Casino.Most);
+            c.JumpIfRefused("refused");
+            c.Call(TypeNumber);
+            c.Op(Dup); c.Num(1); c.Op(AtLeast);
+            c.JumpZero("no-bet");
+            c.Op(Dup); c.Num(Casino.Stake); c.Op(Swap);
             c.Call(SetNumber);
             c.JumpIfRefused("refused");
-            c.Show("Your bet is on the floor.\nThe light stops in about " + Number + " s:\nwatch the chat. Good luck!", 1, 0);
+            c.Op(Drop);
+            c.Ask("Is this okay?", new[] { "Yes", "No" });
+            c.Num(0); c.Op(Equal);
+            c.JumpZero("no-bet");
+            c.Num(Casino.Bet); c.Op(Swap);
+            c.Call(SetNumber);
+            c.JumpIfRefused("refused");
+            c.Show("Bet complete.\nThe light stops in about " + Number + " s:\nwatch the chat. Good luck!", 1, 0);
+            c.Go(leave);
+            c.Label("no-bet");
+            c.Op(Drop);
+            c.Num(Casino.Stake); c.Num(0);
+            c.Call(SetNumber);
+            c.Op(Drop);
             c.Go(leave);
         }
 
@@ -329,9 +337,6 @@ namespace PsuServer.Data
             public void Window(string text) { Show(text, 0, 0); }
             static string Fits(string text) { if (text.Split('\n').Length > 3) throw new InvalidOperationException("casino: more than the 3 lines a window shows: " + text); return text; }
             public void Show(string text, int numbers, int inserted) { Fits(text); Num(numbers); Num(0); Num(inserted); Num(Text(text)); Sys(TalkScript.SystemWindow); Op(Wait); }
-
-            /// <summary>The name of the square the server has in mind, as the window's text.</summary>
-            public void SquareName(int names) { Get(Casino.PickedSquare); Num(names); Op(Add); }
 
             /// <summary>A choice window; what was picked is left on the stack (B: something else).</summary>
             public void Ask(string question, string[] choices)

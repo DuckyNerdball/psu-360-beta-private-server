@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# psu: the PSU server on this machine from a PuTTY window. It runs as the service psu-server (starts with the machine, comes back after a crash). Added 2026-12-31.
+DATA=/var/lib/psu-server
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+port() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p" "$DATA/server.ini" 2>/dev/null | tail -n 1; }
+answers() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+ready() {
+  local p s=0; p="$(port api_port)"; p="${p:-36000}"
+  until answers "$p"; do
+    if [ "$s" -ge 600 ]; then printf '\n'; echo "Not ready after 10 minutes. See: psu log"; return 1; fi
+    [ -t 1 ] && printf '\rStarting the server... %s seconds ' "$s"; sleep 1; s=$((s + 1))
+  done
+  [ -t 1 ] && printf '\n'; echo "Server running. Friends join with: $(curl -s --max-time 3 http://169.254.169.254/metadata/v1/interfaces/public/0/ipv4/address || hostname -I | cut -d' ' -f1)"
+}
+case "${1:-help}" in
+  start)    if systemctl is-active -q psu-server; then echo "The server is already running."; else systemctl start psu-server && sleep 1 && ready; fi;;
+  stop)     echo "Stopping the server; it writes every save first."; systemctl stop psu-server && echo "Server stopped. It stays off until 'psu start' or until this machine restarts.";;
+  restart)  echo "Restarting the server; it writes every save first."; systemctl restart psu-server && sleep 1 && ready;;
+  status)
+    if systemctl is-active -q psu-server; then echo "Server: running since $(systemctl show psu-server -p ActiveEnterTimestamp --value)"; else echo "Server: not running"; fi
+    echo "Came back by itself: $(systemctl show psu-server -p NRestarts --value) time(s) since it was last started by hand"
+    for n in "api_port 36000 launcher" "patch_port 11200 update-check" "login_port 12020 login" "game_port 12061 game"; do set -- $n; p="$(port "$1")"; p="${p:-$2}"; answers "$p" && echo "  port $p ($3): answers" || echo "  port $p ($3): closed"; done
+    systemctl is-active -q mongod && echo "MongoDB: running" || echo "MongoDB: not running"
+    echo "Memory: $(free -m | awk '/^Mem/{print $3 " of " $2 " MB used"}')   Disk: $(df -h / | awk 'NR==2{print $4 " free"}')";;
+  log)      echo "The server's log. Ctrl+C ends only this view."; tail -n 40 -F "$DATA/server.log";;
+  settings) nano "$DATA/server.ini"; echo "Changes count after: psu restart";;
+  *) echo "The PSU server:
+  psu status     is it running?
+  psu start      start it
+  psu stop       write every save, then stop
+  psu restart    stop, then start
+  psu log        watch its log (Ctrl+C to leave)
+  psu settings   change its settings (Ctrl+O saves, Ctrl+X leaves)";;
+esac

@@ -141,6 +141,17 @@
    "low_percent": 15,
    "none_from": 10,
    "source": "added 2026-12-22 for the AOTI items' grinders +6..+10 (0F01 numbers 20-39, tools/pc_items.py via smaller_groups.json): the +1..+5 rows' pattern from their own number (creator 2026-11-14's +3 rule), none_from capped at 10 (a weapon's limit); strength 17 is their itemRefineParam row's (AOTI 360's 11/13/14 for +6..+8; its 15/16 for +9/+10 moved up one, as 15 is the beta's +4)"
+  },
+  {
+   "id": "exclusive-grinder",
+   "plus": 10,
+   "strength": 10,
+   "first_percent": 100,
+   "high_percent": 90,
+   "high_below": 10,
+   "low_percent": 15,
+   "none_from": 10,
+   "source": "ours, by the user's pattern for +1 to +5 from its own number (2026-11-14's +3 rule): never fails from +0, high below +10, where a weapon ends. the exclusive grinder, ???+10 (request 2026-12-30: '1 grinder +10 that can be used as a grinder for any grinder counter for any weapon C-S'); tools/exclusive_grinder.py"
   }
  ]
 }

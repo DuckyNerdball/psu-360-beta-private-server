@@ -1,0 +1,123 @@
+{
+ "sheet": "weekly_jobs",
+ "about": "Jobs a townsperson gives out once a week (added 2026-12-30). One row = one job: the person tells the player what to break, the server counts it for the one who breaks it, in any mission, and the person pays. WeeklyJobs.cs has the rules, LobbyWeekly.cs the counting, TalkScript.cs the talk (a choice that does job:<id>), talk_npcs.json and talk_menus.json the words and windows, which the Level Editor changes (Lobby editor, Edit talk). A week starts on Monday at 00:00 by the clock of the PC that runs the server. Taken work ends with its week; pay that was earned and not fetched waits. Every change to these numbers needs tools/gen.py; after a change of the mark also tools/npc_mark_patch.py patch.",
+ "on": 1,
+ "on_about": "0: no weekly jobs. The person is the plain townsperson of lobby_objects.json again, nothing is counted, and what the saves hold stays where it is.",
+ "columns": [
+  "id",
+  "number",
+  "npc",
+  "person",
+  "goal",
+  "pay_item",
+  "pay_name",
+  "pay_count",
+  "tell_at",
+  "line",
+  "done_line",
+  "mark",
+  "purpose",
+  "source"
+ ],
+ "rows": [
+  {
+   "id": "emun-rocks",
+   "number": 1,
+   "npc": "emun-ohka",
+   "person": "town-dagora-1-emun-ohka",
+   "goal": 100,
+   "pay_item": "0f012800",
+   "pay_name": "???+10",
+   "pay_count": 1,
+   "tell_at": [
+    25,
+    50,
+    75,
+    100
+   ],
+   "line": "Emun Ohka's job: {done} of {all} rocks broken.",
+   "done_line": "Emun Ohka's job is done! Go and see her in Dagora City for your pay.",
+   "mark": "first_talk",
+   "purpose": "Break 100 rocks a week for Emun Ohka's mine. person: her row in lobby_objects.json, where she stands with SEGA's own settings. tell_at: at which counts a line stands in the chat ({done} and {all}); done_line comes with the last one. mark: when the blue chat bubble stands above her: first_talk until this character has talked to her once, each_week also at the start of every new week until they have talked to her, off never",
+   "source": "user 2026-12-30: 'we want her to be a weekly mission where the goal is to destroy 100 rocks/debries/rocks ... she will give you 1 grinder +10'; 'We also want kind of a blue chat icon above her so that way players feel the need to talk to her for the first time'. The steps of tell_at, both lines and Monday as the first day are ours"
+  }
+ ],
+ "rocks": [
+  [
+   "ob_bxx_sn0_gareki01",
+   0,
+   "rubble of the Linear Line and the colony's underground"
+  ],
+  [
+   "ob_bxx_sl0_gareki01",
+   44,
+   "rubble of Old Rozenom City"
+  ],
+  [
+   "ob_bxx_sr0_robozan",
+   1,
+   "wreckage of a robot in the RELICS"
+  ],
+  [
+   "ob_bxx_sv0_landmarkobj",
+   9,
+   "rock with crystals in the Galenigare mine and canyon"
+  ],
+  [
+   "ob_nux_sz0_wall_break01b",
+   -1,
+   "a wall of rocks that closes a way (Infinity's snow map)"
+  ],
+  [
+   "ob_dxx_sz0_b2wall01b",
+   -1,
+   "the same wall, dark"
+  ],
+  [
+   "ob_n2x_mc0_wall01",
+   -1,
+   "a cracked cliff wall in the forest"
+  ],
+  [
+   "ob_bxx_sh_gareki01",
+   -1,
+   "debris of the ruins, on a map (cx, 69) but in no mission yet"
+  ]
+ ],
+ "rocks_about": "What counts as a rock: [the object's name in the map's own obj_param, the model number that stands for it on a server that can't read the map (-1: none), what it is]. The third part of the name's letters may differ between maps (bxx, bx3, bx4, bxb, bxi): only what follows it is compared. The number alone would be wrong: 52 is a cliff wall on one map and a crate on another, 56 a wall of rocks or a container. Not counted: containers, capsules, crates, hay, trees and plants (tooltree), fences (oc0_bwall), the RELICS' torches. All breakable kinds of the 460 missions were looked through and these drawn (2026-12-30).",
+ "chat_mark": {
+  "icon": 1127,
+  "colour": "50AAFFFF",
+  "scale": 2.4,
+  "lift": 48.0,
+  "flag": 249,
+  "talk": 4,
+  "z": -14.0,
+  "source": "icon: SEGA's own chat bubble with three dots, number 127 of ad_icon.ynr (1000 is added: TIconManager 822D1790 takes 1000 to 1999 from that list), which the beta's own HUD draws at 822A46F4; it is grey-white and the colour is multiplied with it (red, green, blue, alpha: seen in the real game on 2026-12-30, FF50AAFF was pink). scale and lift (how many points above the head's place) are ours. flag: the map flag that shows it, sent to one player alone; 250, 251 and 254 are taken. talk: the person's talk number, which the patch compares"
+ },
+ "tips": {
+  "job": "emun-rocks",
+  "key": "say-tips",
+  "needs": [
+   "Mine Defense",
+   "Citadel of Sand"
+  ],
+  "about": "The bubbles of this key each name a mission, in this order; the server leaves out a bubble whose mission it has not got (names that begin so), and the choice too when none is left. True on 2026-12-30: Mine Defense (Free) 12 and Mine Defense 3 13 rocks a run, Citadel of Sand (Packs) and 2 15, 3 14, every one can be reached"
+ },
+ "parts": {
+  "job-offer": "the job: what she offers",
+  "job-ask": "the job: her question, then the words for Yes, then for No (three short lines, an empty line between)",
+  "job-hired": "the job: after Yes",
+  "job-no": "the job: after No",
+  "job-working": "the job: asked while rocks are missing",
+  "job-done": "the job: as she hands over the pay",
+  "job-late": "the job: after that, when it was last week's",
+  "job-full": "the job: the bag is full",
+  "job-rest": "the job: this week's is done and paid",
+  "job-closed": "the job: no answer from the server",
+  "say-rocks": "what counts as a rock",
+  "say-tips": "where many rocks are (one bubble a mission)",
+  "say-grinder": "what a ???+10 is"
+ },
+ "parts_about": "What the Level Editor calls each of a job person's answers (Edit talk, the tab with her other lines)"
+}

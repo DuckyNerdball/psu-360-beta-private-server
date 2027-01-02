@@ -283,7 +283,7 @@ namespace ItemManager
             foreach (int o in offs) ms.Write(BitConverter.GetBytes(o), 0, 4);
             text16.WriteTo(ms);
             while (ms.Length % 4 != 0) ms.WriteByte(0);
-            return ms.ToArray();
+            var made = ms.ToArray(); BitConverter.GetBytes(made.Length).CopyTo(made, 0); return made;      // its own length first: the game reads the letters only that far (added 2026-12-30)
         }
 
         /// <summary>An AFS with one entry's bytes replaced (entries on 0x800 bytes, the name table after them, its size field for that entry set).</summary>
@@ -622,6 +622,7 @@ namespace ItemManager
             if (st.Element >= 0) d[at + ElementAt] = (byte)Math.Min(6, st.Element);
             if (st.ElementPercent >= 0) d[at + ElementPercentAt] = (byte)Math.Min(100, st.ElementPercent);
             File.WriteAllBytes(Path.Combine(data, ParamNbl), PsuServer.Data.Nbl.Pack(files));
+            TablePack.Sync(data);      // the game reads the tables from ga_tbl.nbl (added 2026-12-30)
             int maker = Convert.ToInt32(number.Substring(6, 2), 16) & 3, idx = Convert.ToInt32(number.Substring(4, 2), 16);
             return DetailsOf(d, maker, idx);
         }
@@ -825,6 +826,7 @@ namespace ItemManager
             File.WriteAllBytes(Path.Combine(data, ParamNbl), PsuServer.Data.Nbl.Pack(param));
             File.WriteAllBytes(Path.Combine(data, TextNbl), PsuServer.Data.Nbl.Pack(texts));
             File.WriteAllBytes(Path.Combine(data, ModelAfs), afs);
+            TablePack.Sync(data);      // added 2026-12-30
             var rows = ReadImported(game).Where(r => Convert.ToString(r["item"]) != slot.Number).ToList();
             string category = psp.Category == "Mags" ? "Mags" : "Weapons";      // the PSP's mags: a section of their own (creator: 'mag has to be a mags section under our game items too')
             var entry = new Dictionary<string, object> { ["item"] = slot.Number, ["name"] = psp.Name, ["category"] = category, ["type"] = psp.Type, ["price"] = price, ["sell"] = sell,
@@ -1078,6 +1080,7 @@ namespace ItemManager
                 if (e.atp != null && e.ata != null && e.need != null && e.pp != null)
                     try { SetStats(game, e.item, new Stats { Atp = e.atp.Value, Ata = e.ata.Value, Need = e.need.Value, Pp = e.pp.Value, Element = e.element ?? -1, ElementPercent = e.elementPercent ?? -1 }); } catch (Exception) { }
             }
+            TablePack.Sync(data);      // added 2026-12-30
             string limitPatch = Path.Combine(game, "patches", LimitPatchFile);
             if (File.Exists(limitPatch)) File.Delete(limitPatch);      // the model archive is back to 583 slots
             string magsPatch = Path.Combine(game, "patches", RMags.PatchFile);

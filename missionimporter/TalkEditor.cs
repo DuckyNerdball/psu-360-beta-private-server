@@ -93,12 +93,17 @@ namespace MissionImporter
             }
             if (Zones.ClassPicks.Length > 0) a.Add(("type-window", "Open the type change window (" + Zones.ClassPicks.Max(x => x.ChangePrice) + " Meseta)"));
             foreach (var l in Lessons) a.Add(("lesson:" + l.Id, "Lesson: " + l.Title + " (" + l.Id + ")"));
+            foreach (var j in WeeklyJobRows.Rows.Where(j => j.Npc == NpcId)) a.Add(("job:" + j.Id, "Her weekly job: ask, take it, get the pay"));      // added 2026-12-30
+            foreach (var key in Lists.Keys.Where(k => k.StartsWith("say-"))) a.Add(("say:" + key.Substring(4), "Says: " + ListName(key)));
             return a;
         }
+        /// <summary>Whether a Lists key is something said for itself (a weekly job's person), not before a window or a counter. Added 2026-12-30.</summary>
+        public static bool IsAnswer(string key) => key.StartsWith("job-") || key.StartsWith("say-");
         /// <summary>What a Lists key is, for the editor: a GUARDIANS section's list, or the counter a door opens.</summary>
         public static string ListName(string key)
         {
             if (key == "type-window") return "the type change window";
+            if (WeeklyJobRows.Parts.TryGetValue(key, out var part)) return part;      // a weekly job's person (added 2026-12-30)
             var g = Counters.Guardians.FirstOrDefault(x => x.Kind == "section" && x.Id == key);
             if (g != null) return "the " + g.Title + " list";
             var door = Zones.Doors.FirstOrDefault(d => d.Id == key);
@@ -137,7 +142,7 @@ namespace MissionImporter
                 if (l.Pages.Count == 0) p.Add("Lesson " + l.Title + " has nothing to say.");
                 for (int i = 0; i < l.Pages.Count; i++) Bubble(l.Pages[i], "Lesson " + l.Title + ", bubble " + (i + 1));
             }
-            foreach (var kv in Lists) for (int i = 0; i < kv.Value.Count; i++) Bubble(kv.Value[i], "Before " + TalkSetup.ListName(kv.Key) + ", bubble " + (i + 1));
+            foreach (var kv in Lists) for (int i = 0; i < kv.Value.Count; i++) Bubble(kv.Value[i], (IsAnswer(kv.Key) ? "" : "Before ") + TalkSetup.ListName(kv.Key) + ", bubble " + (i + 1));
             return p;
         }
         /// <summary>Speech bubbles as one text box: an empty line between bubbles.</summary>
@@ -301,7 +306,7 @@ namespace MissionImporter
         }
         TabPage ListsTab()
         {
-            var page = new TabPage("Before a list or counter");
+            var page = new TabPage(t.Lists.Keys.Any(TalkSetup.IsAnswer) ? "Her answers" : "Before a list or counter");
             var flow = new Panel { Dock = DockStyle.Fill, Padding = new Padding(6), AutoScroll = true };
             foreach (var key in t.Lists.Keys.Reverse().ToList())         // docked to the top: added last to first, shown first to last
             {
@@ -311,7 +316,7 @@ namespace MissionImporter
                 listBoxes[key] = box;
                 flow.Controls.Add(box);
                 string name = TalkSetup.ListName(key);
-                flow.Controls.Add(new Label { Dock = DockStyle.Top, Height = 22, Text = char.ToUpper(name[0]) + name.Substring(1) + ": what she says before it opens (empty: nothing)" });
+                flow.Controls.Add(new Label { Dock = DockStyle.Top, Height = 22, Text = char.ToUpper(name[0]) + name.Substring(1) + (!TalkSetup.IsAnswer(key) ? ": what she says before it opens (empty: nothing)" : key.StartsWith("job-") && key != "job-ask" ? ". {done}, {left} and {all} are the numbers of the job" : "") });
             }
             if (t.Lists.Count == 0) flow.Controls.Add(new Label { Dock = DockStyle.Top, Height = 40, Text = "She opens no mission list or counter." });
             page.Controls.Add(flow);

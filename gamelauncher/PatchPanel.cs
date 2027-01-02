@@ -21,23 +21,26 @@ namespace GameLauncher
         DateTime began, speedAt; long speedFrom; double speed;
         Action onFirst, onSecond, onStop;
 
-        public PatchPanel(Func<string, Rectangle, Color, Button> flat)
+        public PatchPanel(Func<string, Rectangle, Tone, string, Button> flat)
         {
             Visible = false;
-            BackColor = MainForm.Panel; ForeColor = MainForm.Text1;
+            BackColor = MainForm.Panel; ForeColor = MainForm.Text1; DoubleBuffered = true;
+            foreach (var l in new[] { title, why, left, right, foot }) l.BackColor = Color.Transparent;
             title.SetBounds(20, 14, 600, 34); title.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
             why.SetBounds(22, 50, 596, 42); why.Font = new Font("Segoe UI", 10f); why.ForeColor = Color.FromArgb(200, 206, 218);
             bar.SetBounds(22, 98, 596, 22);
             left.SetBounds(20, 124, 380, 24); left.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
             right.SetBounds(400, 124, 220, 24); right.Font = new Font("Segoe UI", 10f, FontStyle.Bold); right.TextAlign = ContentAlignment.TopRight;
             foot.SetBounds(22, 156, 470, 40); foot.Font = new Font("Segoe UI", 9f); foot.ForeColor = MainForm.Text2;
-            stop = flat("Cancel", new Rectangle(518, 156, 100, 36), Color.FromArgb(150, 60, 60));
-            second = flat("Start anyway", new Rectangle(372, 156, 136, 36), Color.FromArgb(70, 78, 98));
-            first = flat("Try again", new Rectangle(226, 156, 136, 36), MainForm.Accent);
+            stop = flat("Cancel", new Rectangle(518, 156, 100, 36), Tone.Stop, null);
+            second = flat("Start anyway", new Rectangle(372, 156, 136, 36), Tone.Plain, null);
+            first = flat("Try again", new Rectangle(226, 156, 136, 36), Tone.Main, null);
             first.Click += (o, e) => onFirst?.Invoke(); second.Click += (o, e) => onSecond?.Invoke(); stop.Click += (o, e) => onStop?.Invoke();
             Controls.AddRange(new Control[] { title, why, bar, left, right, first, second, stop, foot });
             tick.Tick += (o, e) => Show(DateTime.UtcNow);
         }
+
+        protected override void OnPaintBackground(PaintEventArgs e) { Aero.PaintMetal(e.Graphics, ClientRectangle); Aero.PaintCard(e.Graphics, Size); }
 
         /// <summary>From now on it shows this download.</summary>
         public void Begin(HostContent.Progress progress, Action cancel)
@@ -100,9 +103,9 @@ namespace GameLauncher
             public Bar() { DoubleBuffered = true; }
             protected override void OnPaint(PaintEventArgs e)
             {
-                var g = e.Graphics; g.Clear(Color.FromArgb(16, 18, 26));
+                var g = e.Graphics; g.Clear(Aero.Input);
                 int w = (int)(Width * part);
-                if (w > 0) using (var b = new LinearGradientBrush(new Rectangle(0, 0, Width, Height), Color.FromArgb(40, 110, 190), MainForm.Accent, 0f)) g.FillRectangle(b, 0, 0, w, Height);
+                if (w > 0) using (var b = new LinearGradientBrush(new Rectangle(0, 0, Width, Height), Color.FromArgb(28, 206, 40), Color.FromArgb(0, 150, 11), 90f)) g.FillRectangle(b, 0, 0, w, Height);
                 TextRenderer.DrawText(g, (int)(part * 100) + "%", new Font("Segoe UI", 9f, FontStyle.Bold), ClientRectangle, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
         }

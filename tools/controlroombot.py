@@ -238,6 +238,9 @@ back = struct.pack('<3f', *DOOR['back'])
 press_pad(next(r for r in PADS if r['id'] == 'clad-6-pad-control-room'))
 step(DOOR['pos'][0] - 10, 0.1, DOOR['pos'][2] - 15)
 listed = whole_list()
+DISCS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sheets', 'infinity_discs.json'), encoding='utf-8')); coded = [x for x in listed if x[0].endswith(' (Code)')]      # the random missions everyone has from the start (added 2026-12-30)
+first = ['Blossoming Winged Beast (Code)', 'Silver Armoured Weapon (Code)']      # Zoal Goug in area 4 and Duga Dunga in area 2: a PSP save's own
+check('the random missions everyone has: %s' % [m for m, _ in coded], sorted(m for m, _ in coded) == (first if DISCS['on'] else []), coded); listed = [x for x in listed if x not in coded]
 listed.sort(key=lambda x: COUNTER['missions'].index(x[0]))
 print('    the counter lists', len(listed), 'missions,', sum(len(b) for _, b in listed), 'ranks')
 want = [m for m in COUNTER['missions'] if m in dict(listed)]

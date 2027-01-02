@@ -6,9 +6,10 @@
   1,
   2,
   3,
-  4
+  4,
+  6
  ],
- "groups_about": "The groups of creatures that are on; the others stay their beta stand-ins until their number is added here. 0 the pilot, 1 to 4 in the order the missions need them, 5 three more that stand only in the older Infinity missions (2026-12-26). Every number below is fixed, so a group added later changes no other. After a change: tools/pspi_enemies.py build, tools/pspi_rows.py, tools/own_enemy_rows.py, tools/gen.py. name = Sega's own Japanese name in our letters (EnemyText_J.bin; the files call some of them otherwise).",
+ "groups_about": "The groups of creatures that are on; the others stay their beta stand-ins until their number is added here. 0 the pilot, 1 to 4 in the order the missions need them, 5 three more that stand only in the older Infinity missions (2026-12-26). Every number below is fixed, so a group added later changes no other. After a change: tools/pspi_enemies.py build, tools/pspi_rows.py, tools/own_enemy_rows.py, tools/gen.py. name = Sega's own Japanese name in our letters (EnemyText_J.bin; the files call some of them otherwise). 6 Vivienne, a person (added 2026-12-30, the user: 'bring her over for the pspi missions'); she stands in Max Attack Cross III alone.",
  "about": "Portable 2 Infinity's enemies that play as themselves (added 2026-12-25; tools/pspi_enemies.py says how). row = what the mission's enemy file names: 1000 + Infinity's kind number. type = the number inside the game, from 136. size: percent; byte_a, byte_b: Infinity's own tables 08E938A4, 08E93A54; byte_c: how hard the camera takes its fall, by its size, Infinity's table was not found. sound_bank, voice: the beta creature whose sounds it makes (0063 Delsaban). adjust: the act table's few numbers that make its feet slide less. off: every one plays as its stand-in again (then tools/own_enemy_rows.py, gen.py). stand_in_types: by kind, the beta type a game without our files shows. aoti_stand_in_types: the same for types 94-135, whose descriptions stand in the same file.",
  "stand_in_types": [
   0,
@@ -707,6 +708,14 @@
    "pspi": "su_en_ice_lily",
    "package": 341,
    "file": "su_en_psp_ice_lily.nbl",
+   "shared_pictures": [
+    "eff_com_blue_point"
+   ]
+  },
+  {
+   "pspi": "su_en_vivienne",
+   "package": 264,
+   "file": "su_en_psp_vivienne.nbl",
    "shared_pictures": [
     "eff_com_blue_point"
    ]
@@ -2167,6 +2176,21 @@
    "effect": "eff_pl_common_eisho.dat",
    "number": 560,
    "package": "su_en_stateria_fighter"
+  },
+  {
+   "effect": "eff_en_viv_rot.dat",
+   "number": 182,
+   "package": "su_en_vivienne"
+  },
+  {
+   "effect": "eff_en_viv_rot_l.dat",
+   "number": 183,
+   "package": "su_en_vivienne"
+  },
+  {
+   "effect": "eff_en_viv_dsn_atk.dat",
+   "number": 184,
+   "package": "su_en_vivienne"
   }
  ],
  "rows": [
@@ -3265,6 +3289,29 @@
    "voice": "019d",
    "adjust": true,
    "group": 2
+  },
+  {
+   "enemy": "vivienne",
+   "pspi_name": "Vivienne",
+   "name": "Vivienne",
+   "kind": 134,
+   "row": 1134,
+   "type": 137,
+   "pspi": "su_en_vivienne",
+   "share": [],
+   "size": 100,
+   "byte_a": 255,
+   "byte_b": 11,
+   "byte_c": 14,
+   "sound_bank": 42,
+   "voice": "012b",
+   "adjust": true,
+   "group": 6,
+   "parts": [
+    2,
+    3
+   ],
+   "parts_source": "10 of 10 entries of its own missions on the disc (part 1 is her SUV weapon: her script shows it)"
   }
  ]
 }

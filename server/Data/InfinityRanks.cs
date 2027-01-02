@@ -17,7 +17,7 @@ namespace PsuServer.Data
 
         static readonly Dictionary<string, Row> Rows = InfinityRankRows.Rows.GroupBy(r => r.Mission).ToDictionary(g => g.Key, g => g.First());
 
-        public static Row Of(Counters.Mission m) => InfinityRankRows.On && m?.Group != null && Rows.TryGetValue(m.Group, out var r) && RankOf(m) >= 0 ? r : null;
+        public static Row Of(Counters.Mission m) => InfinityRankRows.On && m?.Group != null && RankOf(m) >= 0 ? Rows.TryGetValue(m.Group, out var r) ? r : Dungeons.RatingOf(m.Quest) : null;      // a random dungeon's own (added 2026-12-30)
 
         static int RankOf(Counters.Mission m) => Array.IndexOf(ImportedMissions.Ranks, m.Rank);
 
@@ -55,6 +55,7 @@ namespace PsuServer.Data
         /// </summary>
         public static Rated Rate(Counters.Mission m, int defeated, int creatures, int knockouts, double seconds, double there)
         {
+            if (Dungeons.Rate(m, defeated, creatures) is Rated end) return end;      // a random dungeon ends as the PSP's do (added 2026-12-30)
             var r = InfinityRankRows.Rating ? Of(m) : null;
             if (r == null) return null;
             int rank = RankOf(m);

@@ -3,7 +3,7 @@ mags: Pit, Pegi, Dori, Coni and Delpi bought at GRM's counter, the Mags counter 
 all twelve put on one after the other as a second player sees it; a Delnadian, Fulyen Curtz, a Bil De Vear, a Rappy and a Rogue go down in a mission, and what they leave is picked up."""
 import os, sys
 HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/'); s_ = open(HERE_ + '/../testunused/unusedbot.py', encoding='utf-8').read(); __file__ = HERE_ + '/../testunused/unusedbot.py'
-exec(compile(s_[:s_.index("if MODE in ('fight', 'off', 'low'):")], 'unusedbot', 'exec'))
+exec(compile(s_[:s_.index("if MODE in ('fight', 'off', 'low'")], 'unusedbot', 'exec'))
 TYPED = json.load(open(HERE + '/../sheets/mag_types.json', encoding='utf-8')); TYPED = {m['old']: m['code'] for m in TYPED['mags']} if os.environ.get('MAG_TYPES', str(next(r['value'] for r in TYPED['rows'] if r['id'] == 'types'))) == '1' else {}
 N = lambda c: TYPED.get(c, c)      # a mag by the number the server under test has for it (MAG_TYPES=1: AOTI's, sheets/mag_types.json)
 AOTI = json.load(open(HERE + '/../sheets/aoti_weapons.json', encoding='utf-8'))

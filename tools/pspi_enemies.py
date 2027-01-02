@@ -287,7 +287,18 @@ def steps(layers, tex, how, name, two=True):
     raise SystemExit(name + ': a mix of two pictures this does not know (%X %X)' % (kind, mix))
 
 
-def vertices(s, info):
+def size_in_bones(s, nodes, nnode, infos):
+    """A person's body (Vivienne's, added 2026-12-30) has no size beside its points (0): it is in the bones' resting matrices, 19 along every axis there. The beta's have none in theirs, so it goes to the points.
+    1 for every other body."""
+    small = [i for i in infos if s.u(i + 4) >> 7 & 3 != 3 and not s.f(i + 0x2C)]
+    if not small: return 1.0
+    if len(small) != len(infos): raise SystemExit('a body with and without a size beside its points')
+    z = {round(sum(s.f(nodes + 0x90 * k + 0x30 + 16 * j + 4 * i) ** 2 for i in range(3)) ** .5, 2) for k in range(nnode) for j in range(3)}
+    if max(z) - min(z) > .02 or not min(z) > 0: raise SystemExit('bones of different sizes: %s' % sorted(z)[:4])
+    return max(z)
+
+
+def vertices(s, info, size0=1.0):
     """[(place, weights, normal, colour, uv)], strips, bones, what there is"""
     vt, stride, ns, ps, data, pb, nb, count, scale = s.u(info + 4), s.d[info + 13], s.d[info + 14], s.i(info + 16), s.i(info + 20), s.i(info + 24), s.i(info + 28), s.i(info + 32), s.f(info + 0x2C)
     layers = (s.u(info) >> 16 & 0xF) + 1
@@ -314,7 +325,7 @@ def vertices(s, info):
             raw = struct.unpack_from('<%d%s' % (c, {1: 'B' if k in 'wt' else 'b', 2: 'H' if k in 'wt' else 'h', 3: 'f'}[f]), s.d, b + a)
             div = 1 if f == 3 else (128. if f == 1 else 32768.) if k in 'wt' else 127. if f == 1 else 32767. if k == 'n' else 32768.
             g[k] = [x / div for x in raw]
-        if pf != 3: g['p'] = [x * scale for x in g['p']]
+        if pf != 3: g['p'] = [x * (scale or size0) for x in g['p']]
         if wf: t = sum(g['w']); g['w'] = ([x / t for x in g['w']] + [0, 0, 0])[:3] if t else [1, 0, 0]
         if more: x = struct.unpack_from('<2%s' % {1: 'B', 2: 'H', 3: 'f'}[tf], s.d, more[0] + v * stride + at['t'][0]); g['t2'] = [y / {1: 128., 2: 32768., 3: 1}[tf] for y in x]
         if wf and wc > 4: raise SystemExit('a vertex with %d weights' % wc)
@@ -340,17 +351,18 @@ def model(s, name, flags=0):
             c = [min(255, max(0, int(s.f(at + 4 * j)))) for j in range(3)]; mats.append((0x10000, [{0x56: c[0] | c[1] << 8 | c[2] << 16, 0x55: 0}], [-1], [0]))
         else: mats.append(material(s, at))
     o.b += bytes(0x20)
-    at_nodes = len(o.b)
+    at_nodes = len(o.b); size0 = size_in_bones(s, nodes, nnode, [s.i(s.i(r + 28) + 8 * k + 4) for k in range(nv) if s.u(s.i(r + 28) + 8 * k)])
     for k in range(nnode):
         n = nodes + 0x90 * k
-        o.u(s.u(n)); o.b += struct.pack('>4h', *struct.unpack_from('<4h', s.d, n + 4)); o.u(*struct.unpack_from('<33I', s.d, n + 12))
+        o.u(s.u(n)); o.b += struct.pack('>4h', *struct.unpack_from('<4h', s.d, n + 4)); at = len(o.b); o.u(*struct.unpack_from('<33I', s.d, n + 12))
+        if size0 != 1: at += 0x24; struct.pack_into('>12f', o.b, at, *[x / size0 for x in struct.unpack_from('>12f', o.b, at)])      # the resting matrix without the size; its last row is the place
     of = collections.defaultdict(set)
     for k in range(nsub):
         at = subs + 20 * k
         for j in range(s.i(at + 4)): q = s.i(at + 8) + 0x24 * j; of[s.i(q + 28)].add(s.i(q + 24))
     # a list of kind 0 (only in the shared packages' bodies that carry bones and no shape of their own) becomes one empty triangle, as the 360's have there
     bones_only = [{'p': [0, 0, 0], 'n': [0, 1, 0]}] * 3, [3], [], True, False, False, False
-    lists = [vertices(s, s.i(s.i(r + 28) + 8 * k + 4)) if s.u(s.i(r + 28) + 8 * k) else bones_only for k in range(nv)]
+    lists = [vertices(s, s.i(s.i(r + 28) + 8 * k + 4), size0) if s.u(s.i(r + 28) + 8 * k) else bones_only for k in range(nv)]
     second = {m for m in range(nmat) if len(mats[m][2]) == 2 and not mats[m][3][1] & ENV and all('t2' in g for k in range(nv) if m in of[k] for g in lists[k][0])}
     info = []
     for m, (head, layers, tex, how) in enumerate(mats):

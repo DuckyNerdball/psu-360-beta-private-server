@@ -109,6 +109,7 @@ namespace PsuServer.Servers
                     {
                         v.Who[seat] = s.Lid;
                         v.RiddenAt = DateTime.UtcNow;
+                        pickRides.Remove(s);
                         v.Empty = null;
                         if (v.Driver == s.Lid) v.LastDriver = Vehicles.NoOne;
                         done = true;
@@ -144,6 +145,7 @@ namespace PsuServer.Servers
             }
             ToAll(o => VehicleMoves.Build(o.Gid, id, moving, (ushort)hp, (ushort)shots, state));
             RaceMoved(s, x, z);      // LobbyRace.cs (added 2026-12-28)
+            RideOver(s, id, x, y, z);      // what lies on the way (LobbyRidePickup.cs, added 2026-12-30)
         }
 
         /// <summary>A rider's game says they are off without having got off (0F04).</summary>
@@ -229,6 +231,7 @@ namespace PsuServer.Servers
         /// <summary>A player goes, by a door, by the mission's end or by losing the line: their seat is free for the others, and what they drove goes back. Called inside the lock, the player already out of the list.</summary>
         void VehicleLeft(Session s)
         {
+            pickRides.Remove(s);
             foreach (var v in vehicles)
             {
                 if (v.LastDriver == s.Lid) v.LastDriver = Vehicles.NoOne;

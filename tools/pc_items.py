@@ -228,6 +228,7 @@ def text_write(d, groups):
     out += text16
     while len(out) % 4:
         out.append(0)
+    struct.pack_into('<I', out, 0, len(out))      # its own length: the game reads the letters only that far (added 2026-12-30; tools/text_lengths.py)
     return out
 
 

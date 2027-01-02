@@ -16,7 +16,7 @@ namespace PsuServer.Generated
         public const string SimXuidPrefix = "51a0b07000000";
         public const int MostSims = 1000, SimsPerCopy = 10;
         /// <summary>sheets/save_rules.json: background saves, the periodic check, and the signed copies on players' PCs.</summary>
-        public const int SaveWriteSeconds = 3, SaveCheckMinutes = 3, CopyEverySeconds = 10, StopWaitSeconds = 6;
+        public const int SaveWriteSeconds = 3, SaveCheckMinutes = 3, CopyEverySeconds = 10, StopWaitSeconds = 6, ServerStartSeconds = 600;
         public const string SaveKeyFile = "save-key.bin", CopyFolder = "save-copies", DeletedFolder = "deleted-accounts";
         public const int DeletedMarginSeconds = 60, SaveThreads = 2;
         /// <summary>sheets/net_rules.json: outgoing queues, write timeout, ready threads, MongoDB read memory, the log's writing.</summary>
@@ -183,6 +183,7 @@ namespace PsuServer.Generated
             ("psp-mil-lily", "DATA", "su_en_psp_mil_lily.nbl"),
             ("psp-ob-lily", "DATA", "su_en_psp_ob_lily.nbl"),
             ("psp-ice-lily", "DATA", "su_en_psp_ice_lily.nbl"),
+            ("psp-vivienne", "DATA", "su_en_psp_vivienne.nbl"),
             ("aoti-bafal-blagga", "DATA", "su_en_own_bafal_blagga.nbl"),
             ("aoti-bal-soza", "DATA", "su_en_own_bal_soza.nbl"),
             ("aoti-bead-grude", "DATA", "su_en_own_bead_grude.nbl"),

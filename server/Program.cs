@@ -15,9 +15,13 @@ namespace PsuServer
         [STAThread]
         static int Main(string[] args)
         {
+            // dev: random dungeons into a file (tools/dungeon_data.py compare, added 2026-12-30). Before the settings and the log: opening the log empties the one of a server that runs on the same data folder
+            int dungeons = Array.IndexOf(args, "--make-dungeons");
+            if (dungeons >= 0 && dungeons + 2 < args.Length) return Data.DungeonMaker.Compare(args[dungeons + 1], args[dungeons + 2]);
+
             var settings = Settings.Load(args);
             Log.Open(Path.Combine(settings.DataDir, "server.log"));
-            Log.Info("PSU Private Server 0.6.484, data in " + settings.DataDir + ", game folder " + settings.GameDir);
+            Log.Info("PSU Private Server 0.6.500, data in " + settings.DataDir + ", game folder " + settings.GameDir);
             Melty.Init(settings.DataDir);
 
             if (Array.IndexOf(args, "--reset-profiles") >= 0)

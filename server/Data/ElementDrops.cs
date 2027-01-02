@@ -8,7 +8,7 @@ using R = PsuServer.Generated.ElementDropRows;
 namespace PsuServer.Data
 {
     /// <summary>
-    /// Guns and line shields that drop with an element of their own (added 2026-12-29; sheets/element_drops.json says whose number is whose): only as a drop, only in Infinity's missions at Clad 6's counter. A shield
+    /// Guns and line shields that drop with an element of their own (added 2026-12-29; sheets/element_drops.json says whose number is whose): only as a drop, only in Infinity's missions at Clad 6's counter, and guns in the sheet's guns_also too. A shield
     /// by Infinity's own rule (08ABCA48: element by its maker, 08ABCFC0: percent), past its 60 by ours; a gun by ours. The element goes where a synthesized thing has its own (BagItem.Element), so saves, storage, trade,
     /// shops and the floor carry it already. In the beta a gun's own element counts nothing and shows nowhere: a shot has its bullet's (823A83A8). Here both count (Factor), a plain shot has the gun's; status and look
     /// stay the bullet's. The item window shows the gun's where the bullet has none (game patch gun-own-element-).
@@ -32,7 +32,10 @@ namespace PsuServer.Data
         static readonly long Rarest = Test.Length > 1 ? long.Parse(Test[1]) : R.RarestOneIn;
 
         /// <summary>One of Infinity's missions at Clad 6's counter, by its quest number.</summary>
-        public static bool Here(int quest) => R.On && Counters.Missions.Any(m => m.Quest == quest && m.Counter == R.Counter && m.Group != null && m.Group.EndsWith(R.Ending, StringComparison.Ordinal));
+        public static bool Here(int quest) => R.On && Counters.Missions.Any(m => m.Quest == quest && m.Counter == R.Counter && m.Group != null && m.Group.EndsWith(R.Ending, StringComparison.Ordinal)) || R.On && Dungeons.IsRun(quest);      // and in the random dungeons (added 2026-12-30)
+
+        /// <summary>One where only guns may have an element, by its name (added 2026-12-30: Plant Recovery, the rare one).</summary>
+        public static bool GunsHere(int quest) => R.On && R.GunsAlso.Length > 0 && Counters.Missions.Any(m => m.Quest == quest && Array.IndexOf(R.GunsAlso, m.Group) >= 0);
 
         /// <summary>The guns meant: not the launchers, cards, R-Mags and T-Mags.</summary>
         public static bool IsGun(uint code) => code >> 24 == BagFile.WeaponType && Array.IndexOf(R.Kinds, (int)(code >> 16 & 0xFF)) >= 0 && !Mags.Contains(code);
@@ -45,8 +48,16 @@ namespace PsuServer.Data
         public static BagItem Of(int quest, uint code, string name, int count)
         {
             bool gun = IsGun(code), shield = code >> 24 == BagFile.LineType;
-            if (count != 1 || !gun && !shield || !Here(quest)) return null;
-            var (element, percent) = gun ? Gun() : Shield(code);
+            if (count == 1 && !gun && !shield && code >> 24 == BagFile.WeaponType && !Mags.Contains(code) && BagFile.OwnElementOf(code, out _) == 0 && Dungeons.AllWeapons(quest)) return With(Dungeons.ElementOf(quest, false, (0, 0), Infinitys), code, name);      // any weapon, by a disc's code (added 2026-12-30)
+            if (count != 1 || !gun && !shield || !Here(quest) && !(gun && GunsHere(quest))) return null;
+            var thrown = gun ? Gun() : Shield(code);
+            if (Dungeons.IsRun(quest) && (gun || BagFile.OwnElementOf(code, out _) == 0)) thrown = Dungeons.ElementOf(quest, shield, thrown, gun ? new Func<int>(() => Falling(R.GunFrom, R.GunTo, R.GunHalf)) : Infinitys);
+            return With(thrown, code, name);
+        }
+
+        static BagItem With((int Element, int Percent) thrown, uint code, string name)
+        {
+            var (element, percent) = thrown;
             return element == 0 ? null : new BagItem { Code = code, Count = 1, Type = (int)(code >> 24), Name = name, Element = element, ElementPercent = percent };
         }
 

@@ -48,6 +48,8 @@ namespace PsuServer.Data
         public sealed class ClassProgress { public int Job, Level, Points, Next; public Numbers Numbers; }
 
         public static int JobOf(Character c) { return ClassOf(c).Job; }
+        /// <summary>Whether the character is a woman (added 2026-12-30, for how Gawik greets them).</summary>
+        public static bool IsWoman(Character c) { return ClassOf(c).Sex == 1; }
 
         /// <summary>The type byte of a character's block as it is, whatever rows its race and type have (added 2026-12-26).</summary>
         public static int JobIn(Character c) { var b = System.Convert.FromBase64String(c.Block); return b.Length > JobAt ? b[JobAt] : 0; }
@@ -901,6 +903,8 @@ namespace PsuServer.Data
         }
         /// <summary>A melee weapon with an element (tail +0xA shot kind 0, +8 element): the ones a critical success raises the element % of.</summary>
         public static bool MeleeWithElement(BagItem item) { var t = Hex(DetailOf((uint)item.Code)?.Tail, TailBytes); return item.Code >> 24 == WeaponType && t[ShotKindAt] == MeleeKind && (t[ElementAt] != 0 || item.Element > 0); }
+        /// <summary>The element a weapon shows, 1 to 6: its own, else its kind's; 0 none (added 2026-12-30).</summary>
+        public static int ElementNumber(BagItem item) => Tail((uint)item.Code, 0, null, item)[ElementAt];
         public static int ElementPercent(BagItem item) { var t = Tail((uint)item.Code, 0, null, item); return t[ElementAt] == 0 ? 0 : t[ElementPercentAt]; }
 
         /// <summary>A weapon's stars less one, 0 to 11 (tail +7, the low six bits: 823DF1D0; added 2026-12-24).</summary>
@@ -1768,7 +1772,7 @@ namespace PsuServer.Data
         /// </summary>
         public static bool AddThing(Character c, uint id, uint code, string name, int count, BagItem thing, out BagItem into)
         {
-            if (!Add(c, id, code, name, count, out into)) return false;
+            if (thing == null ? !Add(c, id, code, name, count, out into) : !Put(c, id, code, name, count, out into)) return false;      // a thing that was somebody's already comes back whatever its number
             if (thing == null || StackMax(code) > 1) return true;
             var whole = thing.Copy(count);
             whole.Id = into.Id;
@@ -1793,6 +1797,7 @@ namespace PsuServer.Data
         /// <summary>An item arrives: on an existing stack when it can, under its own id otherwise (for a medicine only when it has none yet). Returns false when there's no room.</summary>
         public static bool Fits(Character c, uint code, int count)      // whether Add would take it (added 2026-12-26)
         {
+            if (WeaponNumbers.TooHigh(code)) return false;      // a number the game has no place for (added 2026-12-30)
             int limit = StackMax(code);
             if (count > limit) return false;
             if (limit > 1 && c.Items.Any(i => i.Code == code && i.Count + count <= limit)) return true;
@@ -1800,6 +1805,12 @@ namespace PsuServer.Data
         }
 
         public static bool Add(Character c, uint id, uint code, string name, int count, out BagItem into)
+        {
+            into = null;
+            return !WeaponNumbers.Refused(code, name, "into " + c.Name + "'s bag") && Put(c, id, code, name, count, out into);      // a number the game has no place for (added 2026-12-30)
+        }
+
+        static bool Put(Character c, uint id, uint code, string name, int count, out BagItem into)
         {
             int type = (int)(code >> 24);
             int limit = StackMax(code);

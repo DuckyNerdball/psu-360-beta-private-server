@@ -17,7 +17,7 @@ How the beta finds an item's explanation (found 2026-12-22):
    u16 for every entry into that table without checking it, so an AFS with more entries than the count would overrun it. The game patch rows
    items-explain-* (sheets/game_patch.json) give all four CAP; this tool never writes more than CAP entries.
 
-ROOM (written 2026-12-27; count again before you add): with the technics (0.6.453), the mags' types and the PSP bullets in, 4,550 of the 4,608 entries are taken: 58 are left. Do not just raise CAP: a game with an older patch
+ROOM (written 2026-12-27; count again before you add): with the technics (0.6.453), the mags' types and the PSP bullets in, 4,550 of the 4,608 entries are taken: 58 are left (56 since tools/exclusive_grinder.py, 49 since tools/arms_parts.py, which did the same with the gems behind the metals; 2026-12-30: the goggles' two stand at the end, and the first of their old places is the ???+10's). Do not just raise CAP: a game with an older patch
 registers 4,608 and would read past its table with a longer archive. What can be had instead, no entry added: about 340 entries nobody reads any more, the old places of lists that were moved behind the end:
    339-450 costumes (groups 5-8), 459-474 costumes (11), 509-554 and 745-832 general items (6, 22), 2226-2238 and 2432-2443 GRM weapons (5, 22), 2758-2769 Yohmei (24), 3070-3081, 3166-3177, 3286-3309, 3346-3357 Kubara (0, 8, 18, 19, 23).
    A new list there may not BEGIN at one of Sega's original starts (Index.size holds it for the old, short one), and check that no tool's undo comes back to them. Taken already: 211-266 (tools/mag_types.py). Keep off 91-210: tools/pspi_bullets.py

@@ -100,7 +100,7 @@ def lacks(folder, game, left=False):
     p = os.path.join(folder, 'release.json')
     if not os.path.exists(p): return ['these files are not a release (%s/<version>): the game is not filled from here' % RELEASES]
     out, rel, patch = [], json.load(open(p))['left' if left else 'right'], os.path.join(game, 'patches', '534507E9 - PSU Private Server.patch.toml'); t = open(patch, encoding='utf-8').read() if os.path.exists(patch) else ''
-    have = {int(a, 16): int(v, 16) for a, v in re.findall(r'^\s*address = 0x([0-9A-Fa-f]+)\s*\n\s*value = 0x([0-9A-Fa-f]{1,8})\s*$', t, re.M)}; miss = [a for a, v in rel['patch'].items() if have.get(int(a, 16)) != int(v, 16)]
+    have = {int(a, 16): int(v, 16) for a, v in re.findall(r'^\s*address = 0x([0-9A-Fa-f]+)\s*\n\s*value = 0x([0-9A-Fa-f]{1,8})\s*$', t, re.M)}; miss = [a for a, v in rel['patch'].items() if not U.fits(have.get(int(a, 16)), int(v, 16))]
     if miss or any(c.upper() not in t.upper() for c in rel['code']): out.append('the GAME PATCH installed does not know the weapon types 1A and 1B (sheets/mag_types.json types 1; %d rows of it are missing)' % (len(miss) + sum(c.upper() not in t.upper() for c in rel['code'])))
     exe = os.path.join(game, 'psu-private-server', 'PSUPrivateServer.exe'); b = open(exe, 'rb').read() if os.path.exists(exe) else b''
     if MARK.encode('utf-16-le') not in b: out.append('the SERVER installed keeps the mags as wands and machineguns (sheets/mag_types.json types 1, gen, build)')
@@ -126,7 +126,7 @@ def windows(g):
     """Four runs of 14 explanation entries that no group reaches: for the GRM and Kubara lists' two new groups each."""
     n = len(P.read_afs(g.raw[U.EXPL['AE']])[0]); asked = {g.index.first(k, i) + j for k in range(8) for i in range(g.index.n[k]) for j in range(g.index.size(k, i, n))}; run = 0
     orig, n0 = g.orig(g.data); arts = P.EXPLAIN_LISTS.index('ItemAbilityText_AE.bin')      # the arts' lists as Sega has them: tools/pspi_technics.py and pspi_bullets.py move these for longer ones and come back to them with an undo (2026-12-27)
-    asked |= {orig.first(arts, i) + j for i in range(13, orig.n[arts]) for j in range(orig.size(arts, i, n0))}
+    asked |= {orig.first(arts, i) + j for i in range(13, orig.n[arts]) for j in range(orig.size(arts, i, n0))} | {r[2] for r in g.more.values()}
     for e in range(n):
         run = 0 if e in asked else run + 1
         w = [e + 1 - (4 - i) * NUMBERS for i in range(4)]      # none may begin where one of Sega's lists did that was shorter: such a one never counts as longer (item_explain.Index.end)
@@ -134,11 +134,24 @@ def windows(g):
     raise SystemExit('no run of %d explanation entries that nobody reads; nothing changed' % (4 * NUMBERS))
 
 
+def ours_in(f, v, want):
+    """The twelve and their hand are in this file as v has them; others beside them (tools/aoti_mags.py, 2026-12-29) don't matter."""
+    a, b = f, P.File(f.name, bytes.fromhex(v['bytes']), v['ptrs']); t = int(f.name[16:18])
+    def row(x, c): r = x.root(); at, k = x.u32(r + 8 + maker(c) * 4), x.d[r + 0x18 + maker(c) * 14 + number(c)]; return bytes(x.d[at + k * 0x40:at + k * 0x40 + 0x40]) if at and k != 0xFF else None
+    return all(row(a, o['code']) == row(b, o['code']) for o in want['mags'] if kind(o['code']) == t)
+def hand_of(f): return f.d[f.root() + HAND_AT]
+def beside(f, want): r, t = f.root(), int(f.name[16:18]); return [c for m in range(4) for i in range(14) for c in ['01%02x%02x%02x' % (t, i, m)] if f.d[r + 0x18 + m * 14 + i] != 0xFF and c not in {o['code'] for o in want['mags']}]
+
+
 def put(g, want, st):
     rep, own = [], st.setdefault('own', {}); mags = want['mags']
     for n, v in want['files'].items():
         f = next((f for f in g.param if f.name == n), None)
         if f is None: g.param.append(P.File(n, bytes.fromhex(v['bytes']), v['ptrs'])); own['file ' + n] = C.sha(bytes.fromhex(v['bytes'])); rep.append('%s: %d mags' % (n, sum(o['code'][2:4] == n[16:18] or kind(o['code']) == int(n[16:18]) for o in mags)))
+        elif bytes(f.d).hex() != v['bytes'] and beside(f, want):
+            if not ours_in(f, v, want): raise SystemExit(n + ' has another row for one of the twelve; nothing changed')
+            h = hand_of(P.File(n, bytes.fromhex(v['bytes']), v['ptrs']))
+            if hand_of(f) != h: f.d[f.root() + HAND_AT] = h; rep.append(n + ': the T-Mags for the other hand')
         elif bytes(f.d).hex() != v['bytes']:
             if own.get('file ' + n) != C.sha(bytes(f.d)): raise SystemExit(n + ' is there already and is another; nothing changed')
             f.d = bytearray.fromhex(v['bytes']); own['file ' + n] = C.sha(bytes(f.d)); rep.append(n + ': the T-Mags for the other hand')
@@ -170,7 +183,7 @@ def put(g, want, st):
         for m, mk in enumerate(P.MAKERS):
             f = next(x for x in g.texts[l] if x.name == P.lang_file(mk, l)); gs = P.text_groups(bytes(f.d)); mine = [[next((o['names'][l] for o in mags if (kind(o['code']), maker(o['code']), number(o['code'])) == (t, m, i)), '') for i in range(NUMBERS)] for t in (0x1A, 0x1B)]
             if len(gs) not in (25, 27): raise SystemExit('%s has %d groups, not 25; nothing changed' % (f.name, len(gs)))
-            if gs[25:] == mine: continue
+            if gs[25:] == mine or len(gs) == 27 and all((gs[25 + t][i] == x) for t in (0, 1) for i, x in enumerate(mine[t]) if x): continue      # other mags' names may stand beside them
             if len(gs) == 27 and own.get('names %s %d' % (l, m)) != C.sha(repr(gs[25:]).encode()): raise SystemExit('%s: other names for the two types; nothing changed' % f.name)
             f.d = bytearray(P.text_write(bytes(f.d), gs[:25] + mine)); own['names %s %d' % (l, m)] = C.sha(repr(mine).encode()); rep.append('%s: the two types\' names' % f.name)
     # texts
@@ -194,7 +207,7 @@ def problems(g, want):
     bad, datas = [], C.afs_read(g.raw[U.AFS])[0]
     for n, v in want['files'].items():
         f = next((f for f in g.param if f.name == n), None)
-        if f is None or bytes(f.d).hex() != v['bytes'] or f.ptrs != v['ptrs']: bad.append(n)
+        if f is None or (bytes(f.d).hex() != v['bytes'] or f.ptrs != v['ptrs']) and not (beside(f, want) and ours_in(f, v, want) and hand_of(f) == hand_of(P.File(n, bytes.fromhex(v['bytes']), v['ptrs']))): bad.append(n)
     f = P.by_name(g.param, 'itemWeaponList')
     if bad or (len(f.d) - f.root()) // 4 < LAST or any(g.index.n[k] != 27 for k in LISTS): return bad + ['the two types\' places']
     for o in want['mags']:
@@ -208,7 +221,8 @@ def problems(g, want):
 
 
 def take_out(g, st, want):
-    own, rep = st.get('own', {}), []
+    own, rep = st.get('own', {}), []; more = [c for f in g.param if f.name in want['files'] for c in beside(f, want)]
+    if more: raise SystemExit('first take out the other mags (tools/unused_weapons.py undo of their batches): %s; nothing changed' % ', '.join(more[:8]))
     for n in want['files']:
         f = next((f for f in g.param if f.name == n), None)
         if f is not None and own.get('file ' + n) == C.sha(bytes(f.d)): g.param.remove(f); rep.append(n + ' out')

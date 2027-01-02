@@ -1,6 +1,6 @@
 {
  "sheet": "talk_npcs",
- "about": "People you talk to (the game's Talk). One row = one NPC: a TObjNpc (class 2 type 18, params: u16 model, u16 talk number at +2 (the object keeps it at +0x248), f32 talk radius, f32 walk radius, u8 can walk +0xC, u8 can talk +0x10). Talking runs the zone script's EVENT.coli_unit<map>_npc<talk> (format 8202F430, built by 82306FC8, queued by the script manager's method +0x14 from TObjNpc 82124F50); entr_unit<map> turns talking on with npc.talk_on (syscall 324, 822F4E00 -> 82124F30 sets +0x224 bit 2). The event: player.pad_off (158), a bubble over the NPC (mes.fukidasi_npc 102: push 0, 0, 0, text, 0.6, 0.3, talk; then 0x56, which in the game's interpreter 825A5C58 (TQuestScript vtable 8202CE44 +0xC) suspends the script until the window closes, 825A3A50 with wait 1), then the menu's choices (talk_menus.json), then player.pad_on (159) and npc.coli_end (343). Texts go in the zone's text.bin. lobby_npc: the Lobby editor's NPC (PSU-Lobbies NPCs _id) whose spot, facing and model are used when the database has it; otherwise pos, ry and model here. talk: the number the events are named by (0-999, unique in the place). radius: how near a player must be to talk. greeting: the first bubble. menu: the first window (talk_menus.json). counter_lines: [door, [bubbles]] pairs: what the NPC says before a menu choice counter:<door> moves the player into that hidden counter door (doors.json, in the NPC's place). A counter_lines pair named 'type-window' instead of a door: what the NPC says before a type-window choice opens the game's type change window (type_window.json).",
+ "about": "People you talk to (the game's Talk). One row = one NPC: a TObjNpc (class 2 type 18, params: u16 model, u16 talk number at +2 (the object keeps it at +0x248), f32 talk radius, f32 walk radius, u8 can walk +0xC, u8 can talk +0x10). Talking runs the zone script's EVENT.coli_unit<map>_npc<talk> (format 8202F430, built by 82306FC8, queued by the script manager's method +0x14 from TObjNpc 82124F50); entr_unit<map> turns talking on with npc.talk_on (syscall 324, 822F4E00 -> 82124F30 sets +0x224 bit 2). The event: player.pad_off (158), a bubble over the NPC (mes.fukidasi_npc 102: push 0, 0, 0, text, 0.6, 0.3, talk; then 0x56, which in the game's interpreter 825A5C58 (TQuestScript vtable 8202CE44 +0xC) suspends the script until the window closes, 825A3A50 with wait 1), then the menu's choices (talk_menus.json), then player.pad_on (159) and npc.coli_end (343). Texts go in the zone's text.bin. lobby_npc: the Lobby editor's NPC (PSU-Lobbies NPCs _id) whose spot, facing and model are used when the database has it; otherwise pos, ry and model here. talk: the number the events are named by (0-999, unique in the place). radius: how near a player must be to talk. greeting: the first bubble. menu: the first window (talk_menus.json). counter_lines: [door, [bubbles]] pairs: what the NPC says before a menu choice counter:<door> moves the player into that hidden counter door (doors.json, in the NPC's place). A counter_lines pair named 'type-window' instead of a door: what the NPC says before a type-window choice opens the game's type change window (type_window.json). Keys that begin with job- or say- (added 2026-12-30) are no doors: job- are the answers of a person who gives out a job (weekly_jobs.json), said by a choice that does job:<id>; say- are bubbles a choice that does say:<key without say-> says before the window comes back.",
  "columns": [
   "id",
   "place",
@@ -165,6 +165,119 @@
    ],
    "purpose": "Clad 6's own type clerk: the only one who offers Braver (sheets/new_class.json), and a Braver's way back to their earlier type (free; any other type at the ordinary clerks, for the usual price). She stands on the round floor of the lobby, right of the gate at the north end, where one of Portable 2 Infinity's own people stands: 105 from the arrival point, 87 from the teleport cube, 109 from the pad in the middle, 65 to the side of the way to the north gate, in nobody's way. With keep_outside 0 new_class.json's away_line is her last word before the window",
    "source": "request 2026-12-26: 'PSPI has a new class, this class we only want accessible in clad 6'; the spot: TObjNpc 0x28 of PSPI's map 2000 at 65.918, -15, -86.496 facing -16 (clad6cr/research/lobby_quest.txt), floor -15 in the collision of xf_sn_sn8256_00; model 118 (newman, shop clerk's moves), worn by no other clerk"
+  },
+  {
+   "id": "emun-ohka",
+   "place": "dagora-1",
+   "talk": 4,
+   "lobby_npc": "town-dagora-1-emun-ohka",
+   "model": 335,
+   "pos": [
+    170.0,
+    1.0893,
+    -430.0
+   ],
+   "ry": 0.0,
+   "radius": 10.0,
+   "greeting": "Excuse me. I'm Emun Ohka and I\nrun a mining business.",
+   "menu": "emun-main",
+   "counter_lines": [
+    [
+     "job-offer",
+     [
+      "I'm looking for strong humans to\nwork in my mine.",
+      "I don't go through a middleman or\nanything; I hire directly.",
+      "Destroy {all} rocks, and I will\ngive you 1 ???+10: a grinder for\nany weapon from rank C to S."
+     ]
+    ],
+    [
+     "job-ask",
+     [
+      "Will you work for me?",
+      "Yes, hire me!",
+      "Not now"
+     ]
+    ],
+    [
+     "job-hired",
+     [
+      "Then you're hired! Break {all}\nrocks in any mission you like.\nI'll keep count for you.",
+      "On Monday a new week begins, and\nold work is over. So don't dawdle!"
+     ]
+    ],
+    [
+     "job-no",
+     [
+      "Too bad. If you change your mind,\nyou know where to find me."
+     ]
+    ],
+    [
+     "job-working",
+     [
+      "You have broken {done} of {all}\nrocks. {left} more to go!",
+      "Any mission will do, but hurry:\nthis job ends on Monday."
+     ]
+    ],
+    [
+     "job-done",
+     [
+      "{all} rocks! You really are\nstrong. Here is your pay, as\npromised: 1 ???+10.",
+      "Take it to any grinder counter.\nIt works on every weapon from\nrank C to S.",
+      "The first grind never fails. After\nthat it can, and then the weapon\nbreaks and is gone for good!",
+      "So never grind the only weapon\nyou have. That's my advice."
+     ]
+    ],
+    [
+     "job-late",
+     [
+      "That was for last week's work. I\nhave a new job, too. Just ask me!"
+     ]
+    ],
+    [
+     "job-full",
+     [
+      "Your pay is ready, but your bag\nis full. Make some room and come\nback. I'll keep it safe for you."
+     ]
+    ],
+    [
+     "job-rest",
+     [
+      "You did your work for this week.\nThank you!",
+      "Come back on Monday. I'll have a\nnew job for you then."
+     ]
+    ],
+    [
+     "job-closed",
+     [
+      "I have no work right now. Please\ncome back another time."
+     ]
+    ],
+    [
+     "say-rocks",
+     [
+      "Rocks, rubble, debris, the wreck\nof an old machine: hit it until it\nbreaks, and it counts.",
+      "Boxes, plants and creatures don't\ncount. I'm a miner, after all.",
+      "In a party, a rock counts for\nwhoever breaks it."
+     ]
+    ],
+    [
+     "say-tips",
+     [
+      "Try Mine Defense! The flyer base\nhere in Dagora City has it. You\nneed level 10.",
+      "Still new? Then try Citadel of\nSand, at the Club Commune. Anyone\nmay go, and it's full of wrecks."
+     ]
+    ],
+    [
+     "say-grinder",
+     [
+      "A grinder makes a weapon stronger.\nTake both to a grinder counter,\nand unequip the weapon first.",
+      "A ???+10 works on every weapon\nfrom rank C to S. The first grind\nnever fails.",
+      "Later ones can fail, and then the\nweapon breaks and is gone. Never\ngrind the only one you have!"
+     ]
+    ]
+   ],
+   "purpose": "Emun Ohka in Dagora City, who gives out the weekly job of weekly_jobs.json (break 100 rocks, get 1 ???+10). lobby_npc names her row in lobby_objects.json: she stands where SEGA put her, with SEGA's settings, and is a plain townsperson again when weekly_jobs has on: 0. {done}, {left} and {all} are the numbers of her job. job-ask: the question, then the words for yes and no. say-tips is left out by the server where it hasn't both missions",
+   "source": "user 2026-12-30: 'Re-use our level editor to edit her dialog a little bit and that she tells you she hires you on to destoy 100 rocks and she will give you 1 grinder +10'; 're-using these npcs for these systems should attract new players to keep them'. SEGA's own lines of chapter 6 (lobby_objects.json) kept in the greeting and in job-offer, 'strong humans' too; the rest is ours, in her voice"
   }
  ]
 }

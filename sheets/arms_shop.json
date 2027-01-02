@@ -1,0 +1,868 @@
+{
+ "sheet": "arms_shop",
+ "about": "Gawik Vopa's Desert Arms Shop in Gawik's Pub (added 2026-12-30). The user, standing before him: 'for the npc im talking too he's supposed to be different for the aoti patch, can you look into that plz', then 'Yes, build it' and 'for the missing items fix them from aoti'. In AOTI he trades weapons and parts for things you bring. The conversation is SEGA's (GUARDIANS-Dagora.nbl, a recording of the online lobbies of 2010, texts 722 to 728, routine lw_Weapon_Exchange_Talk), the trades are SEGA's (PSUPedia, Desert_Arms_Shop, read 2026-12-30); how the trades are shown is ours, as a mission counter opened them there. CasinoScript.ArmsShop writes the talk, LobbyArms.cs trades, ArmsShop.cs has the rules and the drops. After a change: tools/arms_shop.py check, tools/gen.py, a server build.",
+ "on": 1,
+ "on_about": "0: Gawik is the friendly host of lobby_objects.json again and nothing of this sheet drops or is given. What players have stays theirs, and who had their special weapon has had it when it is on again.",
+ "persons": [
+  "town-dagora-pub-gawik-vopa",
+  "extra-dagora-pub-2-person-0"
+ ],
+ "talk": {
+  "greet_man": "Well, well! You're a\nGuardian, ain't cha, bro?I sure do love me \nsome GUARDIANS!So! What can I do you\nfor today?",
+  "greet_woman": "Well, well! You're a\nGuardian, ain't cha, miss?I sure do love me \nsome GUARDIANS!So! What can I do you\nfor today?",
+  "greet": "Well, well! You're a\nGuardian, ain't cha?I sure do love me \nsome GUARDIANS!So! What can I do you\nfor today?",
+  "shop": "Shop",
+  "talk": "Talk",
+  "cancel": "Cancel",
+  "story": "Hm? Sure, lessee...\nYou came all the way\nout here and all...So, what's to talk\nabout?I just stepped out\non a new, uh, fiscal\nventure, ya see?Wasn't too hard, what\nwith the money I made\nback in my younger days.Plus old connections\ndie hard, if you know\nwhat I mean.So, uh, if you ever\nhave some kind of, you\nknow, request...Well, let's say I know\nfolks in all sorts of\nwalks of life.Heh heh!\nBut listen to me ramble.\nI haven't said a thing.",
+  "bye": "Leaving so soon?Well, maybe next time.\nDon't be a stranger.",
+  "source": "SEGA's, whole: U+F812 turns the page. SEGA's script says the third greeting to everyone; the first two stand beside it for a man and a woman"
+ },
+ "groups": [
+  [
+   "striking",
+   "Striking weapons"
+  ],
+  [
+   "ranged",
+   "Ranged weapons"
+  ],
+  [
+   "technic",
+   "TECHNIC weapons"
+  ],
+  [
+   "materials",
+   "Materials"
+  ],
+  [
+   "special",
+   "Special weapons"
+  ]
+ ],
+ "percents": [
+  [
+   20,
+   40
+  ],
+  [
+   30,
+   30
+  ],
+  [
+   40,
+   18
+  ],
+  [
+   60,
+   11
+  ],
+  [
+   80,
+   1
+  ]
+ ],
+ "percents_about": "[percent, how many of 100]: SEGA's own chances for the element of a weapon you synthesize (synthesis.json element_rows). better: at least better_by above the weapon that was brought, at most better_most; one that has better_most already is not taken",
+ "better_by": 10,
+ "better_most": 80,
+ "columns": [
+  "id",
+  "number",
+  "group",
+  "item",
+  "name",
+  "count",
+  "gives",
+  "element",
+  "percent",
+  "once",
+  "needs",
+  "sega",
+  "purpose"
+ ],
+ "rows": [
+  {
+   "id": "chainsawd",
+   "number": 1,
+   "group": "striking",
+   "item": "01010d03",
+   "name": "Chainsawd",
+   "count": 1,
+   "gives": "A Chainsawd. It has a new and\nstronger element.\nIts grind starts at +0.",
+   "element": "any",
+   "percent": "better",
+   "once": "",
+   "needs": [
+    [
+     "01010d03",
+     "Chainsawd",
+     1
+    ],
+    [
+     "07073500",
+     "Chain Edge",
+     1
+    ]
+   ],
+   "sega": "Chainsawd+ for Chainsawd 1, Chain Edge 1",
+   "purpose": "SEGA gave Chainsawd+, a stronger one our files haven't got: ours is the same weapon, its element by luck, its percent always at least 10 above the one brought"
+  },
+  {
+   "id": "neiclaw",
+   "number": 2,
+   "group": "striking",
+   "item": "010b0603",
+   "name": "Neiclaw",
+   "count": 1,
+   "gives": "A Neiclaw. Its fire is stronger\nthan that of the one you had.\nIts grind starts at +0.",
+   "element": "fire",
+   "percent": "better",
+   "once": "",
+   "needs": [
+    [
+     "010b0603",
+     "Neiclaw",
+     1
+    ],
+    [
+     "07073700",
+     "Chevalier Edge",
+     1
+    ],
+    [
+     "07073a00",
+     "Nel Soul",
+     1
+    ]
+   ],
+   "sega": "Neiclaw+ for Neiclaw 1, Chevalier Edge 1, Nel Soul 1; fire only",
+   "purpose": "as Chainsawd; fire only, as at SEGA"
+  },
+  {
+   "id": "twin-neiclaws",
+   "number": 3,
+   "group": "striking",
+   "item": "01080a03",
+   "name": "Twin Neiclaws",
+   "count": 1,
+   "gives": "Twin Neiclaws. Their fire is\nstronger than the pair you had.\nTheir grind starts at +0.",
+   "element": "fire",
+   "percent": "better",
+   "once": "",
+   "needs": [
+    [
+     "01080a03",
+     "Twin Neiclaws",
+     1
+    ],
+    [
+     "07073700",
+     "Chevalier Edge",
+     1
+    ],
+    [
+     "07073a00",
+     "Nel Soul",
+     1
+    ]
+   ],
+   "sega": "Twin Neiclaws+ for Twin Neiclaws 1, Chevalier Edge 1, Nel Soul 1; fire only",
+   "purpose": "as Chainsawd; fire only, as at SEGA"
+  },
+  {
+   "id": "falclaw",
+   "number": 4,
+   "group": "striking",
+   "item": "010b0503",
+   "name": "Falclaw",
+   "count": 1,
+   "gives": "A Falclaw with a new element\nand percent. That is pure luck:\nbetter or worse than yours!",
+   "element": "any",
+   "percent": "luck",
+   "once": "",
+   "needs": [
+    [
+     "010b0503",
+     "Falclaw",
+     1
+    ],
+    [
+     "0b018e00",
+     "A-Photon Reactor",
+     1
+    ]
+   ],
+   "sega": "Falclaw for Falclaw 1, A-Photon Reactor 1: a new element and percent",
+   "purpose": "exactly SEGA's"
+  },
+  {
+   "id": "guld-milla",
+   "number": 5,
+   "group": "ranged",
+   "item": "01130d03",
+   "name": "Guld & Milla",
+   "count": 1,
+   "gives": "Guld & Milla, twin handguns of\nS rank.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "01140c03",
+     "Guld",
+     1
+    ],
+    [
+     "07073f00",
+     "Guld Grip",
+     1
+    ],
+    [
+     "07074000",
+     "Milla Grip",
+     1
+    ]
+   ],
+   "sega": "Guld & Milla for Guld 1, Milla 1, Twin Grip 1",
+   "purpose": "AOTI has no Twin Grip, and the single Milla isn't in our game. AOTI's own board [B] Guld & Milla (0d0b2f00) makes the pair from a Guld Grip and a Milla Grip: they stand for the two"
+  },
+  {
+   "id": "song-for-death",
+   "number": 6,
+   "group": "ranged",
+   "item": "01110103",
+   "name": "Song for Death",
+   "count": 1,
+   "gives": "Song for Death, a grenade\nlauncher of S rank.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07072600",
+     "Bloody Score",
+     2
+    ],
+    [
+     "07075200",
+     "Note Seed",
+     99
+    ],
+    [
+     "07073e00",
+     "Star Amp",
+     1
+    ]
+   ],
+   "sega": "Song for Death for Bloody Score a 1, Bloody Score b 1, Note Seed 99, Star Amp 1",
+   "purpose": "AOTI has one Bloody Score where the later online game had two halves: two of it"
+  },
+  {
+   "id": "dallgunrod",
+   "number": 7,
+   "group": "technic",
+   "item": "01180a03",
+   "name": "Dallgunrod",
+   "count": 1,
+   "gives": "Dallgunrod, a TECHNIC rod.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07074800",
+     "Dallgun Snapshot",
+     20
+    ]
+   ],
+   "sega": "Dallgunrod for Dallgun Snapshot 20",
+   "purpose": "exactly SEGA's"
+  },
+  {
+   "id": "chain-edge",
+   "number": 8,
+   "group": "materials",
+   "item": "07073500",
+   "name": "Chain Edge",
+   "count": 1,
+   "gives": "Chain Edge, a part. I take it\nfor a stronger Chainsawd.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07075100",
+     "De Rol Le Carapace",
+     10
+    ],
+    [
+     "070e0400",
+     "Morbinia",
+     10
+    ],
+    [
+     "04010100",
+     "Gravity Break",
+     1
+    ]
+   ],
+   "sega": "Chain Edge for De Rol Le Carapace 10, Morbinia 10, Gravity Break 1",
+   "purpose": "exactly SEGA's"
+  },
+  {
+   "id": "flowens-soul",
+   "number": 9,
+   "group": "materials",
+   "item": "07073600",
+   "name": "Flowen's Soul",
+   "count": 1,
+   "gives": "Flowen's Soul, a rare part.\nNobody has a use for it yet:\nit's for collectors.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07071200",
+     "Dulk Fakis Cor",
+     4
+    ],
+    [
+     "070e0500",
+     "Titania",
+     5
+    ],
+    [
+     "08040700",
+     "Black Heart",
+     1
+    ],
+    [
+     "06060300",
+     "Nosmegid",
+     1
+    ]
+   ],
+   "sega": "Flowen's Soul for Dulk Fakis Cor 4, Titania 5, Black Heart 1, Nosmegid 1",
+   "purpose": "exactly SEGA's; what it was for (Flowen's Sword+) isn't in AOTI's files, and he says so"
+  },
+  {
+   "id": "jouuns-soul",
+   "number": 10,
+   "group": "materials",
+   "item": "07073900",
+   "name": "Jou'un's Soul",
+   "count": 1,
+   "gives": "Jou'un's Soul, a rare part.\nNobody has a use for it yet:\nit's for collectors.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07071000",
+     "De Ragnus Dorso",
+     10
+    ],
+    [
+     "070e1500",
+     "Lithnia",
+     2
+    ],
+    [
+     "07073700",
+     "Chevalier Edge",
+     1
+    ],
+    [
+     "05090600",
+     "Kyumeisei-shiki",
+     1
+    ],
+    [
+     "08021500",
+     "Solid / Knight",
+     1
+    ]
+   ],
+   "sega": "Jou'un's Soul for De Ragnus Dorso 10, Lithnia 2, Chevalier Edge 1, Kyumeisei-shiki 1, Solid / Knight 1",
+   "purpose": "exactly SEGA's; what it was for (Sangeyasha) isn't in AOTI's files, and he says so"
+  },
+  {
+   "id": "ore-board",
+   "number": 11,
+   "group": "materials",
+   "item": "0d061200",
+   "name": "[B] Ore C. 9→10☆",
+   "count": 1,
+   "gives": "A board that turns ore of 9\nstars into ore of 10 stars.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07074400",
+     "Edel Harp",
+     1
+    ],
+    [
+     "07074300",
+     "Edel Elym",
+     1
+    ]
+   ],
+   "sega": "[B] Ore C. 9->10 for Edel Harp 1, Edel Elym 1",
+   "purpose": "exactly SEGA's"
+  },
+  {
+   "id": "grinder-bases",
+   "number": 12,
+   "group": "materials",
+   "item": "070c0300",
+   "name": "Grinder Base S",
+   "count": 3,
+   "gives": "3 Grinder Base S.",
+   "element": "",
+   "percent": "",
+   "once": "",
+   "needs": [
+    [
+     "07074400",
+     "Edel Harp",
+     1
+    ],
+    [
+     "07074300",
+     "Edel Elym",
+     1
+    ]
+   ],
+   "sega": "Grinder Base S x3 for Edel Harp 1, Edel Elym 1",
+   "purpose": "exactly SEGA's"
+  },
+  {
+   "id": "edel-fucil",
+   "number": 13,
+   "group": "special",
+   "item": "010e0803",
+   "name": "Edel Fucil",
+   "count": 1,
+   "gives": "Edel Fucil, a rifle of S rank.\nCareful: one special weapon for\neach account, and no more!",
+   "element": "",
+   "percent": "",
+   "once": "edel",
+   "needs": [
+    [
+     "07074400",
+     "Edel Harp",
+     1
+    ],
+    [
+     "07074300",
+     "Edel Elym",
+     1
+    ]
+   ],
+   "sega": "Edel Fucil for Edel Harp 1, Edel Elym 1; one of the three special weapons an account",
+   "purpose": "exactly SEGA's (the third, Ely Sion, isn't in our files as an item)"
+  },
+  {
+   "id": "edel-arrow",
+   "number": 14,
+   "group": "special",
+   "item": "01100803",
+   "name": "Edel Arrow",
+   "count": 1,
+   "gives": "Edel Arrow, an S rank longbow.\nCareful: one special weapon for\neach account, and no more!",
+   "element": "",
+   "percent": "",
+   "once": "edel",
+   "needs": [
+    [
+     "07074400",
+     "Edel Harp",
+     1
+    ],
+    [
+     "07074300",
+     "Edel Elym",
+     1
+    ]
+   ],
+   "sega": "Edel Arrow for Edel Harp 1, Edel Elym 1; one of the three special weapons an account",
+   "purpose": "exactly SEGA's"
+  }
+ ],
+ "find_about": "Where a new player finds each thing, one window of three lines",
+ "find": {
+  "Chainsawd": "Chainsawd: Boomas drop it in\nHill of Spores, rank A up.",
+  "Chain Edge": "Chain Edge: I trade it myself.\nLook under Materials!",
+  "Neiclaw": "Neiclaw: Boomas drop it in\nHill of Spores, rank C.",
+  "Chevalier Edge": "Chevalier Edge: Svaltus drop it\nfrom level 50 up, e.g. in The\nDual Sentinel, rank A.",
+  "Nel Soul": "Nel Soul: Mother Brain has it,\nin SEED Express and Electronic\nBrain, at every rank.",
+  "Twin Neiclaws": "Twin Neiclaws: make them. The\nsynthesis shops sell the board.",
+  "Falclaw": "Falclaw: Jigo Boomas drop it in\nForest of Illusion, a mission of\nthe control room in Clad 6.",
+  "A-Photon Reactor": "A-Photon Reactor: in the boxes\nof SEED Express.",
+  "Guld": "Guld: Volfus drop it, but only\nfrom level 75 up. There is a\nboard for it, too.",
+  "Guld Grip": "Guld Grip: Gol Dolvas drop it\nfrom level 75 up, e.g. in Beach\nBum Beast, rank S.",
+  "Milla Grip": "Milla Grip: Jigo Boomas drop it\nin Forest of Illusion, Clad 6,\nfrom level 75 up.",
+  "Bloody Score": "Bloody Score: armed Rogues\nhave it from level 50 up, e.g.\nin Grove of Fanatics.",
+  "Note Seed": "Note Seed: every boss leaves\nsome, at every rank.",
+  "Star Amp": "Star Amp: any creature in the\nMax Attack Cross missions of\nClad 6.",
+  "Dallgun Snapshot": "Dallgun Snapshot: bosses may\nleave one, from level 50 up.",
+  "De Rol Le Carapace": "De Rol Le Carapace: in the box\nafter Awoken Serpent, at every\nrank.",
+  "Morbinia": "Morbinia: Grinna Betes drop it,\ne.g. in Endrum Remnants, from\nlevel 50 up.",
+  "Gravity Break": "Gravity Break: a disk. Shops\nwith skill disks sell it.",
+  "Dulk Fakis Cor": "Dulk Fakis Cor: Dulk Fakis has\nit, in SEED Awakened, at every\nrank.",
+  "Titania": "Titania: Grinna Betes drop it,\ne.g. in Endrum Remnants, from\nlevel 75 up.",
+  "Black Heart": "Black Heart: a unit. The Tenora\nWorks shop has it.",
+  "Nosmegid": "Nosmegid: a disk. Shops with\nTECHNIC disks sell it.",
+  "De Ragnus Dorso": "De Ragnus Dorso: De Ragnus\nleaves it in The Dual Sentinel,\nat every rank.",
+  "Lithnia": "Lithnia: in the last box of\nScarred Planet and Citadel of\nSand, from level 100 up.",
+  "Kyumeisei-shiki": "Kyumeisei-shiki: a disk of the\nGRM shop.",
+  "Solid / Knight": "Solid / Knight: a unit, in the\nlast box of Scarred Planet from\nlevel 75 up.",
+  "Edel Harp": "Edel Harp: a reward for rank S\nin The Dual Sentinel, from its\nrank A up.",
+  "Edel Elym": "Edel Elym: a reward for rank S\nin SEED Awakened."
+ },
+ "drops_about": "Where the parts come from that nobody could get, on top of every drop there was, each rolled by itself. from: a creature (enemies.json id), boss:<bosses.json moves> or boss:* for any, * for any creature; @<how a mission's name begins>: only there; box:<mission>/<list>.<number>: the box after a mission. level, to: the creature's level (a boss's and a box's: the mission's). whose: online = the online game had it there (PSUPedia), ours = made here",
+ "drops": [
+  {
+   "item": "07075100",
+   "name": "De Rol Le Carapace",
+   "from": "box:Awoken Serpent/4.68",
+   "percent": 100,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the box after Awoken Serpent, C to S2. How often: ours, a trade takes ten"
+  },
+  {
+   "item": "07073a00",
+   "name": "Nel Soul",
+   "from": "boss:mother-brain",
+   "percent": 20,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): \"a chance of dropping from Mother Brain at any level\". How often: ours"
+  },
+  {
+   "item": "07071000",
+   "name": "De Ragnus Dorso",
+   "from": "boss:de-ragnus@The Dual Sentinel",
+   "percent": 100,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the box after The Dual Sentinel, C to S3; ours has none, so De Ragnus leaves it. How often: ours, a trade takes ten"
+  },
+  {
+   "item": "07071000",
+   "name": "De Ragnus Dorso",
+   "from": "boss:de-ragnus@Duel in the Ruins",
+   "percent": 100,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the box after Duel in the Ruins, C to S3. How often: ours"
+  },
+  {
+   "item": "07071200",
+   "name": "Dulk Fakis Cor",
+   "from": "boss:dulk-fakis-1",
+   "percent": 50,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): given for defeating Dulk Fakis (titles). As a drop, and how often: ours"
+  },
+  {
+   "item": "07071200",
+   "name": "Dulk Fakis Cor",
+   "from": "boss:dulk-fakis-2",
+   "percent": 50,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): given for defeating Dulk Fakis (titles). As a drop, and how often: ours"
+  },
+  {
+   "item": "07075200",
+   "name": "Note Seed",
+   "from": "boss:*",
+   "percent": 100,
+   "level": 1,
+   "to": 999,
+   "count": 2,
+   "count_max": 4,
+   "whose": "online",
+   "why": "the online game (PSUPedia): \"Bosses, all levels\". How many: ours, a trade takes 99"
+  },
+  {
+   "item": "07073e00",
+   "name": "Star Amp",
+   "from": "*@Max Attack Cross",
+   "percent": 0.5,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the box after MAG', the same kind of mission; ours is Max Attack Cross. By its creatures, and how often: ours"
+  },
+  {
+   "item": "07074800",
+   "name": "Dallgun Snapshot",
+   "from": "boss:*",
+   "percent": 35,
+   "level": 50,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "SEGA gave it in the boxes after Protectors, event missions of the GUARDIANS our game hasn't got: any boss of level 50 or more instead. A trade takes twenty"
+  },
+  {
+   "item": "07073700",
+   "name": "Chevalier Edge",
+   "from": "svaltus",
+   "percent": 2,
+   "level": 50,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "SEGA sold it at Casino Voloyal for a gold coin; the casino stays as it is without the user's word. A knight's blade, from the creature that looks like one"
+  },
+  {
+   "item": "07073f00",
+   "name": "Guld Grip",
+   "from": "gol-dolva",
+   "percent": 2,
+   "level": 75,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "no source known; SEGA let Gol Dolva drop the Guld itself (150 to 199)"
+  },
+  {
+   "item": "07074000",
+   "name": "Milla Grip",
+   "from": "jigo-booma",
+   "percent": 2,
+   "level": 75,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "no source known; SEGA let Jigo Booma drop the Milla itself (150 to 199)"
+  },
+  {
+   "item": "070e0200",
+   "name": "Armania",
+   "from": "grinna-bete-c",
+   "percent": 4,
+   "level": 40,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the areas of Old Rozenom and Granigs from level 40. The creature of those places, and how often: ours"
+  },
+  {
+   "item": "070e0400",
+   "name": "Morbinia",
+   "from": "grinna-bete-c",
+   "percent": 3,
+   "level": 50,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "PSUPedia knows only a title that gives it; between Armania and Titania by its stars"
+  },
+  {
+   "item": "070e0500",
+   "name": "Titania",
+   "from": "grinna-bete-c",
+   "percent": 2,
+   "level": 75,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "PSUPedia knows only a title that gives it; the same creatures as the other metals"
+  },
+  {
+   "item": "070e0200",
+   "name": "Armania",
+   "from": "grinna-bete-s",
+   "percent": 4,
+   "level": 40,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the areas of Old Rozenom and Granigs from level 40. The creature of those places, and how often: ours"
+  },
+  {
+   "item": "070e0400",
+   "name": "Morbinia",
+   "from": "grinna-bete-s",
+   "percent": 3,
+   "level": 50,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "PSUPedia knows only a title that gives it; between Armania and Titania by its stars"
+  },
+  {
+   "item": "070e0500",
+   "name": "Titania",
+   "from": "grinna-bete-s",
+   "percent": 2,
+   "level": 75,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "PSUPedia knows only a title that gives it; the same creatures as the other metals"
+  },
+  {
+   "item": "070e1500",
+   "name": "Lithnia",
+   "from": "box:Scarred Planet/4.88",
+   "percent": 30,
+   "level": 100,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the boxes of Scarred Planet S2. How often: ours"
+  },
+  {
+   "item": "070e1500",
+   "name": "Lithnia",
+   "from": "box:Citadel of Sand/4.88",
+   "percent": 30,
+   "level": 100,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): the box after Citadel of Sand S2. How often: ours"
+  },
+  {
+   "item": "070e0800",
+   "name": "Rubinad",
+   "from": "gol-dolva",
+   "percent": 4,
+   "level": 40,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "PSUPedia knows only a title that gives it; as rare as Armania, its twin for guns"
+  },
+  {
+   "item": "070e0f00",
+   "name": "Recnad",
+   "from": "boss:zoal-goug",
+   "percent": 20,
+   "level": 90,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "ours",
+   "why": "SEGA: Lightning Beasts S2 and many places from 100 up; ours one boss of that strength"
+  },
+  {
+   "item": "07073800",
+   "name": "Donoph's Soul",
+   "from": "delnadian",
+   "percent": 3,
+   "level": 1,
+   "to": 999,
+   "count": 1,
+   "count_max": 1,
+   "whose": "online",
+   "why": "the online game (PSUPedia): Delnadian, level 1 to 199. How often: ours"
+  }
+ ],
+ "clears_about": "What rank S in a mission gives everybody who got it, into the bag; mission: how its name begins, level: its creatures' level at least",
+ "clears": [
+  {
+   "item": "07074400",
+   "name": "Edel Harp",
+   "count": 1,
+   "mission": "The Dual Sentinel",
+   "level": 63,
+   "whose": "online",
+   "why": "SEGA: rank S in Road to Rykros 2 at A (creatures of 63), De Ragnus in a RELICS site. Our game hasn't got that story mission; The Dual Sentinel is De Ragnus in the RELICS, from its rank A (70)"
+  },
+  {
+   "item": "07074300",
+   "name": "Edel Elym",
+   "count": 1,
+   "mission": "SEED Awakened",
+   "level": 63,
+   "whose": "online",
+   "why": "SEGA: rank S in A Brighter Day 2 at A (creatures of 65), the last fight against the SEED. Our game hasn't got that story mission; SEED Awakened is ours, level 70 up"
+  }
+ ],
+ "bound": [
+  "07074300",
+  "07074400"
+ ],
+ "bound_about": "Edel Elym and Edel Harp are bound to the account, as online: not dropped, not sold, not in a room shop; the common storage takes them",
+ "left_out": [
+  [
+   "Stec weapons (25), Creawand, Hand Spear+, Real Hand Gun+, Twin Real Handgun+",
+   "the Stec series is not in AOTI's files, nor is the Vol Brothers Snapshot"
+  ],
+  [
+   "Flowen's Sword+, Sangeyasha, DB's Sword+, Ely Sion",
+   "AOTI's xf_ItemWeaponAll.afs has models (slots 48, 239 and 365, 367, 46) but no row, name or numbers"
+  ],
+  [
+   "Go Vahra Claws, Ank Kilik",
+   "no weapon, no Go Vahra Nail, Anga Jabroga or Kireek Soul in AOTI"
+  ],
+  [
+   "Crea Doubles+",
+   "no Ash Soul in AOTI"
+  ],
+  [
+   "Carriguine-Rucar+, Gaozoran Rod+",
+   "no Megisphere in AOTI"
+  ],
+  [
+   "Ank Bico+",
+   "no Vol Brothers Snapshot in AOTI"
+  ],
+  [
+   "Adahna Cannon",
+   "no weapon of that name, no Adahna Unit in AOTI"
+  ],
+  [
+   "Twin Grip",
+   "not in AOTI; it was for Guld & Milla"
+  ],
+  [
+   "Moatoob Collectible, Gold W. Badge x3",
+   "not in AOTI"
+  ]
+ ]
+}

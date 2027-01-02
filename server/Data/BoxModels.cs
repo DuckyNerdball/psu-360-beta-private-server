@@ -34,6 +34,14 @@ namespace PsuServer.Data
             return near;
         }
 
+        /// <summary>The name of the object a box is shown as on this map; read: whether the map's file could be looked at (added 2026-12-30, for the rocks of WeeklyJobs).</summary>
+        public static string NameOf(string mapFile, int model, out bool read)
+        {
+            var have = In(mapFile);
+            read = have != null && have.Count > 0;
+            return read && have.TryGetValue(Fit(mapFile, model), out var name) ? name : null;
+        }
+
         static int Nearest(Dictionary<int, string> have, int model)
         {
             string[] words = model == Capsule ? new[] { "capsule", "caprea" } : model == RareCapsule ? new[] { "caprea", "capsule" } : new[] { "contena", "container", "box" };

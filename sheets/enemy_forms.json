@@ -236,6 +236,7 @@
   {"id": "kind-133", "row": 389, "kind": 133, "name": "Rogue Wikko", "from": 1, "to": 200, "skins": ["none", "fire", "ice", "lightning", "ground", "light", "dark"], "element": "ground", "element_percent": 5},
   {"id": "kind-135", "row": 391, "kind": 135, "name": "Renvolt Magashi", "from": 1, "to": 200, "skins": ["none"], "element": "dark", "element_percent": 5},
   {"id": "pspi-145", "row": 1145, "kind": 136, "name": "Evil Shark", "from": 1, "to": 200, "skins": ["none"], "element": "lightning", "element_percent": 5},
+  {"id": "pspi-134", "row": 1134, "kind": 137, "name": "Vivienne", "from": 1, "to": 200, "skins": ["none"], "element": "dark", "element_percent": 5},
   {"id": "pspi-138", "row": 1138, "kind": 140, "name": "Sand Rappy", "from": 1, "to": 200, "skins": ["none"], "element": "ground", "element_percent": 5},
   {"id": "pspi-139", "row": 1139, "kind": 141, "name": "Savage Wolf", "from": 1, "to": 200, "skins": ["none"], "element": "ice", "element_percent": 5},
   {"id": "pspi-140", "row": 1140, "kind": 142, "name": "Barbarous Wolf", "from": 1, "to": 200, "skins": ["none"], "element": "ground", "element_percent": 5},

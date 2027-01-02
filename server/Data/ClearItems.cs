@@ -18,7 +18,7 @@ namespace PsuServer.Data
         public static List<Thing> Of(Counters.Mission m, string result, int roll)
         {
             int rank = m == null ? -1 : Array.IndexOf(ImportedMissions.Ranks, m.Rank);
-            return ClearItemRows.On && result == "S" && rank >= 0 && m.Group != null && Rows.TryGetValue(m.Group, out var r) ? r.Given[rank].Where(t => roll >= t.From && roll <= t.To).ToList() : new List<Thing>();
+            return ClearItemRows.On && result == "S" && rank >= 0 && m.Group != null && Rows.TryGetValue(m.Group, out var r) ? r.Given[rank].Where(t => roll >= t.From && roll <= t.To).Concat(ArmsShop.Clears(m, result)).ToList() : ArmsShop.Clears(m, result).ToList();      // Clears: the Edel parts of Gawik's shop (added 2026-12-30)
         }
     }
 }

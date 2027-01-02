@@ -75,6 +75,9 @@ namespace PsuServer.Data
             }
         }
 
+        /// <summary>A dungeon's number is free again, or in use anew (Dungeons, added 2026-12-30): what was put down for it goes.</summary>
+        public static void Forget(int quest) { lock (rankMaps) rankMaps.Remove(quest); }
+
         /// <summary>The level a quest's enemies are made at: its mission's enemy_level (C rank 1).</summary>
         public static int EnemyLevelOf(int quest)
         {
@@ -743,12 +746,12 @@ namespace PsuServer.Data
         const int ObjectSize = 0x34;      // what Standard writes for each object
         static readonly HashSet<int> Marked = new HashSet<int> { 5, 9, 12, 17, 20, 22, 23, 24, 25, 31, 35, 39, 43, 44, 48, 49, 51, 52, 54, 55, 56, 57 };
 
-        public static List<Zones.LobbyObject> SpeakersAt(string place) => Zones.LobbyObjects.Where(o => o.Place == place && o.Talk >= 0 && o.Lines.Length > 0).ToList();
+        public static List<Zones.LobbyObject> SpeakersAt(string place) => Zones.LobbyObjects.Where(o => o.Place == place && o.Talk >= 0 && o.Lines.Length > 0 && !WeeklyJobs.TalksForJob(o.Id)).ToList();      // who gives out a weekly job talks as a talking NPC (talk_npcs.json, added 2026-12-30)
 
         public static List<Talker> TalkersAt(string place)
         {
             var list = new List<Talker>();
-            foreach (var t in Counters.TalkNpcs.Where(t => t.Place == place))
+            foreach (var t in Counters.TalkNpcs.Where(t => t.Place == place && !WeeklyJobs.Away(t.Id)))
             {
                 var spot = LobbyEdits.NpcsAt(place).FirstOrDefault(n => n.Id == LobbyEdits.NpcId(t.LobbyNpc))
                     ?? new Shops.Row { Id = "talk-" + t.Id, Place = place, Model = t.Model, Npc = t.Model, X = t.X, Y = t.Y, Z = t.Z, Ry = t.Ry };
@@ -977,6 +980,7 @@ namespace PsuServer.Data
                 var npcs = ImportedMissions.NpcsAt(m.Id).Concat(LobbyEdits.NpcsAt(m.Id)).ToList();     // the Level Editor's people (a mission's, the Lobby editor's): a clerk with no shop
                 var talkers = TalkersAt(m.Id);                                                          // talk_npcs.json: people you talk to (one of the Lobby editor's NPCs stands in for its own)
                 npcs.RemoveAll(n => talkers.Any(t => n.Id == LobbyEdits.NpcId(t.Npc.LobbyNpc)));
+                talkers.RemoveAll(t => raws.Any(r => r.Id == t.Npc.LobbyNpc));                          // one of the full game's own people stands there already, with SEGA's settings (added 2026-12-30)
                 var pads = Zones.Teleporters.Where(t => t.Place == m.Id).ToList();
                 var bosses = Zones.Bosses.Where(b => b.Place == m.Id).ToList();
                 var fences = Zones.Fences.Where(f => f.Place == m.Id).ToList();
@@ -1272,6 +1276,7 @@ namespace PsuServer.Data
                 {
                     events.Add("EVENT.coli_unit" + m.MapId.ToString("0000") + "_npc" + o.Talk.ToString("000"));
                     string role = CasinoScript.RoleOf(o.Id);      // the casino's people have more to say (added 2026-12-23)
+                    if (ArmsShop.IsDealer(o.Id)) { Routine(CasinoScript.ArmsDealer(o.Talk, texts)); continue; }      // Gawik's Desert Arms Shop (arms_shop.json, added 2026-12-30)
                     if (role == null) { codes.Add(TalkScript.Lines(o.Talk, o.Lines, texts)); continue; }
                     Routine(CasinoScript.Person(role, o.Talk, o.Lines[0], texts));
                 }
@@ -1340,7 +1345,7 @@ namespace PsuServer.Data
             tsb.AddRange(routines);
             foreach (var n in names) { var nb = new byte[32]; System.Text.Encoding.ASCII.GetBytes(n).CopyTo(nb, 0); tsb.AddRange(nb); }
 
-            var packed = staged != null && staged.Count > 0 || plays.Count > 0 ? NpcViewer.PrsPack.Pack(tsb.ToArray()) : Prs(tsb.ToArray());      // a staged scene's script is long: really packed, so the zone stays under the 61 KB the game has taken before (added 2026-12-23)
+            var packed = staged != null && staged.Count > 0 || plays.Count > 0 || tsb.Count > LongScript ? NpcViewer.PrsPack.Pack(tsb.ToArray()) : Prs(tsb.ToArray());      // a staged scene's script is long: really packed, so the zone stays under the 61 KB the game has taken before (added 2026-12-23)
             var file = new List<byte>();
             Be(file, (uint)tsb.Count);
             Be(file, (uint)packed.Length);
@@ -1388,10 +1393,15 @@ namespace PsuServer.Data
             return w.ToArray();
         }
 
+        /// <summary>The most bytes of a zone file the game takes (020F; 82166D38): a longer one it drops without a word, and the place stays without people, areas, counters and script
+        /// (Casino Voloyal from 0.6.440 to 0.6.489; added 2026-12-30). A script longer than LongScript is really packed; tools/zone_sizes.ps1 looks at every place before a release.</summary>
+        public const int MostBytes = 0x19000;
+        const int LongScript = 0x4000;
+
         static void Be(List<byte> b, uint v) { b.Add((byte)(v >> 24)); b.Add((byte)(v >> 16)); b.Add((byte)(v >> 8)); b.Add((byte)v); }
 
         /// <summary>PRS with literals only: a control bit 1 before each byte (bits low first, a control byte where the next bit is needed), then 0, 1 and a zero offset to end.</summary>
-        static byte[] Prs(byte[] data)
+        static byte[] Prs(byte[] data)      // no smaller: only for short ones
         {
             var o = new List<byte>();
             int ctrlAt = -1, bit = 8;

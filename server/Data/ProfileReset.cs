@@ -49,7 +49,7 @@ namespace PsuServer.Data
                 links += old.Technics.Count(t => t != 0);
                 if (old.PpUsed > 0) pp++;
                 var item = new BagItem { Id = id, Code = old.Code, Count = old.Count, Type = old.Type, Name = old.Name, Equipped = old.Equipped != 0 ? 1 : 0,
-                    Grind = old.Grind, GrindLimit = old.GrindLimit, CritAtp = old.CritAtp, CritElement = old.CritElement, Element = old.Element, ElementPercent = old.ElementPercent, Disc = old.Disc, ArtLevel = old.ArtLevel };      // what makes this one its own (added 2026-12-26: a reset gave plain ones back)
+                    Grind = old.Grind, GrindLimit = old.GrindLimit, CritAtp = old.CritAtp, CritElement = old.CritElement, Element = old.Element, ElementPercent = old.ElementPercent, Disc = old.Disc, DiscCode = old.DiscCode, ArtLevel = old.ArtLevel };      // what makes this one its own (added 2026-12-26: a reset gave plain ones back)
                 if (item.Equipped != 0 && items.Any(x => x.Equipped != 0 && BagFile.Replaces(item, x))) { item.Equipped = 0; takenOff++; }
                 items.Add(item);
             }

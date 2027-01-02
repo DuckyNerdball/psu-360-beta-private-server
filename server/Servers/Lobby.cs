@@ -123,8 +123,10 @@ namespace PsuServer.Servers
                     {
                         // the season's Rappy or Jaggo, at its row's own level and with its element (added 2026-12-23)
                         var e = SpawnFields.Dress(Combat.AtLevel(SeasonEnemies.Shown(combat.Enemies, combat.Enemies.First(x => x.Id == line.Enemy)), fields[line].Level), fields[line]);
+                        var plain = e;
                         for (int i = 0; i < line.Count; i++)
                         {
+                            e = Dungeons.Harden(map.Quest, plain);      // in a random dungeon the code's attack and accuracy, and now and then a boosted one (added 2026-12-30)
                             ids.Add((uint)(FirstEnemyId + slot + ++n));
                             int hp = Boosted(Combat.EnemyHp(combat, e));
                             fighters[ids.Last()] = new Fighter { Hp = hp, MaxHp = hp, Enemy = line.Enemy, Row = e, DamagePercent = boost.Damage, Level = fields[line].Level, Type = SpawnFields.FormAt(e.Row, Math.Max(1, fields[line].Level))?.Kind ?? -1 };
@@ -160,6 +162,7 @@ namespace PsuServer.Servers
             string told = SpawnFields.Told(map.Id, level);
             if (told.Length > 0) Log.Info("enemies of " + map.Id + " at level " + level + ": " + told);
             Log.Info("lobby ready: " + map.Name + " (quest file " + questNbl.Length + " bytes, zone file " + zoneNbl.Length + " bytes)");
+            if (zoneNbl.Length > ZoneFiles.MostBytes) Log.Warn(map.Name + ": the zone file is longer than the game takes (" + ZoneFiles.MostBytes + " bytes): it will be empty there");      // added 2026-12-30
         }
 
         public int Count { get { lock (gate) return players.Count; } }
@@ -398,7 +401,7 @@ namespace PsuServer.Servers
         }
 
         sealed class Fighter { public int Hp, MaxHp, DamagePercent = 100, Level, Type = -1; public string Enemy = ""; public bool Rolled; public Zones.Box Box; public Zones.LobbyObject Trap; public Zones.Enemy Row; public Ailments.State Ail; public bool AilTold; public Session Player; public float[] Marks; }      // Marks: a creature's leader mark and parts (EnemyMarks, added 2026-12-27)
-        sealed class Ground { public uint Id, Code; public int Count; public string Name; public byte[] Item; public float X, Y, Z; public BagItem Thing; }      // Thing: what a player put down, with all it has of its own (BagItem.Copy); null for loot and Meseta
+        sealed class Ground { public uint Id, Code; public int Count; public string Name; public byte[] Item; public float X, Y, Z; public BagItem Thing; public Session By; }      // Thing: what a player put down, with all it has of its own (BagItem.Copy); null for loot and Meseta
 
         Fighter FighterFor(uint id)
         {
@@ -420,6 +423,7 @@ namespace PsuServer.Servers
             lock (gate)
             {
                 if (fighters.ContainsKey(first)) return;
+                row = Dungeons.Harden(map.Quest, row, true);
                 int hp = Boosted(Combat.EnemyHp(combat, row));
                 var f = new Fighter { Hp = hp, MaxHp = hp, Enemy = row.Id, Row = row, DamagePercent = boost.Damage };
                 for (uint id = first; id <= last; id++) if (!fighters.ContainsKey(id)) fighters[id] = f;
@@ -503,12 +507,13 @@ namespace PsuServer.Servers
                 bool suv = weapon == NoWeapon && a.Player != null && a.Player.SuvOut != 0 && a.Player.Lid == from && laid == 0;      // the SUV weapon that is out names no weapon (823D5AF8; added 2026-12-27)
                 bool beast = a.Player != null && a.Player.Beast != 0 && a.Player.Lid == from && laid == 0 && !healing && !friendly;      // a changed beast's blow names 0 or 1 (82235368; added 2026-12-27)
                 bool stray = !beast && a.Player != null && a.Player.Lid == from && laid == 0 && !healing && BeastStray(a.Player, weapon, t);
+                bool timed = !suv && !beast && !stray && laid == 0 && !healing && !friendly && trap == null && TimedHit(s, a, from, R.U32(p, at + HitBlowAt));      // LobbyTimedHits.cs (added 2026-12-29)
                 var hit = beast || stray ? t.Box != null || t.Trap != null ? new Combat.Outcome { Damage = 1 } : stray || t.Row == null ? new Combat.Outcome() : Nanoblast.Hit(combat, a.Player.Character, a.Player.Beast, weapon, Struck(t, p, at), R.U32(p, at + HitBlowAt), HitFrom(p, at), dice)
                     : suv ? t.Row == null || t.Box != null || t.Trap != null || t.Player != null ? new Combat.Outcome { Damage = t.Box != null || t.Trap != null ? 1 : 0 } : Suv.Hit(combat, a.Player.Character, a.Player.SuvOut, Struck(t, p, at), HitFrom(p, at), dice)
                     : healing ? t.Player == null ? new Combat.Outcome() : UsedItems.Use(combat, (uint)used.Code, t.Hp, t.MaxHp, a == t)      // what the item's own row says (UsedItems.cs, 2026-12-26)
                     : laid != 0 && t.Box == null && t.Trap == null ? TrapBlow(a.Player, t, laid, Struck(t, p, at))
                     : friendly ? TechnicBoosts.On(combat, cast, BoostLevel(a.Player, weapon)) ?? HealOf(a, t, cast, weapon) ?? new Combat.Outcome { Healed = Math.Max(0, Math.Min(BagFile.TechnicHeal(a.Player.Character, cast, a.Player.CastLevel, BagFile.HealsWith(a.Player.Character, weapon, a.Player.CastBy)), t.MaxHp - t.Hp)) }
-                    : trap ?? (t.Box != null || t.Trap != null ? new Combat.Outcome { Damage = 1 } : Shielded(a, t, EnemyBlow(a, t, weapon, p, at) ?? TechnicBlow(a, t, weapon) ?? Combat.Hit(combat, StatsOf(a, weapon), Struck(t, p, at), dice)));
+                    : trap ?? (t.Box != null || t.Trap != null ? new Combat.Outcome { Damage = 1 } : Shielded(a, t, EnemyBlow(a, t, weapon, p, at) ?? TechnicBlow(a, t, weapon, timed) ?? Combat.Hit(combat, TimedStats(StatsOf(a, weapon), timed), Struck(t, p, at), dice)));
                 if (a.Player != null && t.Player == null && !suv && !beast && !stray) PlayerAilment(a.Player, t, hit, weapon, healing ? (uint)used.Code : laid, p, at);      // their weapon's, bullet's, technic's or trap's status (LobbyAilments.cs, added 2026-12-26)
                 bool wasUp = t.Hp > 0;
                 int lost = t.Box != null || t.Trap != null ? 0 : Math.Min(t.Hp, hit.Damage);
@@ -530,6 +535,8 @@ namespace PsuServer.Servers
                 W.U32(results, to + 0x3C, (uint)t.Hp);
                 Buffer.BlockCopy(p, at + 0x2C, results, to + 0x44, 0x10);
                 Buffer.BlockCopy(p, at + 0x3C, results, to + HitFlagsAt, 0x14);
+                if (Generated.TimedHitRows.On) W.U32(results, to + HitFlagsAt, R.U32(results, to + HitFlagsAt) & ~TimedHits.Mark);      // between their game and us only (added 2026-12-29)
+                if (hit.Missed && a.Player == null && t.Player != null) t.Player.Timing.Blocked(timing.Elapsed.TotalSeconds);
                 if (hit.Healed > 0) W.U32(results, to + HitFlagsAt, ShowHeal);
                 else if (hit.Damage > 0) W.U32(results, to + HitFlagsAt, R.U32(results, to + HitFlagsAt) | ShowDamage);
                 if (hit.Shows != 0) { W.U32(results, to + HitFlagsAt, hit.Shows); W.U32(results, to + HitFlagsAt + 4, hit.Raises | hit.Ailments); }      // a used item's (UsedItems.cs, added 2026-12-26)
@@ -538,10 +545,13 @@ namespace PsuServer.Servers
                 {
                     t.Rolled = true;
                     float x = t.Box?.X ?? R.F32(p, at + HitPlaceAt), y = t.Box?.Y ?? R.F32(p, at + HitPlaceAt + 4), z = t.Box?.Z ?? R.F32(p, at + HitPlaceAt + 8);
-                    var drops = t.Box != null ? Loot.RollBox(loot.Box, t.Box.Table, t.Box.Type, dice) : Loot.Roll(loot.Enemy, t.Enemy, dice);
+                    var here = Dungeons.LootNow(map.Quest, loot);      // a random dungeon's rate rises as its creatures fall (added 2026-12-30)
+                    var drops = t.Box != null ? Loot.RollBox(here.Box, t.Box.Table, t.Box.Type, dice) : Loot.Roll(here.Enemy, t.Enemy, dice);
+                    if (t.Box == null) Dungeons.Fell(map.Quest, t.Enemy);
                     if (t.Box == null) drops.AddRange(UnusedWeapons.Roll(t.Enemy, t.Level, dice));      // the weapons Sega left unused, on top of the creature's own drops (added 2026-12-26)
                     drops.AddRange(t.Box == null ? UnitSources.Roll(t.Enemy, t.Level, map.Quest, dice) : UnitSources.RollBox(t.Box.Table, t.Box.Type, map.Quest, dice));      // the units nobody could get (added 2026-12-26)
                     if (t.Box == null) drops.AddRange(AotiWeapons.Roll(t.Enemy, t.Level, map.Quest, dice));      // AOTI's that nobody could get (added 2026-12-26)
+                    drops.AddRange(ArmsShop.Drops(t.Enemy, t.Level, t.Box, map.Quest, dice));      // the parts of Gawik's Desert Arms Shop (added 2026-12-30)
                     if (t.Box == null) drops.AddRange(PspiArts.Roll(t.Enemy, t.Level, dice));      // the PSP games' photon arts, from Infinity's creatures only (added 2026-12-26)
                     foreach (var drop in drops)
                     {
@@ -550,6 +560,7 @@ namespace PsuServer.Servers
                         landed.Add(() => DropLoot(drop, x, y, z));
                     }
                     if (t.Row != null) landed.Add(() => GiveExp(target, t.Row.Exp));
+                    if (t.Box != null) { var by = a.Player; landed.Add(() => RockBroken(by, s, t.Box)); }      // a rock for somebody's weekly job (LobbyWeekly.cs, added 2026-12-30)
                 }
                 var hitter = a.Player;
                 if (hitter != null && !suv && !beast && !stray && Teaches(t, hit, ailed, friendly)) landed.Add(() => ArtExp(hitter, weapon));
@@ -982,7 +993,7 @@ namespace PsuServer.Servers
                 if (meseta > 0) { o.Character.Meseta = Math.Min(BagFile.MaxMeseta, o.Character.Meseta + meseta); SendMoney(o); }
                 var rewards = Loot.ChooseRewards(loot.Rewards, o.Mission?.Group ?? "", rank, dice);
                 foreach (var reward in rewards) GiveItem(o, reward.Code, reward.Name, 1);
-                if (InfinityDiscs.Won(o.Mission, rank, dice)) { GiveItem(o, InfinityDiscRows.Item, InfinityDiscRows.ItemName, 1); Say(o, "You found a " + InfinityDiscRows.ItemName + "! The Code Counter in Clad 6 takes it."); }      // added 2026-12-25
+                if (InfinityDiscs.Won(o.Mission, rank, dice) && InfinityDiscs.Dropped(InfinityDiscRows.Item) is BagItem disc && GiveThing(o, disc)) { Say(o, "You found a " + InfinityDiscRows.ItemName + "! The Code Counter in Clad 6 takes it."); }      // added 2026-12-25
                 if (classUp) ClassLevelUp(o, all);
                 storage.Save(o.Account);
                 if (own != null) Say(o, "Mission clear! Rank " + rank + ": " + meseta + " Meseta" + string.Concat(rewards.Select(r => ", " + r.Name)));
@@ -1120,7 +1131,7 @@ namespace PsuServer.Servers
         /// A player's own drop lands where they put it, and isn't sent to them: their game puts it down itself on the drop's answer.</summary>
         Ground DropItem(uint code, string name, int count, float x, float y, float z, Session dropper = null, BagItem thing = null)
         {
-            var g = new Ground { Id = NextGroundId(), Code = code, Count = count, Name = name, Thing = thing?.Copy(count) };
+            var g = new Ground { Id = NextGroundId(), Code = code, Count = count, Name = name, Thing = thing?.Copy(count), By = dropper };
             if (g.Thing != null) g.Thing.Id = g.Id;
             g.Item = g.Thing == null ? BagFile.ItemBlock(g.Id, code, count) : BagFile.LyingBlock(g.Thing);
             if (dropper == null)
@@ -1142,7 +1153,8 @@ namespace PsuServer.Servers
         /// <summary>What a creature, box, turret or SEED leaves; in Infinity's missions a gun or shield may have an element of its own (ElementDrops, added 2026-12-29).</summary>
         void DropLoot(Zones.Drop drop, float x, float y, float z)
         {
-            var thing = ElementDrops.Of(map.Quest, drop.Code, drop.Name, drop.Amount);
+            if (WeaponNumbers.Refused(drop.Code, drop.Name, "loot")) return;      // a number the game has no place for (added 2026-12-30)
+            var thing = InfinityDiscs.Dropped(drop.Code, drop.Disc - 1) ?? ElementDrops.Of(map.Quest, drop.Code, drop.Name, drop.Amount);
             if (thing != null) Log.Info("loot: " + ElementDrops.Told(thing));
             DropItem(drop.Code, drop.Name, drop.Amount, x, y, z, null, thing);
         }
@@ -1159,13 +1171,17 @@ namespace PsuServer.Servers
         public void PickUp(Session s, byte[] p)
         {
             if (ItemPick.Action(p) != ActPick) return;
-            var block = ItemPick.Item(p);
-            uint id = R.U32(block, 0);
+            Take(s, R.U32(ItemPick.Item(p), 0), true);
+        }
+
+        /// <summary>One thing off the floor into a player's bag, by the button or by riding over it (LobbyRidePickup.cs, 2026-12-30): true theirs, false no room (tell: their game says so), null it is gone already.</summary>
+        bool? Take(Session s, uint id, bool tell)
+        {
             Ground g;
             List<Session> all;
             lock (gate)
             {
-                if (!ground.TryGetValue(id, out g)) return;
+                if (!ground.TryGetValue(id, out g)) return null;
                 ground.Remove(id);      // at once, or two players who reach for it together both have it (2026-12-27; it was taken out only once it was in the bag)
                 all = players.ToList();
             }
@@ -1174,8 +1190,8 @@ namespace PsuServer.Servers
             if (!money && !BagFile.AddThing(s.Character, g.Id, g.Code, g.Name, g.Count, g.Thing, out into))
             {
                 lock (gate) ground[id] = g;
-                s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActPick, PickRefused, BagFull, g.Item, FullDetailOf(g)));
-                return;
+                if (tell) s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActPick, PickRefused, BagFull, g.Item, FullDetailOf(g)));
+                return false;
             }
             var mine = g.Thing != null && into.Code == g.Thing.Code && BagFile.StackMax(g.Code) <= 1 ? BagFile.HeldBlock(s.Character, into) : g.Item;      // with the arts and technics the one who takes it knows
             if (money) s.Character.Meseta = Math.Min(s.Character.Meseta + g.Count, BagFile.MaxMeseta);
@@ -1186,7 +1202,9 @@ namespace PsuServer.Servers
             Log.Info(s.Character.Name + " picked up " + g.Name + " x" + g.Count);
             string element = ElementDrops.Told(into);      // added 2026-12-29
             if (element != null) Say(s, element);
+            if (into != null && InfinityDiscs.CodeIn(into) is DiscCode code) foreach (var line in InLines("Mission Disc: " + code.Told)) Say(s, line);      // added 2026-12-30
             Melty.Pass("item-picked-up");
+            return true;
         }
 
         const byte ShopOpen = 1, ShopBuy = 2, ShopSellSome = 3, ShopSell = 4, ShopLeave = 5, ShopRefused = 1;      // the game sells with 3 (821D1518 -> state 4, answered by 8223A158) or 4 (821D15B8 -> state 5, answered by 8223A3F8)
@@ -1399,6 +1417,7 @@ namespace PsuServer.Servers
             storage.Save(s.Account);
             if (Zones.ShopReloadAfter) BagSoon(s, Zones.ShopBagRefreshSeconds);      // off (grind_rates shop_refresh_after, 2026-11-27): the bags follow the same stacking rule
             Log.Info(s.Character.Name + " bought " + item.Name + " x" + count + " for " + cost + " Meseta");
+            foreach (var line in WhipHint.For(s.Character, item.Code)) Say(s, line);      // which type can hold it, and where to become one (added 2026-12-30)
             Melty.Pass("shop-bought");
         }
 
@@ -1428,6 +1447,7 @@ namespace PsuServer.Servers
         {
             int limit = BagFile.StackMax(code);
             into = null;
+            if (WeaponNumbers.Refused(code, name, "sold to " + c.Name)) return false;      // a number the game has no place for (added 2026-12-30)
             if (count > limit) return false;
             var first = limit > 1 ? c.Items.FirstOrDefault(i => i.Code == code) : null;
             if (first != null && first.Count + count <= limit) { first.Count += count; into = first; return true; }
@@ -1955,7 +1975,7 @@ namespace PsuServer.Servers
         {
             if (block == null) return null;
             uint code = (uint)(block[4] << 24 | block[5] << 16 | block[6] << 8 | block[7]);
-            return Synthesis.Recipes.FirstOrDefault(r => r.Board == code);
+            return Synthesis.Recipes.FirstOrDefault(r => r.Board == code && !WeaponNumbers.TooHigh(r.Product) && !r.Outputs.Any(o => WeaponNumbers.TooHigh(o.Product)));      // no recipe for a weapon the game has no place for (added 2026-12-30)
         }
 
         readonly ConcurrentDictionary<Session, int> synthSlots = new ConcurrentDictionary<Session, int>();      // the board slot each player picked for synthesis (130F kind 6)
@@ -2587,7 +2607,7 @@ namespace PsuServer.Servers
             Log.Info(c.Name + " fed " + item.Name + " to the mag (" + feedName + ": +" + string.Join("/", gains) + "): stats " + string.Join("/", c.MagStats) + ", level " + before + (after != before ? " -> " + after : "")
                 + (evolved ? "; it evolved: form " + formBefore + " -> " + c.MagForm : ""));
             Melty.Pass("mag-fed");
-            if (evolved) { Melty.Pass("mag-evolved"); storage.SyncMagCard(c); SendCardsTo(s); }      // a partner form brings its card (and a form that isn't takes it away)
+            if (evolved) { Melty.Pass("mag-evolved"); storage.SyncMagCard(c, Storage.MagIsPartner(c) && !Storage.IsPartnerForm(formBefore)); SendCardsTo(s); }      // a partner form brings its card (and a form that isn't takes it away)
             if (s.MagInParty)       // its level shows in the party list; a form that isn't a partner's leaves the party
             {
                 if (!Storage.MagFights(c)) { s.MagInParty = false; MagLeft(s); Log.Info(c.Name + "'s mag left the party: form " + c.MagForm + " isn't a fighting partner"); }      // MagLeft: off the others' games too (added 2026-12-22)
@@ -2617,6 +2637,15 @@ namespace PsuServer.Servers
                 return;
             }
             s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActToBag, PickOne, 0, BagFile.ItemBlock((uint)into.Id, code, count), BagFile.FullDetail(code, name)));
+        }
+
+        /// <summary>One thing with all it has of its own into the bag; false: no room (a Mission Disc, added 2026-12-30).</summary>
+        static bool GiveThing(Session s, BagItem thing)
+        {
+            uint code = (uint)thing.Code;
+            if (!BagFile.AddThing(s.Character, (uint)BagFile.NewId(s.Character), code, thing.Name, 1, thing, out var into)) { Log.Info(s.Character.Name + "'s bag is full, no " + thing.Name); return false; }
+            s.Conn.Send(ItemPickReply.Build(s.Lid, s.Gid, s.Gid, s.Lid, 0, ActToBag, PickOne, 0, BagFile.ItemBlock((uint)into.Id, code, 1), BagFile.FullDetail(code, thing.Name)));
+            return true;
         }
 
         /// <summary>A thing of a clear's and how much of it found room.</summary>
@@ -2907,6 +2936,7 @@ namespace PsuServer.Servers
             if (acting != null && acting.Beast != 0) { if (acting == s) Relay(s, p); return; }      // a changed beast's attacks are kinds 2 and 3 as well, but no weapon's: no PP, no art, and the game reports the blows itself (added 2026-12-27)
             if (s.Gid != R.U32(p, ActionWhoAt) && IsStoryMate(s, R.U32(p, ActionWhoAt))) { MateSwing(s, p); return; }      // a story partner's swing costs the player no PP; it hurts since 2026-12-24
             if (IsMagPartnerGid(R.U32(p, ActionWhoAt)) && s.Gid != R.U32(p, ActionWhoAt)) { MagSwing(s, p); RelayMag(s, p); return; }      // the others see her attack as hers (added 2026-12-22)      // the mag partner's own attack, not the owner's
+            TimedBlow(s, global::PsuServer.Generated.PlayerAction.Kind(p), (int)global::PsuServer.Generated.PlayerAction.Step(p));      // added 2026-12-29
             var weapon = BagFile.PpSpender(s.Character, global::PsuServer.Generated.PlayerAction.Kind(p), (int)global::PsuServer.Generated.PlayerAction.Step(p), s.GunDrawn, out int cost);
             var cast = BagFile.Casting(s.Character, global::PsuServer.Generated.PlayerAction.Kind(p), s.GunDrawn);
             if (cast != null) { s.Cast = cast; s.CastAt = DateTime.UtcNow; s.CastBy = BagFile.CastsLeft(s.Character, global::PsuServer.Generated.PlayerAction.Kind(p), s.GunDrawn); }
@@ -3221,7 +3251,7 @@ namespace PsuServer.Servers
             float x = R.F32(p, WhereAt), y = R.F32(p, WhereAt + 4), z = R.F32(p, WhereAt + 8);
             bool meseta = ItemAction.Arg2(p) == MesetaCategory;
             Ground g;
-            if (count < 1 || (meseta ? count > s.Character.Meseta : item == null || item.Equipped != 0 || count > item.Count || BagFile.IsFixed(item)))
+            if (count < 1 || (meseta ? count > s.Character.Meseta : item == null || item.Equipped != 0 || count > item.Count || BagFile.IsFixed(item) || WeeklyJobs.IsEarned((uint)item.Code) || ArmsShop.IsBound((uint)item.Code)))
             {
                 Log.Info(s.Character.Name + " can't drop " + (meseta ? "Meseta" : item?.Name ?? "slot " + ItemAction.Slot(p)) + " x" + count);
                 if (!SendBag(s)) Say(s, "Nothing was dropped. " + ShowsAfterTrip);
@@ -4441,6 +4471,38 @@ namespace PsuServer.Servers
             var online = new byte[MaxCards];
             for (int i = 0; i < cards.Count; i++) online[i] = 1;
             to.Conn.Send(PartnerOnline.Build(to.Gid, online));
+        }
+
+        /// <summary>
+        /// The game's own list of partner cards (1602; added 2026-12-30: 'It's only supposed to give out one then the player keeps it forever and it never says the message again'). Before a feeding ends the game looks there for the MAG (2Ah) and hands
+        /// her card over with its message if she is missing (8236CDB0, 823123C0); online the list is the server's to send, and it never was, so she was missing every time. A card that came just now stays out until the game has handed it over (1603).
+        /// The party menu's Partner Card page would show the row beside her card in our own list (1501), which is the one that invites her: it lists groups 0 to 4 (82327C90), so hers is none of them.
+        /// Sent once the game has loaded, not before: the handler reads the game's table of partners, which is there from the start of a session on (8231A758).
+        /// </summary>
+        public static void SendHeld(Session to)
+        {
+            if (to.Character == null) return;
+            to.Conn.Send(PartnersHeld.Build(to.Gid, HeldList(Storage.MagFights(to.Character) && !to.Character.MagCardNew, to.Character.MagName)));
+        }
+
+        const int HeldRows = 43, HeldRow = 8, HeldName = 0x40, HeldTail = HeldRows * HeldRow + 4 + 0x44;
+        const ushort MagCardNumber = 0x2A, UnlistedGroup = 0x7F;
+        const uint CardIsHeld = 1, CardMayCome = 2;
+
+        static byte[] HeldList(bool mag, string name)
+        {
+            var tail = new byte[HeldTail];
+            if (mag) { W.U16(tail, 0, MagCardNumber); W.U16(tail, 2, UnlistedGroup); W.U32(tail, 4, CardIsHeld | CardMayCome); W.U32(tail, HeldRows * HeldRow, 1); }
+            W.Utf16(tail, HeldRows * HeldRow + 4, name ?? "", HeldName);
+            return tail;
+        }
+
+        /// <summary>The game has handed the MAG's card over and said so (1603): from now on it is in the list.</summary>
+        public static void CardHandedOver(Session s, byte[] p)
+        {
+            if (s.Character == null || p.Length < PartnerGot.Size || PartnerGot.Number(p) != MagCardNumber || PartnerGot.Off(p) != 0 || !s.Character.MagCardNew) return;
+            s.Character.MagCardNew = false;
+            Log.Info(s.Character.Name + "'s game has handed over their mag's partner card");
         }
 
         /// <summary>The player block of 0201 and 0233.</summary>

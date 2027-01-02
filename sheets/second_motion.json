@@ -1,0 +1,9 @@
+{
+ "sheet": "second_motion",
+ "about": "A weapon's motion in the blow or shot, as AOTI plays it (added 2026-12-30: claws open and close, umbrellas open, barrels turn; Pretty Baton and Fraulein Rose show their effect only in the blow; a blow's effect ends with the blade's trail). on: 0 = SEGA's words back, every weapon only has its motion at rest. Only looks, no hits. The motions lie in the weapons' own files (tools/second_motion.py, a release of its own); without them nothing moves. After a change: tools/gen.py, tools/second_motion_test.py",
+ "on": 1,
+ "code_address": "0x8270D200",
+ "code_size": 2048,
+ "data_address": "0x8297C300",
+ "close_after": {"about": "A weapon that stays open closes so long after the last blow or shot, in 1/30 seconds, by its type (AOTI's table, PSUC.exe 89EFB8, byte 8)", "4": 25, "8": 25, "11": 25, "14": 24, "22": 20, "23": 2}
+}

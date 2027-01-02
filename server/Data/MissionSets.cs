@@ -18,8 +18,8 @@ namespace PsuServer.Data
         public const string List = " - Set";
         const int FloorSwitch = 5, EventSpot = 9, Wall = 10, Fence = 17, Door = 20, Terminal = 22, Key = 31, Turret = 43, Burst = 44, ScanSpot = 51, SeedFlower = 52, SeedCore = 54;
 
-        static readonly Dictionary<string, StoryScripts.Scene> sets = new Dictionary<string, StoryScripts.Scene>();      // block's place -> its objects
-        static readonly Dictionary<string, List<int>> starts = new Dictionary<string, List<int>>();                       // place -> flags on from the start
+        static volatile Dictionary<string, StoryScripts.Scene> sets = new Dictionary<string, StoryScripts.Scene>();      // block's place -> its objects
+        static volatile Dictionary<string, List<int>> starts = new Dictionary<string, List<int>>();                       // place -> flags on from the start
 
         /// <summary>A block's own set, by its place (not a layout's); null: none.</summary>
         public static StoryScripts.Scene At(string home) => home != null && sets.TryGetValue(home, out var s) ? s : null;
@@ -28,7 +28,7 @@ namespace PsuServer.Data
         public static List<int> FlagsAt(string home) => home != null && starts.TryGetValue(home, out var f) ? f : new List<int>();
         /// <summary>The tool everybody is lent while they are in the block's mission (the row's loan: an item code in hex; 0: none): the photon eraser for SEED cores. Added 2026-12-25.</summary>
         public static uint LoanAt(string home) => home != null && loans.TryGetValue(home, out uint code) ? code : 0;
-        static readonly Dictionary<string, uint> loans = new Dictionary<string, uint>();
+        static volatile Dictionary<string, uint> loans = new Dictionary<string, uint>();
         /// <summary>The name boards of a set that have words (their slot is the settings' +0x10).</summary>
         public static IEnumerable<Zones.LobbyObject> CaptionsAt(string home) => At(home)?.Objects.Where(o => !string.IsNullOrEmpty(o.Caption) && o.Params.Length > 0x10) ?? Enumerable.Empty<Zones.LobbyObject>();
 
@@ -38,7 +38,23 @@ namespace PsuServer.Data
         /// <summary>Reads a mission's list once its rows are on the server's tables.</summary>
         public static void Load(string name, List<Zones.Map> maps, MongoLite db)
         {
-            foreach (var row in db.All(name + List))
+            var rows = db.All(name + List);
+            if (rows.Count == 0) return;
+            lock (gate) { var s = new Dictionary<string, StoryScripts.Scene>(sets); var f = new Dictionary<string, List<int>>(starts); var l = new Dictionary<string, uint>(loans); Load(name, maps, rows, s, f, l); sets = s; starts = f; loans = l; }      // new tables, as a dungeon is made while others read them (added 2026-12-30)
+        }
+
+        static readonly object gate = new object();
+        /// <summary>A dungeon is over: its blocks' objects go (Dungeons, added 2026-12-30).</summary>
+        public static void Forget(IEnumerable<string> places)
+        {
+            var gone = places.Where(p => sets.ContainsKey(p) || starts.ContainsKey(p) || loans.ContainsKey(p)).ToList();
+            if (gone.Count == 0) return;
+            lock (gate) { sets = sets.Where(x => !gone.Contains(x.Key)).ToDictionary(x => x.Key, x => x.Value); starts = starts.Where(x => !gone.Contains(x.Key)).ToDictionary(x => x.Key, x => x.Value); loans = loans.Where(x => !gone.Contains(x.Key)).ToDictionary(x => x.Key, x => x.Value); }
+        }
+
+        static void Load(string name, List<Zones.Map> maps, List<Dictionary<string, object>> rows, Dictionary<string, StoryScripts.Scene> sets, Dictionary<string, List<int>> starts, Dictionary<string, uint> loans)
+        {
+            foreach (var row in rows)
             {
                 string id = ImportedMissions.Text(row, "_id");
                 try

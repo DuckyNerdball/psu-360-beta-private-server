@@ -6,9 +6,10 @@ namespace PsuServer.Generated
     {
         public const int On = 1;
         public const int Vehicle = 4;      // which vehicle's rider may shoot: 4 the airboard (Vehicles.Kinds)
+        public const int Angle = 135;      // degrees to each side of where the board heads within which somebody is aimed at. Sega's list takes 60 (8224967C); the user, 2026-12-30: 'we need to allow it to go bigger of a range from the player for left to right range'. 135 at most: as far as the nine aiming moves carry (120 and 15 more; tools/rider_gun_moves.py)
         public const int EarlyMs = 80;      // how much earlier than its pace the server still takes a shot: two may come closer together on the line than they were fired. Ours
         public const int ShotLivesMs = 2500;      // how long after a shot its hit may be reported. Ours
-        public const int Far = 220;      // units between board and creature a hit may be reported from: the game looks for targets up to 150 (822495C8), and both move meanwhile. Ours
+        public const int Far = 280;      // units between board and creature a hit may be reported from. The handgun reaches 155 (its own row; 821C8AC0), the machinegun 102; the board goes 112 a second, is told every 0.3 to 0.6 seconds, and the bullet flies a quarter second: 155 + 70 + 28, and room. Until 2026-12-30 220. The angle is not looked at
         public const int BlowHp = 10;      // what a creature's blow on a vehicle takes from its 100 HP. Ours: no number of Sega's was found (823C4DA0 takes a value the program leaves at 0)
         /// <summary>A gun that shoots from there: its type (the second byte of its code), whether it is a stream of bullets, the thirtieths of a second from one shot to the next (0: as its bullet says).</summary>
         public sealed class Gun { public int Type, Frames; public bool Stream; }

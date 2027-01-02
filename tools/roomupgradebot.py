@@ -164,7 +164,7 @@ print('counted: every item is somewhere once, and all the Meseta is there')
 
 # Clad 6's green door (block_doors.json clad-6-my-room): the game asks for the beta's room (0807), the player's own room comes
 a = json.load(open(os.path.join(FOLDER, SELLER + '.json'), encoding='utf-8'))
-a['Characters'][0].update(LastFieldMap='clad-6', Map='clad-6')
+a['Characters'][0].update(LastFieldMap='clad-6', Map='clad-6', Level=max(100, a['Characters'][0].get('Level') or 1))      # Clad 6 opens at level 100 (since 0.6.481)
 keep(SELLER, a)
 s = Guest(SELLER, field=True)
 assert s.map == 8116, s.map

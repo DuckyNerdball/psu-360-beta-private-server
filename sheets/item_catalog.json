@@ -1452,15 +1452,6 @@
    "source": "item00ValueData.ynr, the text files (tools/item_names.py), tools/item_catalog.py"
   },
   {
-   "id": "item-01190c03",
-   "item": "01190c03",
-   "name": "Un-named item",
-   "folder": "Weapons - Wands",
-   "price": 20000,
-   "sell": 13999,
-   "source": "item00ValueData.ynr, the text files (tools/item_names.py), tools/item_catalog.py"
-  },
-  {
    "id": "item-02010000",
    "item": "02010000",
    "name": "Carline",
@@ -7221,6 +7212,78 @@
    "source": "pspi_bullets.json; tools/pspi_bullets.py"
   },
   {
+   "id": "item-01190700",
+   "item": "01190700",
+   "name": "Delpi",
+   "folder": "Weapons - Wands",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-01190603",
+   "item": "01190603",
+   "name": "Shato",
+   "folder": "Weapons - Wands",
+   "price": 240000,
+   "sell": 167999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-01170603",
+   "item": "01170603",
+   "name": "Sonichi",
+   "folder": "Weapons - Machineguns",
+   "price": 240000,
+   "sell": 167999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-0d0a0b00",
+   "item": "0d0a0b00",
+   "name": "[B] Melan Knuckle",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 130000,
+   "sell": 12999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-0d0a2b00",
+   "item": "0d0a2b00",
+   "name": "[B] Rappy Tippies",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 5000,
+   "sell": 499,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-0d0c0800",
+   "item": "0d0c0800",
+   "name": "[B] Dallgunrod",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 80000,
+   "sell": 7999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-0d0c0e00",
+   "item": "0d0c0e00",
+   "name": "[B] Granahodora",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 130000,
+   "sell": 12999,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
+   "id": "item-01180203",
+   "item": "01180203",
+   "name": "Psycho Wand",
+   "folder": "Weapons - Rods",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+  },
+  {
    "id": "item-01010103",
    "item": "01010103",
    "name": "Ice Sword Lum",
@@ -12342,76 +12405,3145 @@
    "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-01190700",
-   "item": "01190700",
-   "name": "Delpi",
-   "folder": "Weapons - Wands",
-   "price": 1100000,
-   "sell": 88993,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "id": "item-010c0002",
+   "item": "010c0002",
+   "name": "Vi Dorre",
+   "folder": "Weapons - Whips",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-01190603",
-   "item": "01190603",
-   "name": "Shato",
-   "folder": "Weapons - Wands",
-   "price": 240000,
-   "sell": 167999,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "id": "item-010c0102",
+   "item": "010c0102",
+   "name": "Vi Budd",
+   "folder": "Weapons - Whips",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-01170603",
-   "item": "01170603",
-   "name": "Sonichi",
-   "folder": "Weapons - Machineguns",
-   "price": 240000,
-   "sell": 167999,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "id": "item-010c0202",
+   "item": "010c0202",
+   "name": "Vi Gudde",
+   "folder": "Weapons - Whips",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-0d0a0b00",
-   "item": "0d0a0b00",
-   "name": "[B] Melan Knuckle",
+   "id": "item-010c0302",
+   "item": "010c0302",
+   "name": "Vi Irra",
+   "folder": "Weapons - Whips",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010c0402",
+   "item": "010c0402",
+   "name": "Vi Orre",
+   "folder": "Weapons - Whips",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010c0403",
+   "item": "010c0403",
+   "name": "Vi Buc",
+   "folder": "Weapons - Whips",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010c0502",
+   "item": "010c0502",
+   "name": "Vi Bapp",
+   "folder": "Weapons - Whips",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010c0703",
+   "item": "010c0703",
+   "name": "Amore Rose",
+   "folder": "Weapons - Whips",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0001",
+   "item": "010d0001",
+   "name": "Beni-kunai",
+   "folder": "Weapons - Slicers",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0101",
+   "item": "010d0101",
+   "name": "Ai-kunai",
+   "folder": "Weapons - Slicers",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0201",
+   "item": "010d0201",
+   "name": "Hisu-kunai",
+   "folder": "Weapons - Slicers",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0301",
+   "item": "010d0301",
+   "name": "Kou-kunai",
+   "folder": "Weapons - Slicers",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0401",
+   "item": "010d0401",
+   "name": "Kara-kunai",
+   "folder": "Weapons - Slicers",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0403",
+   "item": "010d0403",
+   "name": "Kunaic",
+   "folder": "Weapons - Slicers",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0501",
+   "item": "010d0501",
+   "name": "Fuji-kunai",
+   "folder": "Weapons - Slicers",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010d0503",
+   "item": "010d0503",
+   "name": "Rappy Fan",
+   "folder": "Weapons - Slicers",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0101",
+   "item": "010f0101",
+   "name": "Bradanoh",
+   "folder": "Weapons - Shotguns",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0201",
+   "item": "010f0201",
+   "name": "Ryokadanoh",
+   "folder": "Weapons - Shotguns",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0301",
+   "item": "010f0301",
+   "name": "Higredanoh",
+   "folder": "Weapons - Shotguns",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0401",
+   "item": "010f0401",
+   "name": "Anzadanoh",
+   "folder": "Weapons - Shotguns",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0501",
+   "item": "010f0501",
+   "name": "Suzakidanoh",
+   "folder": "Weapons - Shotguns",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100100",
+   "item": "01100100",
+   "name": "Arrowshooter",
+   "folder": "Weapons - Longbows",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100200",
+   "item": "01100200",
+   "name": "Tillarc",
+   "folder": "Weapons - Longbows",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100300",
+   "item": "01100300",
+   "name": "Bowgency",
+   "folder": "Weapons - Longbows",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100400",
+   "item": "01100400",
+   "name": "Lumars",
+   "folder": "Weapons - Longbows",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100500",
+   "item": "01100500",
+   "name": "Izooka",
+   "folder": "Weapons - Longbows",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180100",
+   "item": "01180100",
+   "name": "Helixen",
+   "folder": "Weapons - Rods",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180101",
+   "item": "01180101",
+   "name": "Ulrod",
+   "folder": "Weapons - Rods",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180200",
+   "item": "01180200",
+   "name": "Luciel",
+   "folder": "Weapons - Rods",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180300",
+   "item": "01180300",
+   "name": "Strega",
+   "folder": "Weapons - Rods",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180400",
+   "item": "01180400",
+   "name": "Malgisa",
+   "folder": "Weapons - Rods",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180500",
+   "item": "01180500",
+   "name": "Viedima",
+   "folder": "Weapons - Rods",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0001",
+   "item": "011a0001",
+   "name": "Nakon",
+   "folder": "Weapons - T-Mags",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0100",
+   "item": "011a0100",
+   "name": "Gipit",
+   "folder": "Weapons - T-Mags",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0101",
+   "item": "011a0101",
+   "name": "Shibakon",
+   "folder": "Weapons - T-Mags",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0200",
+   "item": "011a0200",
+   "name": "Rapit",
+   "folder": "Weapons - T-Mags",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0201",
+   "item": "011a0201",
+   "name": "Kusakon",
+   "folder": "Weapons - T-Mags",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0300",
+   "item": "011a0300",
+   "name": "Girapit",
+   "folder": "Weapons - T-Mags",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0301",
+   "item": "011a0301",
+   "name": "Nahakon",
+   "folder": "Weapons - T-Mags",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0400",
+   "item": "011a0400",
+   "name": "Gorapit",
+   "folder": "Weapons - T-Mags",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0401",
+   "item": "011a0401",
+   "name": "Ryulikon",
+   "folder": "Weapons - T-Mags",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0500",
+   "item": "011a0500",
+   "name": "Rogapit",
+   "folder": "Weapons - T-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0501",
+   "item": "011a0501",
+   "name": "Ramlakon",
+   "folder": "Weapons - T-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0002",
+   "item": "011b0002",
+   "name": "Shag Shij",
+   "folder": "Weapons - R-Mags",
+   "price": 250,
+   "sell": 174,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0100",
+   "item": "011b0100",
+   "name": "Giduke",
+   "folder": "Weapons - R-Mags",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0102",
+   "item": "011b0102",
+   "name": "Shag Hodda",
+   "folder": "Weapons - R-Mags",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0200",
+   "item": "011b0200",
+   "name": "Raduke",
+   "folder": "Weapons - R-Mags",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0202",
+   "item": "011b0202",
+   "name": "Shag Hagg",
+   "folder": "Weapons - R-Mags",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0300",
+   "item": "011b0300",
+   "name": "Giraduke",
+   "folder": "Weapons - R-Mags",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0302",
+   "item": "011b0302",
+   "name": "Shag Azza",
+   "folder": "Weapons - R-Mags",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0400",
+   "item": "011b0400",
+   "name": "Goraduke",
+   "folder": "Weapons - R-Mags",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0402",
+   "item": "011b0402",
+   "name": "Shag Zazza",
+   "folder": "Weapons - R-Mags",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0500",
+   "item": "011b0500",
+   "name": "Rogaduke",
+   "folder": "Weapons - R-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0502",
+   "item": "011b0502",
+   "name": "Shag Omur",
+   "folder": "Weapons - R-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010203",
+   "item": "01010203",
+   "name": "Ice Sword Pi",
+   "folder": "Weapons - Swords",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010303",
+   "item": "01010303",
+   "name": "Ice Sword Mil",
+   "folder": "Weapons - Swords",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010701",
+   "item": "01010701",
+   "name": "Haktora",
+   "folder": "Weapons - Swords",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010702",
+   "item": "01010702",
+   "name": "Soda Hazzo",
+   "folder": "Weapons - Swords",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0000",
+   "item": "0d0a0000",
+   "name": "[B] Soda Hazzo",
    "folder": "Synthesis Boards - Melee Weapons",
-   "price": 130000,
-   "sell": 12999,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-0d0a2b00",
-   "item": "0d0a2b00",
-   "name": "[B] Rappy Tippies",
+   "id": "item-01010801",
+   "item": "01010801",
+   "name": "Shuzak",
+   "folder": "Weapons - Swords",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010802",
+   "item": "01010802",
+   "name": "Soda Joggi",
+   "folder": "Weapons - Swords",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0100",
+   "item": "0d0a0100",
+   "name": "[B] Soda Joggi",
    "folder": "Synthesis Boards - Melee Weapons",
-   "price": 5000,
-   "sell": 499,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-0d0c0800",
-   "item": "0d0c0800",
-   "name": "[B] Dallgunrod",
-   "folder": "Synthesis Boards - Technique Weapons",
+   "id": "item-01010901",
+   "item": "01010901",
+   "name": "Aoryu",
+   "folder": "Weapons - Swords",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010902",
+   "item": "01010902",
+   "name": "Soda Riban",
+   "folder": "Weapons - Swords",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0200",
+   "item": "0d0a0200",
+   "name": "[B] Soda Riban",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01010c03",
+   "item": "01010c03",
+   "name": "Soda Hazzoc",
+   "folder": "Weapons - Swords",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0300",
+   "item": "0d0a0300",
+   "name": "[B] Soda Hazzoc",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01020701",
+   "item": "01020701",
+   "name": "Gotsdacle",
+   "folder": "Weapons - Knuckles",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0800",
+   "item": "0d0a0800",
+   "name": "[B] Gotsdacle",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01020801",
+   "item": "01020801",
+   "name": "Grentacle",
+   "folder": "Weapons - Knuckles",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0900",
+   "item": "0d0a0900",
+   "name": "[B] Grentacle",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01020803",
+   "item": "01020803",
+   "name": "Brebacruc",
+   "folder": "Weapons - Knuckles",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0a00",
+   "item": "0d0a0a00",
+   "name": "[B] Brebacruc",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01020a03",
+   "item": "01020a03",
+   "name": "Sacred Dusters",
+   "folder": "Weapons - Knuckles",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01020b03",
+   "item": "01020b03",
+   "name": "Rocket Punchers",
+   "folder": "Weapons - Knuckles",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01030701",
+   "item": "01030701",
+   "name": "Futsnata",
+   "folder": "Weapons - Spears",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0d00",
+   "item": "0d0a0d00",
+   "name": "[B] Futsnata",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01030703",
+   "item": "01030703",
+   "name": "Muktengekic",
+   "folder": "Weapons - Spears",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01030801",
+   "item": "01030801",
+   "name": "Gatranata",
+   "folder": "Weapons - Spears",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a0e00",
+   "item": "0d0a0e00",
+   "name": "[B] Gatranata",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01030903",
+   "item": "01030903",
+   "name": "Gungnatac",
+   "folder": "Weapons - Spears",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1000",
+   "item": "0d0a1000",
+   "name": "[B] Gungnatac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01030a03",
+   "item": "01030a03",
+   "name": "Gekitsnatac",
+   "folder": "Weapons - Spears",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1100",
+   "item": "0d0a1100",
+   "name": "[B] Gekitsnatac",
+   "folder": "Synthesis Boards - Melee Weapons",
    "price": 80000,
    "sell": 7999,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-0d0c0e00",
-   "item": "0d0c0e00",
-   "name": "[B] Granahodora",
-   "folder": "Synthesis Boards - Technique Weapons",
-   "price": 130000,
-   "sell": 12999,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "id": "item-01030b03",
+   "item": "01030b03",
+   "name": "Halva Rafagga",
+   "folder": "Weapons - Spears",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
   },
   {
-   "id": "item-01180203",
-   "item": "01180203",
-   "name": "Psycho Wand",
+   "id": "item-01030c03",
+   "item": "01030c03",
+   "name": "Halva Tubola",
+   "folder": "Weapons - Spears",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01030d03",
+   "item": "01030d03",
+   "name": "Halva Tornado",
+   "folder": "Weapons - Spears",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040603",
+   "item": "01040603",
+   "name": "Ohsobrac",
+   "folder": "Weapons - Double Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1600",
+   "item": "0d0a1600",
+   "name": "[B] Ohsobrac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040701",
+   "item": "01040701",
+   "name": "Hodrisobra",
+   "folder": "Weapons - Double Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1300",
+   "item": "0d0a1300",
+   "name": "[B] Hodrisobra",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040703",
+   "item": "01040703",
+   "name": "Raikasobrac",
+   "folder": "Weapons - Double Sabers",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1700",
+   "item": "0d0a1700",
+   "name": "[B] Raikasobrac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040801",
+   "item": "01040801",
+   "name": "Yoakisobra",
+   "folder": "Weapons - Double Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1400",
+   "item": "0d0a1400",
+   "name": "[B] Yoakisobra",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040803",
+   "item": "01040803",
+   "name": "Vivienne",
+   "folder": "Weapons - Double Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040903",
+   "item": "01040903",
+   "name": "Double Cannon",
+   "folder": "Weapons - Double Sabers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040a03",
+   "item": "01040a03",
+   "name": "Girasole",
+   "folder": "Weapons - Double Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040b03",
+   "item": "01040b03",
+   "name": "Demolition Comet",
+   "folder": "Weapons - Double Sabers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040c03",
+   "item": "01040c03",
+   "name": "Pretty Baton",
+   "folder": "Weapons - Double Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01040d03",
+   "item": "01040d03",
+   "name": "Fraulein Rose",
+   "folder": "Weapons - Double Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050603",
+   "item": "01050603",
+   "name": "Matohonoc",
+   "folder": "Weapons - Axes",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1c00",
+   "item": "0d0a1c00",
+   "name": "[B] Matohonoc",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050701",
+   "item": "01050701",
+   "name": "Hadernoh",
+   "folder": "Weapons - Axes",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1900",
+   "item": "0d0a1900",
+   "name": "[B] Hadernoh",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050703",
+   "item": "01050703",
+   "name": "Okanoc",
+   "folder": "Weapons - Axes",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1d00",
+   "item": "0d0a1d00",
+   "name": "[B] Okanoc",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050801",
+   "item": "01050801",
+   "name": "Bragnoh",
+   "folder": "Weapons - Axes",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a1a00",
+   "item": "0d0a1a00",
+   "name": "[B] Bragnoh",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050803",
+   "item": "01050803",
+   "name": "Roasted Rare",
+   "folder": "Weapons - Axes",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050903",
+   "item": "01050903",
+   "name": "Roasted Medium",
+   "folder": "Weapons - Axes",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050a03",
+   "item": "01050a03",
+   "name": "Roasted Welldone",
+   "folder": "Weapons - Axes",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050b03",
+   "item": "01050b03",
+   "name": "Lollipop",
+   "folder": "Weapons - Axes",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050c03",
+   "item": "01050c03",
+   "name": "Bil De Horn Axe",
+   "folder": "Weapons - Axes",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01050d03",
+   "item": "01050d03",
+   "name": "Morat Machinas",
+   "folder": "Weapons - Axes",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060702",
+   "item": "01060702",
+   "name": "Alseva Bonga",
+   "folder": "Weapons - Twin Sabers",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060703",
+   "item": "01060703",
+   "name": "Two-Headed Ragnuc",
+   "folder": "Weapons - Twin Sabers",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060801",
+   "item": "01060801",
+   "name": "Ryo-Surdoh",
+   "folder": "Weapons - Twin Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2000",
+   "item": "0d0a2000",
+   "name": "[B] Ryo-Surdoh",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060802",
+   "item": "01060802",
+   "name": "Alseva Borga",
+   "folder": "Weapons - Twin Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060901",
+   "item": "01060901",
+   "name": "Ryo-Juriba",
+   "folder": "Weapons - Twin Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2100",
+   "item": "0d0a2100",
+   "name": "[B] Ryo-Juriba",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060902",
+   "item": "01060902",
+   "name": "Alseva Borega",
+   "folder": "Weapons - Twin Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060c03",
+   "item": "01060c03",
+   "name": "Ryo-Sabedoc",
+   "folder": "Weapons - Twin Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2200",
+   "item": "0d0a2200",
+   "name": "[B] Ryo-Sabedoc",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01060d03",
+   "item": "01060d03",
+   "name": "Tiga De Ragac",
+   "folder": "Weapons - Twin Sabers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2300",
+   "item": "0d0a2300",
+   "name": "[B] Tiga De Ragac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070800",
+   "item": "01070800",
+   "name": "Dark Strauss",
+   "folder": "Weapons - Twin Daggers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2800",
+   "item": "0d0a2800",
+   "name": "[B] Dark Strauss",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070803",
+   "item": "01070803",
+   "name": "Dual Streac",
+   "folder": "Weapons - Twin Daggers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2a00",
+   "item": "0d0a2a00",
+   "name": "[B] Dual Streac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070900",
+   "item": "01070900",
+   "name": "Lumiess Blau",
+   "folder": "Weapons - Twin Daggers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2900",
+   "item": "0d0a2900",
+   "name": "[B] Lumiess Blau",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070a03",
+   "item": "01070a03",
+   "name": "Al Tippies",
+   "folder": "Weapons - Twin Daggers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2c00",
+   "item": "0d0a2c00",
+   "name": "[B] Al Tippies",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070b03",
+   "item": "01070b03",
+   "name": "Amore Tippies",
+   "folder": "Weapons - Twin Daggers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2d00",
+   "item": "0d0a2d00",
+   "name": "[B] Amore Tippies",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070c03",
+   "item": "01070c03",
+   "name": "Twin Diska",
+   "folder": "Weapons - Twin Daggers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01070d03",
+   "item": "01070d03",
+   "name": "Double Slasher",
+   "folder": "Weapons - Twin Daggers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080702",
+   "item": "01080702",
+   "name": "Arza Bogoda",
+   "folder": "Weapons - Twin Claws",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a2f00",
+   "item": "0d0a2f00",
+   "name": "[B] Arza Bogoda",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080802",
+   "item": "01080802",
+   "name": "Arza Garbot",
+   "folder": "Weapons - Twin Claws",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3000",
+   "item": "0d0a3000",
+   "name": "[B] Arza Garbot",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080803",
+   "item": "01080803",
+   "name": "Arza Breboac",
+   "folder": "Weapons - Twin Claws",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3100",
+   "item": "0d0a3100",
+   "name": "[B] Arza Breboac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080903",
+   "item": "01080903",
+   "name": "Twin Falclaws",
+   "folder": "Weapons - Twin Claws",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3200",
+   "item": "0d0a3200",
+   "name": "[B] Twin Falclaws",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080a03",
+   "item": "01080a03",
+   "name": "Twin Neiclaws",
+   "folder": "Weapons - Twin Claws",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3300",
+   "item": "0d0a3300",
+   "name": "[B] Twin Neiclaws",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080b03",
+   "item": "01080b03",
+   "name": "Daylight Scar",
+   "folder": "Weapons - Twin Claws",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01080c03",
+   "item": "01080c03",
+   "name": "Vanda Claws",
+   "folder": "Weapons - Twin Claws",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090702",
+   "item": "01090702",
+   "name": "Seva Bonga",
+   "folder": "Weapons - Sabers",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090801",
+   "item": "01090801",
+   "name": "Masamunera",
+   "folder": "Weapons - Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3600",
+   "item": "0d0a3600",
+   "name": "[B] Masamunera",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090802",
+   "item": "01090802",
+   "name": "Seva Borga",
+   "folder": "Weapons - Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090901",
+   "item": "01090901",
+   "name": "Kusanagira",
+   "folder": "Weapons - Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3700",
+   "item": "0d0a3700",
+   "name": "[B] Kusanagira",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090902",
+   "item": "01090902",
+   "name": "Seva Borega",
+   "folder": "Weapons - Sabers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090c03",
+   "item": "01090c03",
+   "name": "Murasamerac",
+   "folder": "Weapons - Sabers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3800",
+   "item": "0d0a3800",
+   "name": "[B] Murasamerac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01090d00",
+   "item": "01090d00",
+   "name": "Tiga Ragan",
+   "folder": "Weapons - Sabers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3400",
+   "item": "0d0a3400",
+   "name": "[B] Tiga Ragan",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0800",
+   "item": "010a0800",
+   "name": "Dark Straal",
+   "folder": "Weapons - Daggers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3e00",
+   "item": "0d0a3e00",
+   "name": "[B] Dark Straal",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0803",
+   "item": "010a0803",
+   "name": "Rapid Streac",
+   "folder": "Weapons - Daggers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4000",
+   "item": "0d0a4000",
+   "name": "[B] Rapid Streac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0900",
+   "item": "010a0900",
+   "name": "Blumier",
+   "folder": "Weapons - Daggers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a3f00",
+   "item": "0d0a3f00",
+   "name": "[B] Blumier",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0903",
+   "item": "010a0903",
+   "name": "Rappy Tip",
+   "folder": "Weapons - Daggers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4100",
+   "item": "0d0a4100",
+   "name": "[B] Rappy Tip",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0a03",
+   "item": "010a0a03",
+   "name": "Al Tip",
+   "folder": "Weapons - Daggers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4200",
+   "item": "0d0a4200",
+   "name": "[B] Al Tip",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0b03",
+   "item": "010a0b03",
+   "name": "Amore Tip",
+   "folder": "Weapons - Daggers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4300",
+   "item": "0d0a4300",
+   "name": "[B] Amore Tip",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0c03",
+   "item": "010a0c03",
+   "name": "Diska",
+   "folder": "Weapons - Daggers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010a0d03",
+   "item": "010a0d03",
+   "name": "Diska Slasher",
+   "folder": "Weapons - Daggers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010b0403",
+   "item": "010b0403",
+   "name": "Zaks Brebac",
+   "folder": "Weapons - Claws",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4700",
+   "item": "0d0a4700",
+   "name": "[B] Zaks Brebac",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010b0702",
+   "item": "010b0702",
+   "name": "Zaks Bogoda",
+   "folder": "Weapons - Claws",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4500",
+   "item": "0d0a4500",
+   "name": "[B] Zaks Bogoda",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010b0703",
+   "item": "010b0703",
+   "name": "Vanda Claw",
+   "folder": "Weapons - Claws",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010b0802",
+   "item": "010b0802",
+   "name": "Zaks Gabot",
+   "folder": "Weapons - Claws",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0a4600",
+   "item": "0d0a4600",
+   "name": "[B] Zaks Gabot",
+   "folder": "Synthesis Boards - Melee Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0603",
+   "item": "010e0603",
+   "name": "Haktsurahoc",
+   "folder": "Weapons - Rifles",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b0400",
+   "item": "0d0b0400",
+   "name": "[B] Haktsurahoc",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0701",
+   "item": "010e0701",
+   "name": "Kaurasuhoh",
+   "folder": "Weapons - Rifles",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b0100",
+   "item": "0d0b0100",
+   "name": "[B] Kaurasuhoh",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0703",
+   "item": "010e0703",
+   "name": "Mizurakihoc",
+   "folder": "Weapons - Rifles",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b0500",
+   "item": "0d0b0500",
+   "name": "[B] Mizurakihoc",
+   "folder": "Synthesis Boards - Guns",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0801",
+   "item": "010e0801",
+   "name": "Kiujibahoh",
+   "folder": "Weapons - Rifles",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b0200",
+   "item": "0d0b0200",
+   "name": "[B] Kiujibahoh",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0803",
+   "item": "010e0803",
+   "name": "Edel Fucil",
+   "folder": "Weapons - Rifles",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b0600",
+   "item": "0d0b0600",
+   "name": "[B] Edel Fucil",
+   "folder": "Synthesis Boards - Guns",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0a03",
+   "item": "010e0a03",
+   "name": "Black Meteora",
+   "folder": "Weapons - Rifles",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0b03",
+   "item": "010e0b03",
+   "name": "White Meteora",
+   "folder": "Weapons - Rifles",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0c03",
+   "item": "010e0c03",
+   "name": "Crimson Nova",
+   "folder": "Weapons - Rifles",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010e0d03",
+   "item": "010e0d03",
+   "name": "Bringer Rifle",
+   "folder": "Weapons - Rifles",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0503",
+   "item": "010f0503",
+   "name": "Sandanoc",
+   "folder": "Weapons - Shotguns",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-010f0903",
+   "item": "010f0903",
+   "name": "Final Impact",
+   "folder": "Weapons - Shotguns",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100703",
+   "item": "01100703",
+   "name": "Longboc",
+   "folder": "Weapons - Longbows",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100803",
+   "item": "01100803",
+   "name": "Edel Arrow",
+   "folder": "Weapons - Longbows",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b1900",
+   "item": "0d0b1900",
+   "name": "[B] Edel Arrow",
+   "folder": "Synthesis Boards - Guns",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100903",
+   "item": "01100903",
+   "name": "Velos Escudo",
+   "folder": "Weapons - Longbows",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01100a03",
+   "item": "01100a03",
+   "name": "Vapas Shooter",
+   "folder": "Weapons - Longbows",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110603",
+   "item": "01110603",
+   "name": "Blanc Grenadoc",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b1d00",
+   "item": "0d0b1d00",
+   "name": "[B] Blanc Grenadoc",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110700",
+   "item": "01110700",
+   "name": "Bomber Noir",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b1b00",
+   "item": "0d0b1b00",
+   "name": "[B] Bomber Noir",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110800",
+   "item": "01110800",
+   "name": "Azul Fire",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b1c00",
+   "item": "0d0b1c00",
+   "name": "[B] Azul Fire",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110803",
+   "item": "01110803",
+   "name": "Tippo Rabna",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110903",
+   "item": "01110903",
+   "name": "Tippo Nazra",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110a03",
+   "item": "01110a03",
+   "name": "Tippo Dogma",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01110b03",
+   "item": "01110b03",
+   "name": "Inferno Bazooka",
+   "folder": "Weapons - Grenade Launchers",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01120503",
+   "item": "01120503",
+   "name": "Kouhakanoc",
+   "folder": "Weapons - Laser Cannons",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2300",
+   "item": "0d0b2300",
+   "name": "[B] Kouhakanoc",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01120603",
+   "item": "01120603",
+   "name": "Ryusaikanoc",
+   "folder": "Weapons - Laser Cannons",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2400",
+   "item": "0d0b2400",
+   "name": "[B] Ryusaikanoc",
+   "folder": "Synthesis Boards - Guns",
+   "price": 80000,
+   "sell": 7999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01120701",
+   "item": "01120701",
+   "name": "Shinhakanoh",
+   "folder": "Weapons - Laser Cannons",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2000",
+   "item": "0d0b2000",
+   "name": "[B] Shinhakanoh",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01120703",
+   "item": "01120703",
+   "name": "Nug-2000 Bazooka",
+   "folder": "Weapons - Laser Cannons",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01120801",
+   "item": "01120801",
+   "name": "Raihakanoh",
+   "folder": "Weapons - Laser Cannons",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2100",
+   "item": "0d0b2100",
+   "name": "[B] Raihakanoh",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01120803",
+   "item": "01120803",
+   "name": "Laser Pannon",
+   "folder": "Weapons - Laser Cannons",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130103",
+   "item": "01130103",
+   "name": "Twin Real H.gun G",
+   "folder": "Weapons - Twin Handguns",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130701",
+   "item": "01130701",
+   "name": "Ryo-Komatore",
+   "folder": "Weapons - Twin Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2600",
+   "item": "0d0b2600",
+   "name": "[B] Ryo-Komatore",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130702",
+   "item": "01130702",
+   "name": "Arb Biso",
+   "folder": "Weapons - Twin Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2900",
+   "item": "0d0b2900",
+   "name": "[B] Arb Biso",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130801",
+   "item": "01130801",
+   "name": "Ryo-Bisotore",
+   "folder": "Weapons - Twin Handguns",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2700",
+   "item": "0d0b2700",
+   "name": "[B] Ryo-Bisotore",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130802",
+   "item": "01130802",
+   "name": "Arb Boa",
+   "folder": "Weapons - Twin Handguns",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2a00",
+   "item": "0d0b2a00",
+   "name": "[B] Arb Boa",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130903",
+   "item": "01130903",
+   "name": "Ryo-Bimtorec",
+   "folder": "Weapons - Twin Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2b00",
+   "item": "0d0b2b00",
+   "name": "[B] Ryo-Bimtorec",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130a03",
+   "item": "01130a03",
+   "name": "Arb Maganac",
+   "folder": "Weapons - Twin Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2c00",
+   "item": "0d0b2c00",
+   "name": "[B] Arb Maganac",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130b03",
+   "item": "01130b03",
+   "name": "Twin Varista",
+   "folder": "Weapons - Twin Handguns",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2d00",
+   "item": "0d0b2d00",
+   "name": "[B] Twin Varista",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01130c03",
+   "item": "01130c03",
+   "name": "Twin Ruby Bullet",
+   "folder": "Weapons - Twin Handguns",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b2e00",
+   "item": "0d0b2e00",
+   "name": "[B] Twin Ruby Bullet",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140701",
+   "item": "01140701",
+   "name": "Komatore",
+   "folder": "Weapons - Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3100",
+   "item": "0d0b3100",
+   "name": "[B] Komatore",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140702",
+   "item": "01140702",
+   "name": "B'duki Biso",
+   "folder": "Weapons - Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3400",
+   "item": "0d0b3400",
+   "name": "[B] B'duki Biso",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140801",
+   "item": "01140801",
+   "name": "Bisotore",
+   "folder": "Weapons - Handguns",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3200",
+   "item": "0d0b3200",
+   "name": "[B] Bisotore",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140802",
+   "item": "01140802",
+   "name": "B'duki Boa",
+   "folder": "Weapons - Handguns",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3500",
+   "item": "0d0b3500",
+   "name": "[B] B'duki Boa",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140903",
+   "item": "01140903",
+   "name": "Bimtorec",
+   "folder": "Weapons - Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3600",
+   "item": "0d0b3600",
+   "name": "[B] Bimtorec",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140a03",
+   "item": "01140a03",
+   "name": "B'duki Maganac",
+   "folder": "Weapons - Handguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3700",
+   "item": "0d0b3700",
+   "name": "[B] B'duki Maganac",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01140c03",
+   "item": "01140c03",
+   "name": "Guld",
+   "folder": "Weapons - Handguns",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3900",
+   "item": "0d0b3900",
+   "name": "[B] Guld",
+   "folder": "Synthesis Boards - Guns",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01150403",
+   "item": "01150403",
+   "name": "Yurasogic",
+   "folder": "Weapons - Crossbows",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3f00",
+   "item": "0d0b3f00",
+   "name": "[B] Yurasogic",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01150503",
+   "item": "01150503",
+   "name": "Drill Launcher",
+   "folder": "Weapons - Crossbows",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01150603",
+   "item": "01150603",
+   "name": "Din De Bel",
+   "folder": "Weapons - Crossbows",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01150701",
+   "item": "01150701",
+   "name": "Kokrosoki",
+   "folder": "Weapons - Crossbows",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3d00",
+   "item": "0d0b3d00",
+   "name": "[B] Kokrosoki",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01150703",
+   "item": "01150703",
+   "name": "Kaiser Viera",
+   "folder": "Weapons - Crossbows",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01150801",
+   "item": "01150801",
+   "name": "Aikasoki",
+   "folder": "Weapons - Crossbows",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b3e00",
+   "item": "0d0b3e00",
+   "name": "[B] Aikasoki",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01160403",
+   "item": "01160403",
+   "name": "Card Fantec",
+   "folder": "Weapons - Cards",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4300",
+   "item": "0d0b4300",
+   "name": "[B] Card Fantec",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01160503",
+   "item": "01160503",
+   "name": "Cadianna",
+   "folder": "Weapons - Cards",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01160603",
+   "item": "01160603",
+   "name": "Primera Fiore",
+   "folder": "Weapons - Cards",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01160700",
+   "item": "01160700",
+   "name": "Card Regina",
+   "folder": "Weapons - Cards",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4100",
+   "item": "0d0b4100",
+   "name": "[B] Card Regina",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01160800",
+   "item": "01160800",
+   "name": "Card Regas",
+   "folder": "Weapons - Cards",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4200",
+   "item": "0d0b4200",
+   "name": "[B] Card Regas",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01170702",
+   "item": "01170702",
+   "name": "Magga Draga",
+   "folder": "Weapons - Machineguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4600",
+   "item": "0d0b4600",
+   "name": "[B] Magga Draga",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01170703",
+   "item": "01170703",
+   "name": "Germinus Ganuc",
+   "folder": "Weapons - Machineguns",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4900",
+   "item": "0d0b4900",
+   "name": "[B] Germinus Ganuc",
+   "folder": "Synthesis Boards - Guns",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01170802",
+   "item": "01170802",
+   "name": "Magga Guin",
+   "folder": "Weapons - Machineguns",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4700",
+   "item": "0d0b4700",
+   "name": "[B] Magga Guin",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01170903",
+   "item": "01170903",
+   "name": "Magana Revolta",
+   "folder": "Weapons - Machineguns",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180803",
+   "item": "01180803",
+   "name": "Roc",
+   "folder": "Weapons - Rods",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01180d03",
+   "item": "01180d03",
+   "name": "Caduceus",
    "folder": "Weapons - Rods",
    "price": 1100000,
    "sell": 88993,
-   "source": "aoti_weapons.json; tools/aoti_weapons.py"
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190800",
+   "item": "01190800",
+   "name": "Serdote",
+   "folder": "Weapons - Wands",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0c0d00",
+   "item": "0d0c0d00",
+   "name": "[B] Serdote",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0003",
+   "item": "011a0003",
+   "name": "Pitoc",
+   "folder": "Weapons - T-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0103",
+   "item": "011a0103",
+   "name": "Pegic",
+   "folder": "Weapons - T-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0203",
+   "item": "011a0203",
+   "name": "Doric",
+   "folder": "Weapons - T-Mags",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0303",
+   "item": "011a0303",
+   "name": "Conic",
+   "folder": "Weapons - T-Mags",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0403",
+   "item": "011a0403",
+   "name": "Delpic",
+   "folder": "Weapons - T-Mags",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0601",
+   "item": "011a0601",
+   "name": "Jinjin",
+   "folder": "Weapons - T-Mags",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0603",
+   "item": "011a0603",
+   "name": "Pushan",
+   "folder": "Weapons - T-Mags",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0700",
+   "item": "011a0700",
+   "name": "Pegita",
+   "folder": "Weapons - T-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0c1900",
+   "item": "0d0c1900",
+   "name": "[B] Pegita",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0701",
+   "item": "011a0701",
+   "name": "Kabjinjin",
+   "folder": "Weapons - T-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0703",
+   "item": "011a0703",
+   "name": "Koncuc",
+   "folder": "Weapons - T-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0800",
+   "item": "011a0800",
+   "name": "Ranpegi",
+   "folder": "Weapons - T-Mags",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0c1a00",
+   "item": "0d0c1a00",
+   "name": "[B] Ranpegi",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0801",
+   "item": "011a0801",
+   "name": "Ogjinjin",
+   "folder": "Weapons - T-Mags",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0803",
+   "item": "011a0803",
+   "name": "Dadajinjic",
+   "folder": "Weapons - T-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0901",
+   "item": "011a0901",
+   "name": "Okikudohg",
+   "folder": "Weapons - T-Mags",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0903",
+   "item": "011a0903",
+   "name": "Pannon Madog",
+   "folder": "Weapons - T-Mags",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0a03",
+   "item": "011a0a03",
+   "name": "Koltova Madog",
+   "folder": "Weapons - T-Mags",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0b03",
+   "item": "011a0b03",
+   "name": "Lunga Madog",
+   "folder": "Weapons - T-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0c03",
+   "item": "011a0c03",
+   "name": "Kakwane Madog",
+   "folder": "Weapons - T-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011a0d03",
+   "item": "011a0d03",
+   "name": "Rappy Madog",
+   "folder": "Weapons - T-Mags",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0003",
+   "item": "011b0003",
+   "name": "Rogadukuc",
+   "folder": "Weapons - R-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0103",
+   "item": "011b0103",
+   "name": "Graldikuc",
+   "folder": "Weapons - R-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0203",
+   "item": "011b0203",
+   "name": "Ebrozikuc",
+   "folder": "Weapons - R-Mags",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0303",
+   "item": "011b0303",
+   "name": "Fraudukuc",
+   "folder": "Weapons - R-Mags",
+   "price": 750000,
+   "sell": 95503,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0403",
+   "item": "011b0403",
+   "name": "Elsralac",
+   "folder": "Weapons - R-Mags",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0503",
+   "item": "011b0503",
+   "name": "Preta",
+   "folder": "Weapons - R-Mags",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0602",
+   "item": "011b0602",
+   "name": "Shag Hodogg",
+   "folder": "Weapons - R-Mags",
+   "price": 70000,
+   "sell": 48999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0700",
+   "item": "011b0700",
+   "name": "Galdike",
+   "folder": "Weapons - R-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b5100",
+   "item": "0d0b5100",
+   "name": "[B] Galdike",
+   "folder": "Synthesis Boards - Rods & Wands",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0702",
+   "item": "011b0702",
+   "name": "Shag Goagg",
+   "folder": "Weapons - R-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0703",
+   "item": "011b0703",
+   "name": "Shaguc",
+   "folder": "Weapons - R-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0800",
+   "item": "011b0800",
+   "name": "Graldike",
+   "folder": "Weapons - R-Mags",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b5200",
+   "item": "0d0b5200",
+   "name": "[B] Graldike",
+   "folder": "Synthesis Boards - Rods & Wands",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0802",
+   "item": "011b0802",
+   "name": "Shag Hejiz",
+   "folder": "Weapons - R-Mags",
+   "price": 270000,
+   "sell": 188999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0803",
+   "item": "011b0803",
+   "name": "Shag Hoc",
+   "folder": "Weapons - R-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0903",
+   "item": "011b0903",
+   "name": "Mark III",
+   "folder": "Weapons - R-Mags",
+   "price": 2800,
+   "sell": 1959,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0a03",
+   "item": "011b0a03",
+   "name": "Master System",
+   "folder": "Weapons - R-Mags",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0b03",
+   "item": "011b0b03",
+   "name": "Genesis",
+   "folder": "Weapons - R-Mags",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0c03",
+   "item": "011b0c03",
+   "name": "Sega Saturn",
+   "folder": "Weapons - R-Mags",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-011b0d03",
+   "item": "011b0d03",
+   "name": "Dreamcast",
+   "folder": "Weapons - R-Mags",
+   "price": 520000,
+   "sell": 65496,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01170902",
+   "item": "01170902",
+   "name": "Magga S'binac",
+   "folder": "Weapons - Machineguns",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0b4800",
+   "item": "0d0b4800",
+   "name": "[B] Magga S'binac",
+   "folder": "Synthesis Boards - Guns",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190900",
+   "item": "01190900",
+   "name": "Baton",
+   "folder": "Weapons - Wands",
+   "price": 3600,
+   "sell": 2519,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190a00",
+   "item": "01190a00",
+   "name": "Scepter",
+   "folder": "Weapons - Wands",
+   "price": 10000,
+   "sell": 6999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190b00",
+   "item": "01190b00",
+   "name": "Cane",
+   "folder": "Weapons - Wands",
+   "price": 26000,
+   "sell": 18199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190c00",
+   "item": "01190c00",
+   "name": "Crozier",
+   "folder": "Weapons - Wands",
+   "price": 36000,
+   "sell": 25199,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190c03",
+   "item": "01190c03",
+   "name": "Prestoc",
+   "folder": "Weapons - Wands",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0c0f00",
+   "item": "0d0c0f00",
+   "name": "[B] Prestoc",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190d00",
+   "item": "01190d00",
+   "name": "Geist",
+   "folder": "Weapons - Wands",
+   "price": 100000,
+   "sell": 69999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0c0c00",
+   "item": "0d0c0c00",
+   "name": "[B] Geist",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 45000,
+   "sell": 4499,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-01190d01",
+   "item": "01190d01",
+   "name": "Granahodorac",
+   "folder": "Weapons - Wands",
+   "price": 1100000,
+   "sell": 88993,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0d0c1000",
+   "item": "0d0c1000",
+   "name": "[B] Granahodorac",
+   "folder": "Synthesis Boards - Technique Weapons",
+   "price": 120000,
+   "sell": 11999,
+   "source": "unused_weapons.json; tools/unused_weapons.py"
+  },
+  {
+   "id": "item-0f012800",
+   "item": "0f012800",
+   "name": "???+10",
+   "folder": "Consumables - Grinders",
+   "price": 0,
+   "sell": 0,
+   "source": "the exclusive grinder, ???+10 (request 2026-12-30: '1 grinder +10 that can be used as a grinder for any grinder counter for any weapon C-S'); tools/exclusive_grinder.py"
+  },
+  {
+   "id": "item-07073600",
+   "item": "07073600",
+   "name": "Flowen's Soul",
+   "folder": "Materials - Monster Parts",
+   "price": 10000,
+   "sell": 499,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-07073800",
+   "item": "07073800",
+   "name": "Donoph's Soul",
+   "folder": "Materials - Monster Parts",
+   "price": 10000,
+   "sell": 499,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-07073900",
+   "item": "07073900",
+   "name": "Jou'un's Soul",
+   "folder": "Materials - Monster Parts",
+   "price": 10000,
+   "sell": 499,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-07074300",
+   "item": "07074300",
+   "name": "Edel Elym",
+   "folder": "Materials - Monster Parts",
+   "price": 0,
+   "sell": 0,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-07074400",
+   "item": "07074400",
+   "name": "Edel Harp",
+   "folder": "Materials - Monster Parts",
+   "price": 0,
+   "sell": 0,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-07075200",
+   "item": "07075200",
+   "name": "Note Seed",
+   "folder": "Materials - Monster Parts",
+   "price": 5000,
+   "sell": 249,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-070e0200",
+   "item": "070e0200",
+   "name": "Armania",
+   "folder": "Materials - Gems",
+   "price": 10000,
+   "sell": 499,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-070e0400",
+   "item": "070e0400",
+   "name": "Morbinia",
+   "folder": "Materials - Gems",
+   "price": 10000,
+   "sell": 499,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-070e0500",
+   "item": "070e0500",
+   "name": "Titania",
+   "folder": "Materials - Gems",
+   "price": 100000,
+   "sell": 4999,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-070e0800",
+   "item": "070e0800",
+   "name": "Rubinad",
+   "folder": "Materials - Gems",
+   "price": 10000,
+   "sell": 499,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-070e0f00",
+   "item": "070e0f00",
+   "name": "Recnad",
+   "folder": "Materials - Gems",
+   "price": 100000,
+   "sell": 4999,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
+  },
+  {
+   "id": "item-070e1500",
+   "item": "070e1500",
+   "name": "Lithnia",
+   "folder": "Materials - Gems",
+   "price": 100000,
+   "sell": 4999,
+   "source": "a part of Gawik's Desert Arms Shop (request 2026-12-30: 'for the missing items fix them from aoti'): number and name AOTI's, stars PSUPedia's; tools/arms_parts.py"
   }
  ]
 }

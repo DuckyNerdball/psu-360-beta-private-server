@@ -1,0 +1,21 @@
+# The PSU server on a machine of its own: program in /opt/psu-server, players in /var/lib/psu-server, game folder as /opt/psu-server/psu-server.conf says. Added 2026-12-31.
+[Unit]
+Description=PSU Private Server
+After=network-online.target mongod.service
+Wants=network-online.target mongod.service
+StartLimitIntervalSec=0
+
+[Service]
+User=psu
+ExecStart=/opt/psu-server/psu-server.sh run
+KillMode=mixed
+TimeoutStopSec=60
+Restart=always
+RestartSec=10
+ProtectSystem=full
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=null
+
+[Install]
+WantedBy=multi-user.target

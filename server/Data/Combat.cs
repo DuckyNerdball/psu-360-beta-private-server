@@ -17,7 +17,7 @@ namespace PsuServer.Data
         const string EnemySheet = "enemies", RuleSheet = "damage_rules", ConsumableSheet = "consumables";
         const int RollMax = 101, Percent = 100;
 
-        public sealed class Stats { public int Atp, Ata, Dfp, Evp, Luck, DamagePercent = Percent, Element, ElementPercent, Tp, Mst, Sta; public float TpShare = 1; public bool NoDefence, Sure, Caught; public (int Element, double Percent)[] Both; }      // DamagePercent: an enemy's mission rank (creator 2026-11-13); a player's is 100. Element: the byte of sheets/elements.json, 0 none
+        public sealed class Stats { public int Atp, Ata, Dfp, Evp, Luck, DamagePercent = Percent, Element, ElementPercent, Tp, Mst, Sta; public float TpShare = 1; public bool NoDefence, Sure, Caught, Timed; public (int Element, double Percent)[] Both; }      // DamagePercent: an enemy's mission rank (creator 2026-11-13); a player's is 100. Element: the byte of sheets/elements.json, 0 none
         public sealed class Outcome { public bool Missed, Critical; public int Damage, Healed; public uint Reaction, Ailments; public int AilLevel, AilLuck; public bool AilAlways, StandsUp, Lands, ByTechnic; public uint Raises, Shows; }      // Reaction: what a creature's blow does to a player (EnemyHits); Ailments: what it may give (Ailments)
 
         /// <summary>What one instance plays with: taken when it's made.</summary>
@@ -108,7 +108,7 @@ namespace PsuServer.Data
             raw *= c.Rule("damage_scale");
             if (a.DamagePercent != Percent) raw = raw * a.DamagePercent / Percent;      // the rank's enemy damage percent (missions.json damage_percent)
             double chance = c.Rule("crit_percent") + Math.Max(0, a.Luck - t.Luck) * c.Rule("crit_per_luck");
-            bool critical = dice.Next(RollMax) < chance;
+            bool critical = dice.Next(RollMax) < chance || a.Timed;      // Timed: pressed at the right moment (TimedHits, added 2026-12-29)
             if (critical) raw *= c.Rule("crit_multiplier");
             return new Outcome { Critical = critical, Damage = (int)raw };
         }

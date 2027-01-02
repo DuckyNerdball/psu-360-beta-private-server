@@ -22,7 +22,7 @@ namespace PsuServer.Data
         static Dictionary<uint, uint> now = Turned();
         static Dictionary<uint, uint> Turned() => MagTypeRows.All.ToDictionary(m => On ? m.Old : m.Code, m => On ? m.Code : m.Old);
 
-        const string ParamFile = "ga_ItemParam.nbl", PatchFile = "534507E9 - PSU Private Server.patch.toml", TableFile = "534507E9 - Item Manager mags.patch.toml", TMagFile = "itemWeaponParam_26STMag", RMagFile = "itemWeaponParam_27SSMag",
+        const string ParamFile = "ga_ItemParam.nbl", ReadFile = "ga_tbl.nbl" /* the game reads its item tables from this one only (2026-12-30) */, PatchFile = "534507E9 - PSU Private Server.patch.toml", TableFile = "534507E9 - Item Manager mags.patch.toml", TMagFile = "itemWeaponParam_26STMag", RMagFile = "itemWeaponParam_27SSMag",
             TypesRow = "0x823DEE54", LeftRow = "0x821DEAC0";
         const int RootAt = 8, HandInFile = 0x51, LeftInFile = 2;
 
@@ -66,7 +66,7 @@ namespace PsuServer.Data
 
         static string Lacks(string gameDir, ref bool left)
         {
-            string data = string.IsNullOrEmpty(gameDir) || !Directory.Exists(gameDir) ? null : ContentShare.DataFolder(gameDir), param = data == null ? null : Path.Combine(data, ParamFile);
+            string data = string.IsNullOrEmpty(gameDir) || !Directory.Exists(gameDir) ? null : ContentShare.DataFolder(gameDir), param = data == null ? null : Path.Combine(data, File.Exists(Path.Combine(data, ReadFile)) ? ReadFile : ParamFile);
             if (param == null || !File.Exists(param)) return null;
             string patch = Path.Combine(gameDir, "patches", PatchFile), table = Path.Combine(gameDir, "patches", TableFile), rows = File.Exists(patch) ? Encoding.UTF8.GetString(Held(patch)) : null, listed = File.Exists(table) ? Encoding.UTF8.GetString(Held(table)).ToUpperInvariant() : "";
             if (rows != null && rows.IndexOf(TypesRow, StringComparison.OrdinalIgnoreCase) < 0) return "the game's patch doesn't know the weapon types 1A and 1B";

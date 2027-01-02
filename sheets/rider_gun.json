@@ -3,14 +3,55 @@
  "about": "Shooting from the airboard (added 2026-12-28, the user: 'to use it you will need a handgun in the palette equiped and it will just auto lock on to enemys around you and there would be a button at the bottom right to shoot it'; 2026-12-29: 'just work only on the 1 handgun and machine gun'). on: 0 = off (tools/rider_gun_patch.py patch then takes its rows out of game_patch.json, and the server refuses a rider's shot). The shot is the game's own: the handgun's a shot on the move (010F kind 1, 82245DF0), the machinegun's the stream of a held button (0104, mark 20h, 8223A870), its gun fire (821C87F8), bullets, hits and damage. Ours: that a rider may do it and keeps the gun in hand, where it is aimed, and the numbers in values.",
  "on": 1,
  "weapons": [
-  {"name": "Handgun", "type": 20, "stream": 0, "frames": 15, "first_aim_row": 45, "meaning": "frames: thirtieths of a second between two shots, the half second Sega gives a handgun's shot on the move (8201C7EC, 82240740). Until 2026-12-29 this was 8, read off the standing shot's move: too quick"},
-  {"name": "Machinegun", "type": 23, "stream": 1, "frames": 0, "first_aim_row": 26, "meaning": "frames 0: as its bullet's own row says (the first byte of its pairs; 821E72D8), for which it also takes the PP once"}
+  {
+   "name": "Handgun",
+   "type": 20,
+   "stream": 0,
+   "frames": 15,
+   "first_aim_row": 12,
+   "meaning": "frames: thirtieths of a second between two shots, the half second Sega gives a handgun's shot on the move (8201C7EC, 82240740). Until 2026-12-29 this was 8, read off the standing shot's move: too quick"
+  },
+  {
+   "name": "Machinegun",
+   "type": 23,
+   "stream": 1,
+   "frames": 0,
+   "first_aim_row": 24,
+   "meaning": "frames 0: as its bullet's own row says (the first byte of its pairs; 821E72D8), for which it also takes the PP once"
+  }
  ],
  "values": {
-  "vehicle": {"value": 4, "meaning": "which vehicle's rider may shoot: 4 the airboard (Vehicles.Kinds)"},
-  "early_ms": {"value": 80, "meaning": "how much earlier than its pace the server still takes a shot: two may come closer together on the line than they were fired. Ours"},
-  "shot_lives_ms": {"value": 2500, "meaning": "how long after a shot its hit may be reported. Ours"},
-  "far": {"value": 220, "meaning": "units between board and creature a hit may be reported from: the game looks for targets up to 150 (822495C8), and both move meanwhile. Ours"},
-  "blow_hp": {"value": 10, "meaning": "what a creature's blow on a vehicle takes from its 100 HP. Ours: no number of Sega's was found (823C4DA0 takes a value the program leaves at 0)"}
+  "vehicle": {
+   "value": 4,
+   "meaning": "which vehicle's rider may shoot: 4 the airboard (Vehicles.Kinds)"
+  },
+  "angle": {
+   "value": 135,
+   "meaning": "degrees to each side of where the board heads within which somebody is aimed at. Sega's list takes 60 (8224967C); the user, 2026-12-30: 'we need to allow it to go bigger of a range from the player for left to right range'. 135 at most: as far as the nine aiming moves carry (120 and 15 more; tools/rider_gun_moves.py)"
+  },
+  "ahead": {
+   "value": 1.5,
+   "meaning": "who is aimed at: distance times this, less how far ahead they are; the least wins. 1.5: somebody 90 ahead goes before somebody 35 at the side, but 25 at the side before 90 ahead. 1 or less would never take one ahead of a farther one; very large: only the distance counts. Ours"
+  },
+  "hold": {
+   "value": 0.5,
+   "meaning": "the one aimed at already counts for so much of that: another must be twice as good. 1: no holding on. Ours"
+  },
+  "early_ms": {
+   "value": 80,
+   "meaning": "how much earlier than its pace the server still takes a shot: two may come closer together on the line than they were fired. Ours"
+  },
+  "shot_lives_ms": {
+   "value": 2500,
+   "meaning": "how long after a shot its hit may be reported. Ours"
+  },
+  "far": {
+   "value": 280,
+   "meaning": "units between board and creature a hit may be reported from. The handgun reaches 155 (its own row; 821C8AC0), the machinegun 102; the board goes 112 a second, is told every 0.3 to 0.6 seconds, and the bullet flies a quarter second: 155 + 70 + 28, and room. Until 2026-12-30 220. The angle is not looked at"
+  },
+  "blow_hp": {
+   "value": 10,
+   "meaning": "what a creature's blow on a vehicle takes from its 100 HP. Ours: no number of Sega's was found (823C4DA0 takes a value the program leaves at 0)"
+  }
  }
 }

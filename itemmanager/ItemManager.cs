@@ -267,6 +267,7 @@ namespace ItemManager
                 File.WriteAllBytes(args[2], PsuServer.Data.Nbl.Pack(files));
                 return 0;
             }
+            if (args.Length >= 2 && args[0] == "--tables-check") { Console.WriteLine(TablePack.Sync(args[1]) ? "tables written" : "already the same"); return 0; }      // dev check (added 2026-12-30): --tables-check <a copy of DATA>: the item tables into ga_tbl.nbl
             if (args.Length >= 2 && args[0] == "--undo-check") { Console.WriteLine(Importer.UndoAll(args[1], false)); return 0; }      // dev check: undo every import in a copy of the game folder (its sheets are left alone, added 2026-12-22)
             if (args.Length >= 3 && args[0] == "--import-check")      // dev check: --import-check <a copy of the game folder> <PSP item number>: imports it into that copy and reads it back
             {

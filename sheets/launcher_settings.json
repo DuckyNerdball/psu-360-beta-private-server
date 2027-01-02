@@ -1927,15 +1927,15 @@
         ],
         [
           "D-pad down",
-          "0x82014638=0x0000000F;0x82014480=0x0000000F"
-        ],
-        [
-          "D-pad left",
           "0x82014638=0x00000010;0x82014480=0x00000010"
         ],
         [
-          "D-pad right",
+          "D-pad left",
           "0x82014638=0x00000011;0x82014480=0x00000011"
+        ],
+        [
+          "D-pad right",
+          "0x82014638=0x0000000F;0x82014480=0x0000000F"
         ],
         [
           "Left stick click",
@@ -1950,7 +1950,7 @@
           "0x82014638=0xFFFFFFFF;0x82014480=0xFFFFFFFF"
         ]
       ],
-      "purpose": "Which button rolls (sheets/roll.json): RT unless chosen here. The game's own button numbers for its key-config action 0x2E (82014638, and 82014480 in its other default table); a button the game already uses for something in field play (A, B, X, Y, LB, RB) does both",
+      "purpose": "Which button rolls (sheets/roll.json): RT unless chosen here. The game's own button numbers for its key-config action 0x2E (82014638, and 82014480 in its other default table); a button the game already uses for something in field play (A, B, X, Y, LB, RB) does both. The numbers are the game's own (820B1CD8): 14 up, 15 right, 16 down, 17 left (put right 2027-01-01)",
       "source": "request 2026-12-19: 'import the rolling mechanic ... as a button that we can add as a keybind to our controller', 'lets have it be RT for the roll'. Written into its own patch file '534507E9 - Roll Button.patch.toml', which the emulator applies after the main patch (patch files go in name order), so the choice wins over the main patch's RT"
     },
     {

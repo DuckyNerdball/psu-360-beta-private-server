@@ -4,7 +4,7 @@ A private server for the Xbox 360 beta (demo) of Phantasy Star Universe, played 
 
 **Players:** the guide to everything in the game is the [player wiki](https://phantasystartuniversema.miraheze.org/wiki/Main_Page).
 
-**Version 0.6.484** (2026-12-30). It is a fan project, not connected to or approved by SEGA. The newest features have passed the tests in `tools/`, but not all of them have been seen in the real game yet. The wiki's [Known Gaps](https://phantasystartuniversema.miraheze.org/wiki/Known_Gaps) says which. A backup of the wiki is on the branch [wiki-backup](https://github.com/NexGenProjects/psu-360-beta-private-server/tree/wiki-backup); it holds many pictures, so clone with `--single-branch` if you only want the code.
+**Version 0.6.500** (2027-01-01). It is a fan project, not connected to or approved by SEGA. The newest features have passed the tests in `tools/`, but not all of them have been seen in the real game yet. The wiki's [Known Gaps](https://phantasystartuniversema.miraheze.org/wiki/Known_Gaps) says which. A backup of the wiki is on the branch [wiki-backup](https://github.com/NexGenProjects/psu-360-beta-private-server/tree/wiki-backup); it holds many pictures, so clone with `--single-branch` if you only want the code.
 
 This repository holds source code only. No game files: every tool reads the game from the player's own copy.
 
@@ -15,7 +15,7 @@ To play or host:
 - **The Xbox 360 demo of Phantasy Star Universe.**
 - **xenia_canary**, version Experimental@308d350ea (Oct 27 2026), the netplay build (`xenia_canary_netplay.exe`).
 - **The PSP demo and the PSPI (Phantasy Star Portable 2 Infinity) high-res project files.** The DLC Importer brings their maps, models, motions and missions in. The roll uses PSPI's motions.
-- **MongoDB**, to host a server. Without it the server falls back to JSON files, but the databases won't work, and missions and inventories may break.
+- **MongoDB**, to host a server (on Windows, or on Linux with [linuxserver/](linuxserver/README.txt)). Without it the server falls back to JSON files, but the databases won't work, and missions and inventories may break.
 
 To build: see [Building](#building).
 
@@ -59,7 +59,7 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 **The world**
 
 - **Four cities and their field lobbies:** the Guardians Colony, Parum, Neudaiz and Moatoob, with shops, townspeople, a casino and the spaceports' planet select screen (`sheets/planet_select.json`).
-- **Clad 6**, the end-game area of Phantasy Star Portable 2 Infinity, with its own mission counter, missions, creatures and music.
+- **Clad 6**, the end-game area of Phantasy Star Portable 2 Infinity, with its own mission counter, missions, creatures and music. Its random disc missions are built by the server (`sheets/infinity_discs.json`).
 - **My Room:** storage, dressing room, jukebox, a bigger room, player shops and visits.
 
 **Missions**
@@ -68,6 +68,7 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 - **All ten stories** in two parts each, with scenes and partners.
 - **Ratings and rewards from SEGA's quest files:** each mission's own time (`sheets/mission_times.json`), Meseta and class points for each result (`rank_rewards.json`), and items for an S (`clear_items.json`).
 - **Rare missions:** a mission can turn into another one by luck (`sheets/rare_missions.json`). Unsafe Passage does, one time in ten; its drops then come from Infinity's own files (`rare_drops.json`). `rare_mission_percent` in `server.ini` changes the chance.
+- **Weekly job:** Emun Ohka in Dagora City asks for 100 rocks a week (`weekly_jobs.json`).
 - **Vehicles:** the hoverboard race Panther Blitz, the land bike, and shooting from the hoverboard (`rider_gun.json`).
 - **The Level Editor** makes new missions, and **Mission Explorer Online** shares them between players.
 
@@ -76,6 +77,8 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 - **SEGA's own sums** for weapons, photon arts, technics, bullets, healing, line shields, units, elements and status effects. They were read from the client's program and are tested against it (`tools/ppc_emu.py`).
 - **Creatures** with their own attacks, body parts, status effects and drops. Some carry a weapon or a shield, as in SEGA's missions (`enemy_marks.json`), and most have an element of their own (`spawn_fields.json`, `enemy_forms.json`).
 - **Guns and line shields with an element** drop in the Infinity missions (`element_drops.json`).
+- **Bosses with SEGA's own elements** (`bosses.json`).
+- **Timed hits** (`timed_hits.json`) and the **whips' lash** (`whip_lash.json`).
 - **SUV weapons** for CASTs and the **nanoblast** for beasts.
 - **Partners and mags** that fight, heal, fall and get up again.
 - **The roll** (RT), with motions from Infinity. Settings are in `sheets/roll.json`; the patch is `tools/roll_patch.py`.
@@ -83,7 +86,8 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 **Characters**
 
 - **15 classes**, level 300, and photon arts without a limit.
-- **Items** of the beta, Ambition of the Illuminus and the PSP games: weapons, line shields, units, clothes, CAST parts, room goods and photon arts.
+- **Items** of the beta, Ambition of the Illuminus and the PSP games: weapons, line shields, units, clothes, CAST parts, room goods and photon arts. 228 more weapons of Ambition of the Illuminus came with 0.6.487.
+- **Gawik Vopa's arms shop**, where parts are traded for weapons (`arms_shop.json`).
 - **Synthesis, grinding and mags** that grow and fight.
 - **The Player Account Manager** shows levels, stats and items of every character, and gives or takes items.
 
@@ -96,6 +100,7 @@ The aim is to match SEGA's finished game, Ambition of the Illuminus, wherever th
 | `server/` | The server (C#, .NET Framework 4.8). `Servers/`: the network side (API, patch, login/game, lobby, party, bosses). `Data/`: storage, bags, combat, loot, world files, missions, clothes. `Generated/` is written from the sheets. |
 | `sheets/` | The source of truth: one JSON sheet per game system. |
 | `tools/` | Python: `preflight.py`, `gen.py`, `package.sh` (build and zip a release), the game-patch writers (`roll_*.py` and others), `nbl.py` (reads and dumps the game's NBL archives, textures included), the practice players (`*bot.py`), and the reverse-engineering helpers. `psuteam/test*/` holds the test suites, most with a `run.sh` that starts a server of its own. |
+| `linuxserver/` | The server alone for a Linux machine without a screen, run with Mono (`README.txt`; packed by `tools/linux_package.py`). |
 | `gamelauncher/` | Game Launcher.exe. `xinput/` is the controller remap module (C). |
 | `missionimporter/` | Level Editor.exe (File and Server menus): builds missions from the game's maps (sky view, doors, boxes, enemies, drops, rewards, music, counters) into MongoDB, and edits the lobbies. |
 | `mapviewer/` | Map Viewer.exe: walk or fly through every map in your game, PC and PSP maps included. **Open folder...** / **Open file...** open map archives from anywhere; picked folders are remembered in `dev/MapFolders.json`. |
@@ -125,7 +130,7 @@ From the repository root, in Git Bash:
 
 ```bash
 # 1. set the version in server/Program.cs (the "PSU Private Server 0.6.x" line), then:
-bash tools/package.sh 0.6.484
+bash tools/package.sh 0.6.500
 ```
 
 `package.sh` runs these steps and stops at the first error:

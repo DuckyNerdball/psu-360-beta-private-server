@@ -19,7 +19,7 @@ namespace PsuServer.Data
         public const string Place = "full-cz9300";
         // what the script asks for (work numbers); a machine's own number is its bet
         public const int Reels = 30, News = 31, FeverLeft = 32, Pot = 33, Bronze = 40, Silver = 41, Gold = 42, Coins = 43, Trouble = 44, Daily = 50,
-            Square = 60, Bet = 61, Seconds = 62, LastNumber = 63, Pick = 64, Pays = 65, PickedSquare = 66, Trade = 70;
+            Square = 60, Bet = 61, Seconds = 62, LastNumber = 63, Pick = 64, Pays = 65, PickedSquare = 66, Most = 67, Stake = 68, Trade = 70;
         // why a game was refused, by its number in Trouble (CasinoScript.Troubles has the words)
         public const int Closed = 0, TooFar = 1, TooFew = 2, NoSquare = 3, NoBets = 4, TooManyBets = 5, HadToday = 6, BagFull = 7, NoRoom = 8;
         const int Refused = -2, NewsNone = 0, NewsFever = 1, NewsFeverGame = 2, NewsFeverEnd = 3, NewsJackpot = 4;
@@ -32,6 +32,8 @@ namespace PsuServer.Data
             public readonly string[] Shown = new string[Boxes];     // what their display shows, box by box
             public DateTime ShownAt;
             public SlotState Slot = new SlotState();                // the slot machine they stand before (CasinoSlotView.cs)
+            public int Stake;                                       // the amount they are asked to confirm
+            public DateTime Asked;                                  // since when the question about it stands on their screen
             public readonly List<KeyValuePair<int, int>> Bets = new List<KeyValuePair<int, int>>();
         }
 
@@ -153,6 +155,7 @@ namespace PsuServer.Data
                 var v = Of(s);
                 var a = s.Account;
                 bool set = op == 2;
+                int answer;
                 if (SlotAsked(s, v, set, id, value, out int slot)) return slot;
                 if (set && CasinoRules.Machines.Any(m => m.Number == id)) return Spin(s, v, CasinoRules.Machines.First(m => m.Number == id), value);
                 switch (id)
@@ -174,10 +177,20 @@ namespace PsuServer.Data
                     case Square:
                         v.Square = Standing(s);
                         return v.Square < 0 ? No(v, NoSquare) : v.Square;
+                    case Most:                              // the bet window opens: the most it may take (added 2026-12-30)
+                        answer = Mostly(s, v);
+                        Question(v, answer > 0, 0);
+                        return answer;
+                    case Stake:                             // typed in, not bet yet; 0: no bet after all
+                        if (!set) return -1;
+                        answer = value <= 0 ? 0 : Mostly(s, v);
+                        if (answer > 0) answer = value <= answer ? value : No(v, TooFew);
+                        Question(v, answer > 0, Math.Max(0, answer));
+                        return answer;
                     case Pick:
                         if (!set || value < 0 || value >= CasinoRules.Squares.Length || !NearPerson(s, "reception")) return No(v, TooFar);
                         return v.Square = value;
-                    case Bet: return set ? TakeBet(s, v, value) : -1;
+                    case Bet: Question(v, false, 0); return set ? TakeBet(s, v, value) : -1;
                     case Trade: return set ? TradeFor(s, v, value, give) : -1;
                 }
                 return -1;
@@ -193,14 +206,24 @@ namespace PsuServer.Data
 
         static int Standing(Session s)
         {
+            return SquareAt(s.Character.X, s.Character.Z);
+        }
+
+        /// <summary>
+        /// The square painted on the floor there, or the nearest one within SquareReach (the frames between them), else -1. By the fields' outlines since
+        /// 2026-12-30: 24 around marked middles refused 63 % of a dozen's field, and a bot standing on the middles never saw it ('roulette never worked').
+        /// </summary>
+        public static int SquareAt(float x, float z)
+        {
+            double r = Math.Sqrt(x * x + z * z), a = Math.Atan2(x, -z) * 180 / Math.PI, least = CasinoRules.SquareReach;
             int best = -1;
-            double least = (double)CasinoRules.SquareReach * CasinoRules.SquareReach;
             foreach (var q in CasinoRules.Squares)
-                foreach (var p in q.Spots)
-                {
-                    double dx = s.Character.X - p[0], dz = s.Character.Z - p[2], d = dx * dx + dz * dz;
-                    if (d <= least) { least = d; best = q.Number; }
-                }
+            {
+                double wide = q.Arc[1] - q.Arc[0], into = ((a - q.Arc[0]) % 360 + 360) % 360;        // degrees past its first edge
+                double beside = into <= wide ? 0 : Math.Min(into - wide, 360 - into) * Math.PI / 180 * r, off = Math.Max(0, Math.Max(q.Ring[0] - r, r - q.Ring[1]));
+                double d = Math.Sqrt(beside * beside + off * off);
+                if (d <= least && (d < least || best < 0)) { least = d; best = q.Number; }
+            }
             return best;
         }
 
@@ -269,14 +292,42 @@ namespace PsuServer.Data
             return CasinoRules.DailyCoins;
         }
 
-        int TakeBet(Session s, Visit v, int coins)
+        /// <summary>The most this player may bet now on the square they stand on or picked, or why not.</summary>
+        int Mostly(Session s, Visit v)
         {
             if (v.Square < 0) return No(v, NoSquare);
             if (!NearPerson(s, "reception") && Standing(s) != v.Square) return No(v, NoSquare);
             if (phase != Phase.Open || phaseEnds <= DateTime.UtcNow) return No(v, NoBets);
-            if (coins < 1 || coins > CasinoRules.RouletteMostBet) return No(v, TooFew);
             if (v.Bets.Count >= CasinoRules.RouletteMostBets) return No(v, TooManyBets);
-            if (s.Account.VolCoins - Waiting(v) < coins) return No(v, TooFew);
+            long most = Math.Min(CasinoRules.RouletteMostBet, s.Account.VolCoins - Waiting(v));
+            return most < 1 ? No(v, TooFew) : (int)most;
+        }
+
+        /// <summary>The question over the window that takes the amount: the slot machine's first frame, which nobody on the floor needs.</summary>
+        static void Question(Visit v, bool on, int stake)
+        {
+            v.Asked = on ? DateTime.UtcNow : DateTime.MinValue;
+            v.Stake = stake;
+            v.Slot.Changed = true;
+        }
+
+        public const int QuestionX = 100, QuestionY = 430, NumberY = 500; const int QuestionSeconds = 90;     // as the online game has them: at the left, the amount under the question
+
+        /// <summary>In the online game's words (its text group 7, 46 and 48), and below them what the square pays and how long bets are taken.</summary>
+        Box QuestionOf(Visit v)
+        {
+            if (v.Square < 0 || v.Asked < DateTime.UtcNow.AddSeconds(-QuestionSeconds)) return new Box();
+            int left = phase == Phase.Open ? Math.Max(0, (int)(phaseEnds - DateTime.UtcNow).TotalSeconds) : 0;
+            string first = v.Stake > 0 ? "You have bet " + Short(v.Stake) + White + " coin(s) on \"" + NameOf(v.Square) + "\"." : "How many coins will you bet on \"" + NameOf(v.Square) + "\"?";
+            string second = "It pays " + CasinoRules.Squares[v.Square].Pays + " times. " + (left > 0 ? "Bets close in " + left + " s." : "No more bets for this round.");
+            return new Box { On = true, X = QuestionX - 48, Y = QuestionY - 18, W = Math.Max(WidthOf(first), WidthOf(second)) + 12, H = 18 * 2 + 20, Text = first + "\n" + second };
+        }
+
+        int TakeBet(Session s, Visit v, int coins)
+        {
+            int most = Mostly(s, v);
+            if (most < 0) return most;
+            if (coins < 1 || coins > most) return No(v, TooFew);
             v.Bets.Add(new KeyValuePair<int, int>(v.Square, coins));
             return Math.Max(1, (int)(phaseEnds - DateTime.UtcNow).TotalSeconds) + CasinoRules.RouletteSpin;
         }
@@ -344,7 +395,7 @@ namespace PsuServer.Data
             lock (gate) if (now == Phase.Open) foreach (var s in told.Keys.Where(s => !here.Contains(s)).ToList()) told.Remove(s);
         }
 
-        const int HideTimes = 5, ShowAgain = 10, Boxes = 7, Past = 7;
+        const int HideTimes = 5, ShowAgain = 10, Boxes = 7, Past = 7, BetRows = 6;
         static readonly byte[] NoName = new byte[WorkNumberAnswer.NameSize];
         readonly List<int> past = new List<int>();          // the last numbers, oldest first
 
@@ -401,9 +452,10 @@ namespace PsuServer.Data
             if (v.Bets.Count > 0)
                 boxes[2] = new Box
                 {
-                    On = true, X = right - wide - frameX, Y = top + (past.Count > 0 ? line + 24 : 0) - frameY, W = wide, H = line * v.Bets.Count + 20,
-                    Text = string.Join("\n", v.Bets.Select(b => White + NameOf(b.Key) + Gap(inner - WidthOf(Money(b.Value)) - WidthOf(NameOf(b.Key))) + Money(b.Value))),
+                    On = true, X = right - wide - frameX, Y = top + (past.Count > 0 ? line + 24 : 0) - frameY, W = wide, H = line * Math.Min(BetRows, v.Bets.Count) + 20,
+                    Text = string.Join("\n", v.Bets.Skip(v.Bets.Count - BetRows).Select(b => White + NameOf(b.Key) + Gap(inner - WidthOf(Money(b.Value)) - WidthOf(NameOf(b.Key))) + Money(b.Value))),
                 };
+            boxes[SlotBox] = QuestionOf(v);
             SlotBoxes(account, v, boxes);
             return boxes;
         }
@@ -523,7 +575,7 @@ namespace PsuServer.Data
             v.Bets.Clear();
             s.Account.VolCoins = Math.Min(CasinoRules.MostCoins, Math.Max(0, s.Account.VolCoins - bet + won));
             storage.Save(s.Account);
-            told[s] = "Roulette: " + CasinoRules.Squares[winner].Label + "! " + (won > 0 ? "You win " + won.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins." : "No win this time.");
+            told[s] = "Roulette: " + CasinoRules.Squares[winner].Label + "! " + (won > 0 ? "Your payout is " + won.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins." : "No win this time.");
             Log.Info(s.Character.Name + " bet " + bet + " at roulette, " + CasinoRules.Squares[winner].Label + ", won " + won + " (" + s.Account.VolCoins + " coins)");
         }
 

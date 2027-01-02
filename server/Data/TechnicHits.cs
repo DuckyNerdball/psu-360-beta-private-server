@@ -46,7 +46,7 @@ namespace PsuServer.Data
         }
 
         /// <summary>What it does. times: what raises or lowers the caster's TP now; target: the creature's numbers, its MST in; last: what the finished power goes through (Drains, added 2026-12-27).</summary>
-        public static Combat.Outcome Hit(Combat.Copy k, Character c, Throw w, double times, Combat.Stats target, Random dice, Func<int, int> last = null)
+        public static Combat.Outcome Hit(Combat.Copy k, Character c, Throw w, double times, Combat.Stats target, Random dice, Func<int, int> last = null, bool timed = false)
         {
             int percent = PercentOf(w.Technic, w.Level);
             if (!Hurts(w.Technic) || percent <= 0) return new Combat.Outcome { Lands = true };      // Jellen and its like do no harm of their own (823E1340: kinds 2 and 3)
@@ -59,7 +59,7 @@ namespace PsuServer.Data
             if (raw <= 0) return new Combat.Outcome();
             raw *= k.Rule("damage_scale");
             double chance = k.Rule("crit_percent") + Math.Max(0, stats[StatLuck] + units.Luck + gear.Luck - target.Luck) * k.Rule("crit_per_luck");
-            bool critical = dice.Next(RollMax) < chance;
+            bool critical = dice.Next(RollMax) < chance || timed;
             if (critical) raw *= k.Rule("crit_multiplier");
             return new Combat.Outcome { Critical = critical, Damage = (int)raw };
         }

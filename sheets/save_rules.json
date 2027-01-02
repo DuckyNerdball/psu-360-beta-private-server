@@ -45,6 +45,13 @@
       "source": "a starting number"
     },
     {
+      "id": "server-start-wait",
+      "value": 600,
+      "unit": "seconds",
+      "purpose": "How long the launcher waits for a server that is still at work starting. One that has closed is noticed at once",
+      "source": "user 2026-12-31: 'we might have to make the launcher allow it to take extra time for loading up the server because of all of the new things we are going to add'; it was 30 seconds, and starts took 33 to 50"
+    },
+    {
       "id": "key-file",
       "value": "save-key.bin",
       "unit": "file",

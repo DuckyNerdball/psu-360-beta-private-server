@@ -195,7 +195,7 @@ namespace PsuServer.Data
         }
 
         /// <summary>What makes one thing another than its neighbour, to find it again where things have no number (the storage).</summary>
-        static string Mark(BagItem i) => string.Join(",", new object[] { (uint)i.Code, i.Count, i.Grind, i.GrindLimit, i.CritAtp, i.CritElement, i.Element, i.ElementPercent, i.PpUsed, i.Disc, i.ArtLevel, string.Join("/", i.Technics ?? new List<int>()) });
+        static string Mark(BagItem i) => string.Join(",", new object[] { (uint)i.Code, i.Count, i.Grind, i.GrindLimit, i.CritAtp, i.CritElement, i.Element, i.ElementPercent, i.PpUsed, i.Disc, i.ArtLevel, string.Join("/", i.Technics ?? new List<int>()) }) + (string.IsNullOrEmpty(i.DiscCode) ? "" : "," + i.DiscCode);
 
         List<Dictionary<string, object>> RowsOf(Account a, Character c, RoomShop shop, List<Dictionary<string, object>> log)
         {
@@ -338,6 +338,7 @@ namespace PsuServer.Data
             if (i == null) return "it isn't in the item list";
             if (BagFile.IsFixed(i.Code)) return "everybody has it already";
             if (MagTypes.Gone(i.Code)) return "it goes by another number now";
+            if (WeaponNumbers.TooHigh(i.Code)) return "the game has no place for a weapon with this number yet";      // added 2026-12-30
             if (i.Name.Length == 0 || i.Name == "Un-named item") return "it has no name";
             uint type = i.Code >> 24;
             if (type == BagFile.MesetaCategory) return "it is Meseta";
@@ -484,7 +485,7 @@ namespace PsuServer.Data
         static void TakeAgain(Character c, BagItem into, int count) { if (into.Count > count) into.Count -= count; else c.Items.Remove(into); }
 
         /// <summary>The same kind of thing, whatever its number: what makes it worth something is alike.</summary>
-        static bool Same(BagItem a, BagItem b) => a.Code == b.Code && a.Grind == b.Grind && a.GrindLimit == b.GrindLimit && a.CritAtp == b.CritAtp && a.CritElement == b.CritElement && a.Element == b.Element && a.ElementPercent == b.ElementPercent && a.Disc == b.Disc && a.ArtLevel == b.ArtLevel;
+        static bool Same(BagItem a, BagItem b) => a.Code == b.Code && a.Grind == b.Grind && a.GrindLimit == b.GrindLimit && a.CritAtp == b.CritAtp && a.CritElement == b.CritElement && a.Element == b.Element && a.ElementPercent == b.ElementPercent && a.Disc == b.Disc && (a.DiscCode ?? "") == (b.DiscCode ?? "") && a.ArtLevel == b.ArtLevel;
         /// <summary>Lies in the bag as it came: not worn, on no palette place, full, nothing linked.</summary>
         static bool Untouched(Character c, BagItem i) => i.Equipped == 0 && i.PpUsed == 0 && i.Technics.All(t => t == 0) && !OnPalette(c, i);
 

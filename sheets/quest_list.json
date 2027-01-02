@@ -1,0 +1,136 @@
+{
+ "sheet": "quest_list",
+ "about": "The list of active quests at the right of the screen (added 2026-12-30; request: 'after it shows the announcement it will display to the right kinda like a minecraft discplay that's see through hud to the right of the screen showing current active quests'). The server says what stands there: rectangles and lines of text with place and colour, S2C 0D04 with a kind byte no script uses (QuestList.cs, LobbyQuests.cs); the game keeps them and draws them with SEGA's own icon and text drawing each time it draws its lines of news (TBroadCast: 'joined the party', what was picked up), so they show and hide with the game's own signs (tools/quest_list_patch.py). A quest is a row of quests: whatever counts hands in its numbers. Colours are red, green, blue, opacity, in that order: SEGA's own text marks (821BBD30: F801 red is FF0000FF, F80F black 000000FF) and star colours (822D10A0). After a change: tools/gen.py; after a change of on, kind or an address tools/quest_list_patch.py patch before it.",
+ "columns": [
+  "id",
+  "value",
+  "purpose",
+  "source"
+ ],
+ "rows": [
+  {
+   "id": "on",
+   "value": 1,
+   "purpose": "0: no list, no announcement and no patch rows",
+   "source": "request 2026-12-30"
+  },
+  {
+   "id": "kind",
+   "value": 198,
+   "purpose": "the kind byte (+3C) of S2C 0D04 that means the list; scripts use 3, the casino's display 197",
+   "source": "ours: no script asks with it"
+  },
+  {
+   "id": "heading",
+   "value": "Active quests",
+   "purpose": "the line over the list",
+   "source": "the same: 'showing current active quests'"
+  },
+  {
+   "id": "right",
+   "value": 1192.0,
+   "purpose": "the panel's right edge, in the game's 1280 by 720",
+   "source": "SEGA's own lines of news end at 1184 (seen in a saved memory at 828F9F00 +38), and the panel's words end there too"
+  },
+  {
+   "id": "top",
+   "value": 282.0,
+   "purpose": "its upper edge: under the radar and the casino's display (which ends at 273), above the lines of news (464 to 572), the palette and the target's name",
+   "source": "SEGA's layout, from pictures of the game and 822A20B0, 82022AD4; the casino's from Casino.BoxesOf"
+  },
+  {
+   "id": "wide",
+   "value": 296.0,
+   "purpose": "how wide it is; the longest line has to fit (preflight measures)",
+   "source": "ours"
+  },
+  {
+   "id": "line",
+   "value": 20.0,
+   "purpose": "from one line to the next; the game's letters are 18 high",
+   "source": "ours"
+  },
+  {
+   "id": "slide",
+   "value": 260.0,
+   "purpose": "how far right it starts as it comes in; with every picture 14 of 100 of the way that is left are done. 0: it is there at once",
+   "source": "ours"
+  },
+  {
+   "id": "panel_colour",
+   "value": "0A101C78",
+   "purpose": "dark and see-through",
+   "source": "ours: 'see through hud'"
+  },
+  {
+   "id": "rule_colour",
+   "value": "FFFFFF38",
+   "purpose": "the thin line under the heading",
+   "source": "ours"
+  },
+  {
+   "id": "heading_colour",
+   "value": "FFC848FF",
+   "purpose": "the heading",
+   "source": "ours"
+  },
+  {
+   "id": "text_colour",
+   "value": "FFFFFFF0",
+   "purpose": "a quest's words",
+   "source": "ours"
+  },
+  {
+   "id": "number_colour",
+   "value": "8CD8FFFF",
+   "purpose": "its numbers",
+   "source": "ours"
+  },
+  {
+   "id": "done_colour",
+   "value": "7CFF8CFF",
+   "purpose": "a quest that is done",
+   "source": "ours"
+  },
+  {
+   "id": "announce_kind",
+   "value": 0,
+   "purpose": "which of SEGA's announcements (S2C 0228): 0 the window in the middle, as 'You have invited ... to join your party.'; 2 the lines of news at the right, as '... has joined the party.'; 1 the band along the edge",
+   "source": "8220B568; the request names 'a party member has been invited to the party'"
+  },
+  {
+   "id": "announce_seconds",
+   "value": 3.4,
+   "purpose": "how long after the announcement the list comes: the game takes its window away after 3 seconds (82029AE8) or with a button",
+   "source": "SEGA's 3 seconds and a moment"
+  },
+  {
+   "id": "state_address",
+   "value": "0x8297F400",
+   "purpose": "1024 bytes: the list as the server sent it",
+   "source": "unused end of .data, listed in tools/patch_memory.py"
+  },
+  {
+   "id": "draw_address",
+   "value": "0x8270D8A8",
+   "purpose": "the drawing, 344 bytes",
+   "source": "the free end of second_motion, listed in tools/patch_memory.py"
+  },
+  {
+   "id": "take_address",
+   "value": "0x8270E868",
+   "purpose": "the taking, 152 bytes",
+   "source": "the free end of npc_mark, listed in tools/patch_memory.py"
+  }
+ ],
+ "quests": [
+  {
+   "id": "emun-rocks",
+   "words": "Emun Ohka: rocks",
+   "done": "Emun Ohka: done!",
+   "next": "See her in Dagora City",
+   "accepted": "You have accepted\nthe weekly quest\nof Emun Ohka."
+  }
+ ],
+ "quests_about": "One row a quest that can stand in the list, in this order; five lines at most (the first ones). id: whose it is (a weekly job's by its id in weekly_jobs.json). words with the numbers behind them, done and the line under it when only the pay is missing, accepted: the announcement as it is taken (three lines of about 34 letters)."
+}

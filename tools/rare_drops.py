@@ -8,8 +8,9 @@ usage: python -X utf8 tools/rare_drops.py <infdrop.pkl> <quests.json> <ga_TextDi
 How the disc drops (its program 08ABD2D0 to 08ABDE0C). A place has 5 packages by the creatures' level (1 to 99, 100 to 199, 200 up) times 4; in each: a.unr the place's things, e.unr the creatures', o.unr the boxes'.
   A creature first throws for its treasures: by the level's step (9, 29, 49, 74, 99, 124 ...) one or two of its five, the rarer first, each by its own chance of 50,000. Then, one after another until one hits: its row of
   three things, the place's list, Meseta. An urgent mission's "Drop Rate: +300%" multiplies the treasures only (08ABC86C).
-  (The place's list is disks only: left out here.)
+  (The place's list is disks, taken since 2026-12-30.)
   A box has a list by its number and by the level's step of 25, three things thrown for one after another.
+What a box of gear holds beside gear (medicine, disks) stands in it with the disc's own chance and takes nothing from the gear's.
 Plant Recovery itself is not on the disc: its maps are Portable 1's. Its two creatures are: their own rows are used. For its boxes the sheet's settings say which of the disc's are taken: those of the 14 missions that have
 Pannons or a SEED-Vance. An item our server doesn't have is left out (Infinity has many of its own)."""
 import collections, json, os, pickle, struct, sys
@@ -38,6 +39,12 @@ BY = {(c[:2], plain(n)): c for c, n in reversed(list(NAMES.items())) if c not in
 TYPOS = {'01010d03', '01020903', '01030500', '01060203', '010e0600', '01120303', '01130003', '01080303', '01080103', '01080003', '01080203', '01180001'}      # the same thing, written a little differently
 
 
+DISKS = {4: 0, 5: 13, 6: 23}      # the first group of the skills, bullets and technics
+SAME = {('03', 'Shiftaride'): 'Agtaride', ('03', 'Debanride'): 'Defbaride', ('04', 'Ikku Hikku'): 'Ikk Hikk', ('04', 'Chueiji Tosshin'): 'Chuei Jitotsushin', ('06', 'Anti'): 'Reverser', ('02', 'Rabol Dunga'): 'Rabol Danga',
+        ('08', 'Giga / Guard'): 'Giga / Guard S', ('08', 'Giga / Legs'): 'Giga / Legs S', ('08', 'Solid / Power'): 'Solid / Power S', ('08', 'Solid / Hit'): 'Solid / Hit S'}      # one thing under two names (2026-12-30)
+named = lambda kind, name: None if name in ('', '0') else BY.get((kind, plain(SAME.get((kind, name), name))))
+
+
 def ours(c):
     """The disc's number as ours, or None: a thing we don't have"""
     k, t, n, m = bytes.fromhex(c)
@@ -46,8 +53,10 @@ def ours(c):
         return c if c not in OLD and (c in TYPOS or c in NAMES and plain(NAMES[c]) == plain(name)) else BY.get(('01', plain(name))) if name not in ('', '0') else None
     if k in (2, 8):
         g = OTHER[SHIELDS + m if k == 2 else UNITS + t - 1] if (m < 4 if k == 2 else 1 <= t <= 4) else []; name = g[n] if n < len(g) else ''
-        return BY.get((c[:2], plain(name))) if name not in ('', '0') else None
-    return BY.get(('03', plain(OTHER[30][n]))) if k == 3 and t == 1 and n < len(OTHER[30]) else None      # medicine; the disks and grinders are numbered otherwise and are no prize: left out
+        return named(c[:2], name)
+    if k == 3 and t == 1: return named('03', OTHER[30][n]) if n < len(OTHER[30]) else None      # medicine
+    if k in DISKS: g = OTHER[DISKS[k] + t - 1] if DISKS[k] + t - 1 < len(OTHER) else []; return named('%02x' % k, g[n]) if n < len(g) else None      # disks, by their name: some technics have another number (added 2026-12-30)
+    return None      # kind 0B: the disc's own badges and stones; 0304: the disc's list has no name for them
 
 
 ENEMY = {'pannon': 4, 'bel-pannon': 5, 'seed-vance': 48, 'seed-vitace': 49}      # the disc's list of names (08EB9C04)
@@ -95,14 +104,15 @@ def bonus(got):
 
 def creature(kind, level):
     """one kill: {item: chance}, and the Meseta's (chance, from, to)"""
-    e = creatures(level)[ENEMY[kind]]; got = treasures(e, level); left = 1 - sum(got.values()); t = [x / 50000 for x in e['t']]; lo = 0
+    e = creatures(level)[ENEMY[kind]]; got = collections.Counter(bonus(treasures(e, level))); left = 1 - sum(got.values());      # the bonus is the treasures' alone, as on the disc (08ABC86C): its row and disks stay as they are
+    t = [x / 50000 for x in e['t']]; lo = 0
     for c, cut in zip(e['row'], list(e['cuts']) + [50000]):
         if c != NONE: got[c] += left * t[0] * max(0, cut - lo) / 50000; lo = max(lo, cut)
     d, r, p = table(level, 'a.unr'); n = struct.unpack_from('<I', d, r)[0]; at = p(r + 4); b = min(level, 249) // 25; lo = 0; area = left * (1 - t[0]) * t[1]
     for i in range(n):
         cut = u16(d, at + 24 * i + 4, 10)[b] if i < n - 1 else 50000; got[code(d, at + 24 * i)] += area * max(0, cut - lo) / 50000; lo = max(lo, cut)
     f = lambda v: v + level * v // 5; money = left * (1 - t[0]) * (1 - t[1]) * t[2]
-    got = bonus({c: v for c, v in got.items() if c in NAMES}); return got, (min(money, 1 - sum(got.values())), f(e['meseta'][0]), f(max(e['meseta'][0], e['meseta'][1] - 1)))
+    got = {c: v for c, v in got.items() if c in NAMES}; return got, (min(money, 1 - sum(got.values())), f(e['meseta'][0]), f(max(e['meseta'][0], e['meseta'][1] - 1)))
 
 
 def main():
@@ -138,7 +148,7 @@ def main():
                     else: lost[c] += 1
         total = sum(pool.values()); add('box', 0, {c: v / total * SET['treasure_box_percent'][rank] / 100 for c, v in pool.items()})
         # the second: the gear boxes those missions have, one of them at random
-        lists = [g for g in ({c: v for c, v in box(level, n).items() if c in NAMES and good(c)} for n in sorted(boxes) if n not in SET['not_these_boxes']) if g]; mix = collections.Counter()
+        lists = [g for g in ({c: v for c, v in box(level, n).items() if c in NAMES} for n in sorted(boxes) if n not in SET['not_these_boxes']) if any(good(c) for c in g)]; mix = collections.Counter()
         for g in lists:
             for c, v in g.items(): mix[c] += v / len(lists)
         add('box', 1, bonus(mix))

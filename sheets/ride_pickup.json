@@ -1,0 +1,38 @@
+{
+ "sheet": "ride_pickup",
+ "about": "Riding over things on the ground picks them up (added 2026-12-30; server/Servers/LobbyRidePickup.cs, tools/ridepickupbot.py). The driver's game says where the vehicle is; whatever lies within reach of the line from the last such place to this one is taken as if the button had been pressed on it: items and Meseta, from creatures, boxes or other players, first come first served in a party, with the same stack limits and the game's own sound and line (S2C 0106 action 6, which the game takes for anything on its floor without having asked: 82236D90, 82239F38, 821CFC90). What a player put down themself is left to them and the button. A full bag: it stays there, and the game's own line says so once. After a change: tools/gen.py.",
+ "columns": [
+  "id",
+  "value",
+  "purpose",
+  "source"
+ ],
+ "rows": [
+  {
+   "id": "on",
+   "value": 1,
+   "purpose": "0: only the button picks things up",
+   "source": "user 2026-12-30: 'while on hoverboard, make it where when you ride over items on the ground it just automatically picks them up if there within 5 meters from the player'"
+  },
+  {
+   "id": "metres",
+   "value": 5.0,
+   "purpose": "how near the ride has to pass, up and down too; a metre is 10 of the game's units (speedometer's units_per_meter, Systems.SmUnitsPerMeter)",
+   "source": "the same: 'within 5 meters from the player'"
+  },
+  {
+   "id": "vehicles",
+   "value": [
+    "airboard"
+   ],
+   "purpose": "on which of bike, lunga, tank, floater and airboard",
+   "source": "the same: 'while on hoverboard'; not on the bike, not on foot"
+  },
+  {
+   "id": "jump",
+   "value": 600.0,
+   "purpose": "the farthest from one message to the next that still counts as ridden, in units; anything farther is a new place (put back, a lift), and only what lies there is reached",
+   "source": "ours: the game sends the place many times a second, and the fastest vehicle does under 500 units a second (races.json's bike at 60 km/h and its speed-ups)"
+  }
+ ]
+}

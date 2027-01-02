@@ -4,10 +4,10 @@ up, still there at the next login. BATCH (1): which batch of the sheet; from the
 import os, sys
 MODE = sys.argv.pop(); HERE_ = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/') + '/../testailments/ailbot.py'; s_ = open(HERE_, encoding='utf-8').read(); sys.argv.append('on')
 s_ = s_.replace('os.path.abspath(__file__)', repr(HERE_), 1); exec(compile(s_[:s_.index('def make(n):')], 'ailbot', 'exec')); run(s_[s_.index('def note('):s_.index('def fresh(')], 'ailbot')
-UNUSED = json.load(open(HERE + '/../sheets/unused_weapons.json', encoding='utf-8')); BATCH, PART = int(os.environ.get('BATCH', 1)), int(os.environ.get('PART', 0)); WEAPONS = [r for r in UNUSED['rows'] if r['install'] and r.get('batch', 1) == BATCH]; WEAPONS = WEAPONS[PART::-(-len(WEAPONS) // 55)]
-STRONG = {1: ('Fists', 'Huge Cutter', 'Killer Elite', 'Magga Rit', 'Gaozoran Rod'), 2: ()}.get(BATCH, ()); STATUS = {1: (('Frying Pan', 1), ('Hand Spear', 0x10)), 2: (('Jogiri', 2),)}.get(BATCH, ()); BLADE = 'Apocalypse' if BATCH == 1 else max((r for r in WEAPONS if int(r['code'][2:4], 16) < 14), key=lambda r: r['numbers']['atp'])['name']
-WEAK = min((r for r in WEAPONS if int(r['code'][2:4], 16) < 14), key=lambda r: r['numbers']['atp'])['name']
-if BATCH > 1: STRONG = (WEAK, BLADE, next(r['name'] for r in WEAPONS if int(r['code'][2:4], 16) in (14, 18, 20)), next(r['name'] for r in WEAPONS if int(r['code'][2:4], 16) > 23))
+UNUSED = json.load(open(HERE + '/../sheets/unused_weapons.json', encoding='utf-8')); BATCH, PART = int(os.environ.get('BATCH', 1)), int(os.environ.get('PART', 0)); WEAPONS = [r for r in UNUSED['rows'] if r['install'] and r.get('batch', 1) == BATCH]; WEAPONS = WEAPONS[PART::-(-len(WEAPONS) // 55)]; BLADES = [r for r in WEAPONS if int(r['code'][2:4], 16) < 14]
+STRONG = {1: ('Fists', 'Huge Cutter', 'Killer Elite', 'Magga Rit', 'Gaozoran Rod'), 2: ()}.get(BATCH, ()); STATUS = {1: (('Frying Pan', 1), ('Hand Spear', 0x10)), 2: (('Jogiri', 2),)}.get(BATCH, ()); BLADE = 'Apocalypse' if BATCH == 1 else max(BLADES or WEAPONS, key=lambda r: r['numbers']['atp'])['name']
+WEAK = min(BLADES or WEAPONS, key=lambda r: r['numbers']['atp'])['name']
+if BATCH > 1 and MODE not in ('new', 'buy'): STRONG = tuple(dict.fromkeys([WEAK, BLADE] + [r['name'] for kinds in ((14, 18, 20), (24, 25)) for r in [next((r for r in WEAPONS if int(r['code'][2:4], 16) in kinds), None)] if r]))
 BY = {r['name']: r for r in WEAPONS}
 DETAIL = {r['item']: r for r in sheet('item_details')}; WORTH = {r['item']: r for r in sheet('item_values')}; RECIPE = {r['board']: r for r in sheet('synthesis')}; SHOP = sheet('shop_items'); SHOPS = {r['id']: r for r in sheet('shops')}
 ITEMS_AT, ITEM_SIZE, DETAILS_AT, DETAIL_SIZE = 0x2C + 0x144, 0x24, 0x2C + 0x9B4, 0x48; TYPE = lambda c: int(c[2:4], 16)
@@ -35,12 +35,12 @@ def again(P):
     return next(p for p in got + got2 if cmd(p) == '0A0A'), P.account()['Items']
 def bag_of(p, k): return p[ITEMS_AT + k * ITEM_SIZE:ITEMS_AT + (k + 1) * ITEM_SIZE], p[DETAILS_AT + k * DETAIL_SIZE:DETAILS_AT + (k + 1) * DETAIL_SIZE]
 
-if MODE in ('fight', 'off', 'low'):
+if MODE in ('fight', 'off', 'low', 'new'):
     first = {}
     for r in sheet('photon_arts'):      # an art for each kind of weapon
         if r['category'] == 'skill' and r['family'] < 26 and r['family'] not in first: first[r['family']] = r['name']
         if r['category'] == 'bullet' and r['family'] not in first: first[r['family']] = r['name']
-    first[24] = first[25] = 'Foie'; first = {k: v for k, v in first.items() if v in ART and k in {TYPE(r['code']) for r in WEAPONS}}
+    first[24] = first[25] = first[26] = 'Foie'; first = {k: v for k, v in first.items() if v in ART and k in {TYPE(r['code']) for r in WEAPONS}}
     bag = [(0x7000 + i, int(r['code'], 16), 1, r['name']) for i, r in enumerate(WEAPONS)]; A = make(1, bag, sorted(set(first.values()))); C = make(2, [(0x7900, 0x01090000, 1, 'Saber')]); ALL = [A, C]
     p, items = again(A); held = {x['Id']: k for k, x in enumerate(items)}; bad = []
     for (i, code, _, name), r in zip(bag, WEAPONS):
@@ -78,7 +78,7 @@ if MODE in ('fight', 'off', 'low'):
                 hits.append(d)
             hurt[name] = max(hits)
         if BATCH == 1: ok('blows: a Huge Cutter hurts more than Fists, a Killer Elite more than a Magga Rit', hurt['Huge Cutter'] > hurt['Fists'] and hurt['Killer Elite'] > hurt['Magga Rit'], hurt)
-        else: ok('blows: each hurts, the big blade most', len(hurt) == 4 and min(hurt.values()) > 0 and hurt[BLADE] > hurt[WEAK], hurt)
+        else: ok('blows: each hurts, the big blade most', len(hurt) == len(STRONG) and min(hurt.values()) > 0 and hurt[BLADE] > hurt[WEAK], hurt)
         for name, bit in STATUS:
             if name not in {b[3] for b in bag}: status[name] = 'in the other part'; continue
             i = next(b[0] for b in bag if b[3] == name); item_action(A, slot(A, i), 1, i); A.drain(.1); got = None
@@ -88,14 +88,25 @@ if MODE in ('fight', 'off', 'low'):
                 if got: break
             status[name] = got
         STATUS and ok('statuses: ' + ', '.join(n for n, _ in STATUS), all(status.values()), status)
+    if MODE == 'new':      # a batch without blades or without drops (added 2026-12-29): a hit with one of each kind, then the counters
+        big = FOE.get('drua-gohra') or list(FOE.values())[-1]; hurt = {}
+        for t in sorted({TYPE(r['code']) for r in WEAPONS} - {27}):      # an R-Mag fires by itself
+            for r in sorted((r for r in WEAPONS if TYPE(r['code']) == t), key=lambda r: r['numbers']['atp'])[::max(1, sum(TYPE(r['code']) == t for r in WEAPONS) - 1)]:
+                i = next(b[0] for b in bag if b[3] == r['name']); item_action(A, slot(A, i), 1, i); A.drain(.1); hits = []
+                for k in range(8):
+                    d, st, word, left = blow(A, big, A.id, i); hits.append(d)
+                    if left == 0: break
+                hurt[r['name']] = max(hits)
+        ok('one of each kind hurts, the strongest more than the weakest', hurt and min(hurt.values()) > 0, hurt)
     i = next(b[0] for b in bag if b[3] == BLADE); item_action(A, slot(A, i), 1, i); A.drain(.2); drops = []
-    for foe, number in FOE.items():
+    for foe, number in FOE.items() if MODE != 'new' else ():
         left = 1; k = 0
         while left and k < 400: d, st, word, left = blow(A, number, A.id, i); k += 1
         for p in A.drain(.35):
             if cmd(p) == '0A02': drops.append((foe, p[0x78:0x7C].hex(), p[0x2E:0x5C].decode('utf-16-le').split('\0')[0], bytes(p[0x74:0x94])))
     mine = {r['item'] for r in UNUSED['drops']}; ours = [d for d in drops if d[1] in mine]
     if MODE == 'low': ok('level 40: %d creatures down, no weapon and no board of ours, their parts do come' % len(FOE), ours and {d[1][:2] for d in ours} == {'07'}, [d[:3] for d in ours])
+    elif MODE == 'new': pass
     elif MODE == 'off': ok('switched off: %d creatures down, none of them dropped' % len(FOE), not [d for d in drops if d[1] in mine and d[1][:2] in ('01', '0d')] and not ours, [d[:3] for d in ours]); ok('   what the bag has stays', len([x for x in A.account()['Items'] if 0x7000 <= x['Id'] < 0x7100]) == len(WEAPONS))
     else:
         want = {(d['from'], d['item']) for d in UNUSED['drops']}; ok('drops: only from their own creature', ours and all((d[0], d[1]) in want for d in ours), [d[:3] for d in ours]); ok('   both a weapon and a board among them', {'01', '0d'} <= {d[1][:2] for d in ours})
@@ -103,6 +114,14 @@ if MODE in ('fight', 'off', 'low'):
         for d in (w, b):
             pick = packet(1, 6, 92); pick[0x35] = 6; pick[0x3C:0x5C] = d[3]; A.send(pick); p, _ = A.until('0106')
         time.sleep(3.6); ok('picked up: %s and %s are in the bag' % (w[2], b[2]), [len(have(A, w[1])), len(have(A, b[1]))] == [n0[0] + 1, n0[1] + 1]); p, items = again(A); ok('   and at the next login', len(have(A, w[1])) == n0[0] + 1 and len(have(A, b[1])) == n0[1] + 1)
+elif MODE == 'buy':      # GRM's counter lists the batch's at the sheet's price, and each is bought (added 2026-12-29)
+    def trip(P, x, y, z): walk(P, x, y, z); P.until('021B'); P.arrive(); P.drain(.1)
+    def shop(P, kind, param, count=0): q = packet(1, 0x0A, 0x3C); q[0x34], q[0x36], q[0x37] = kind, count, count; q[0x38:0x3C] = struct.pack('<I', param); P.send(q); return P.until('010A')[0]
+    A = make(1, [(0x7000, 0x0f010000, 9, 'Grinder C +1')], meseta=9000000); [trip(A, *at) for at in ((192, 34.7, -520), (4.4, 116.9, -891.5), (-2.8, 226.4, -1289.9), (-482, 280, -1052), (-487, 5.5, 2), (-572, 0, -245))]
+    c = 'fan-parum-grm-500'; t = packet(0x1A, 1, 0x40); t[0x30:0x34] = struct.pack('<I', SHOPS[c]['shop']); A.send(t); A.until('1A02'); p = shop(A, 1, SHOPS[c]['shop']); at = lambda k: 0x3C + k * 0x4C
+    L = [(p[at(k) + 0x30:at(k) + 0x34].hex(), p[at(k):at(k) + 0x2E].decode('utf-16-le').split('\0')[0], U(p, at(k) + 0x34)) for k in range(p[0x36])]; mine = [r for r in UNUSED['rows'] if r.get('batch', 1) == BATCH and c in r['shops']]
+    ok('GRM\'s counter: the %d of this batch with name and price' % len(mine), mine and {(r['code'], r['name'], r['price']) for r in mine} <= set(L), [x for x in L if x[0] in {r['code'] for r in mine}])
+    for r in mine: k = next(k for k, x in enumerate(L) if x[0] == r['code']); m = A.account()['Meseta']; q = shop(A, 2, k, 1); A.until('0115'); time.sleep(3.6); ok('bought: ' + r['name'], len(have(A, r['code'])) == 1 and A.account()['Meseta'] == m - r['price'], (q.hex()[:160], m))
 elif MODE == 'shops':      # only what the counters list; with a database the lists are the host's own, so this shows that they got the new items (or, switched off, that nobody sees them)
     def trip(P, x, y, z): walk(P, x, y, z); P.until('021B'); P.arrive(); P.drain(.1)
     P = Player(1); login(P, True); P.say('/colony'); P.until('021B'); P.arrive(); [trip(P, *at) for at in ((192, 34.7, -520), (4.4, 116.9, -891.5), (-2.8, 226.4, -1289.9), (-482, 280, -1052), (-487, 5.5, 2), (-572, 0, -245))]

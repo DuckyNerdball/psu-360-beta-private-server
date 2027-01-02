@@ -195,6 +195,22 @@
    "source": "request 2026-12-22 'Please setup the new AOTI photon arts' (tools/aoti_arts.py write; their moves ride in xf_PlyMotActDat.afs, ga_tbl.nbl and ga_PlyCommon.nbl, shared above)"
   },
   {
+   "id": "timed-hit-sign",
+   "place": "DATA",
+   "file": "su_ParticleCommonSu.nbl",
+   "value": 0,
+   "meaning": "AOTI's sign of a timed hit (tools/timed_hit_files.py, 440 KB). Only together with timed-hit-sound: without the sign the game asks for no sound; with the sign alone every timed hit would hold one of its 32 places for sounds for a while. 0 for both: a joiner's timed hits count, without sign and sound",
+   "source": "request 2026-12-29 (AOTI's timed hits)"
+  },
+  {
+   "id": "timed-hit-sound",
+   "place": "DATA",
+   "file": "xa_SoundData.afs",
+   "value": 0,
+   "meaning": "AOTI's sound of a timed hit in the game's sound file (tools/timed_hit_files.py): 89 MB, once for each joiner. See timed-hit-sign",
+   "source": "request 2026-12-29 (AOTI's timed hits)"
+  },
+  {
    "id": "room-goods-models",
    "place": "DATA",
    "file": "xf_myroom_objpack.afs",
@@ -1064,6 +1080,14 @@
    "file": "su_en_psp_ice_lily.nbl",
    "value": 1,
    "meaning": "Gol Lily of Portable 2 Infinity: body, pictures, attacks, script, effects",
+   "source": "request 2026-12-25: Portable 2 Infinity's enemies as themselves (tools/pspi_enemies.py)"
+  },
+  {
+   "id": "psp-vivienne",
+   "place": "DATA",
+   "file": "su_en_psp_vivienne.nbl",
+   "value": 1,
+   "meaning": "Vivienne of Portable 2 Infinity: body, pictures, attacks, script, effects",
    "source": "request 2026-12-25: Portable 2 Infinity's enemies as themselves (tools/pspi_enemies.py)"
   },
   {

@@ -18,6 +18,7 @@ namespace GameLauncher
         {
             store = s;
             Text = "Settings";
+            Aero.DarkFrame(this);
             ClientSize = new Size(900, 640);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
@@ -26,10 +27,11 @@ namespace GameLauncher
             ForeColor = MainForm.Text1;
             Font = new Font("Segoe UI", 9.5f);
 
-            var tabs = new TabControl { Bounds = new Rectangle(10, 10, 880, 568) };
+            var tabs = new AeroTabs { Bounds = new Rectangle(10, 10, 880, 568) };
             foreach (var tab in LauncherSettings.Rows.Select(r => r.Tab).Distinct())
             {
                 var page = new TabPage(tab) { BackColor = MainForm.Panel, ForeColor = MainForm.Text1, AutoScroll = true };
+                Aero.DarkScroll(page);
                 var rows = LauncherSettings.Rows.Where(r => r.Tab == tab).ToList();
                 if (rows.All(r => r.Kind == "button")) { page.AutoScroll = false; page.Controls.Add(new ControllerPanel(rows, store, readers) { Location = new Point(0, 0) }); }
                 else Fill(page, rows);
@@ -38,9 +40,9 @@ namespace GameLauncher
 
             var note = new Label { Text = "Settings apply the next time the game starts. Game options are set as your character loads.", ForeColor = MainForm.Text2,
                 Bounds = new Rectangle(14, 590, 560, 40) };
-            var reset = Button("Reset all", new Rectangle(580, 592, 96, 34), MainForm.Panel);
-            var save = Button("Save", new Rectangle(686, 592, 96, 34), MainForm.Accent);
-            var cancel = Button("Cancel", new Rectangle(792, 592, 96, 34), MainForm.Panel);
+            var reset = Button("Reset all", new Rectangle(580, 592, 96, 34));
+            var save = Button("Save", new Rectangle(686, 592, 96, 34), Tone.Main);
+            var cancel = Button("Cancel", new Rectangle(792, 592, 96, 34));
             Controls.AddRange(new Control[] { tabs, note, reset, save, cancel });
             save.Click += (o, e) => Save();
             cancel.Click += (o, e) => Close();
@@ -52,10 +54,10 @@ namespace GameLauncher
             };
         }
 
-        static Button Button(string text, Rectangle r, Color back)
+        static Button Button(string text, Rectangle r, Tone tone = Tone.Plain)
         {
-            var b = new Button { Text = text, Bounds = r, FlatStyle = FlatStyle.Flat, BackColor = back, ForeColor = MainForm.Text1 };
-            b.FlatAppearance.BorderSize = 0;
+            var b = new Button { Text = text, Bounds = r };
+            Aero.Skin(b, tone);
             return b;
         }
 
@@ -84,7 +86,7 @@ namespace GameLauncher
                 }
                 else
                 {
-                    var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Bounds = new Rectangle(260, y, 420, 26), BackColor = MainForm.Back, ForeColor = MainForm.Text1, FlatStyle = FlatStyle.Flat };
+                    var box = new AeroCombo { Bounds = new Rectangle(260, y, 420, 26) };
                     box.Items.Add(AsIs);
                     foreach (var v in r.Values) box.Items.Add(v[0]);
                     int at = Array.FindIndex(r.Values, v => v[1] == chosen);
@@ -144,7 +146,7 @@ namespace GameLauncher
                 var rect = new Rectangle(spot.left ? 10 : 646, 46 + spot.row * 56, 196, 26);
                 boxes[r.Key] = rect;
                 var name = new Label { Text = r.Label, Bounds = new Rectangle(rect.X, rect.Y - 18, rect.Width, 18), Font = new Font("Segoe UI", 8.5f, FontStyle.Bold) };
-                var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Bounds = rect, BackColor = MainForm.Back, ForeColor = MainForm.Text1, FlatStyle = FlatStyle.Flat };
+                var box = new AeroCombo { Bounds = rect };
                 foreach (var v in r.Values) box.Items.Add(v[0]);
                 string chosen = store.Get(r.Id) ?? r.Key;
                 int at = Array.FindIndex(r.Values, v => v[1] == chosen);
@@ -155,7 +157,8 @@ namespace GameLauncher
                 var row = r;
                 readers[r.Id] = () => { string v = row.Values[box.SelectedIndex][1]; return v == row.Key ? null : v; };
             }
-            var defaults = new Button { Text = "Default buttons", Bounds = new Rectangle(362, 456, 130, 30), FlatStyle = FlatStyle.Flat, BackColor = MainForm.Back, ForeColor = MainForm.Text1 };
+            var defaults = new Button { Text = "Default buttons", Bounds = new Rectangle(362, 456, 130, 30) };
+            Aero.Skin(defaults);
             defaults.Click += (o, e) =>
             {
                 foreach (var cb in Controls.OfType<ComboBox>())

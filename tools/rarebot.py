@@ -118,7 +118,7 @@ elif WHAT == 'clear':
     time.sleep(6); print('   SAVED', [(P.name, P.account()['Meseta'], len(P.account()['Items'])) for P in (A, B)])
 elif WHAT == 'drops':
     # a party of two through N runs a rank: everything that falls is of the list that belongs there (by luck: rare_drops.json; at the counter, with the chance at 0: the mission's own), and a friend picks some of it up
-    SH = json.load(open(SHEETS + 'rare_drops.json', encoding='utf-8'))['rows']; invite_all(A, [B]); at_counter(A); lucky = NAME not in HAD[A.name][-1]; got = 0
+    SH = json.load(open(SHEETS + 'rare_drops.json', encoding='utf-8'))['rows']; EXTRA = {'07072100'} | {x['item'] for x in json.load(open(SHEETS + 'unused_weapons.json', encoding='utf-8'))['drops'] if x['from'] in ('pannon', 'seed-vance', 'bel-pannon', 'seed-vitace')}; invite_all(A, [B]); at_counter(A); lucky = NAME not in HAD[A.name][-1]; got = 0
     # 07072100, Art Flowers: a Pannon's extra throw in every mission (unused_weapons.json)
     def strike(target):
         for _ in range(400):
@@ -128,7 +128,7 @@ elif WHAT == 'drops':
             except (socket.timeout, TimeoutError): pass
         return 0
     for k, r in enumerate(RANKS):
-        want = {x['item'] for x in SH if x['rank'] == r} | {'07072100'}; fell = []; down = 0
+        want = {x['item'] for x in SH if x['rank'] == r} | EXTRA; fell = []; down = 0
         for _ in range(N):
             colony([A, B]) if (k or _) else None; at_counter(A) if (k or _) else None; at_counter(B); pick = (UP if lucky else PR) + k; ask(A, pick); given(B, .3); go_in(A, pick); go_in(B, pick, True); HAD[A.name] = []; HAD[B.name] = []
             down += sum(strike(0x401 + g * 10 + i) for g in range(3) for i in range(3)) + sum(strike(0x41E + i) for i in range(8)); A.drain(.6); B.drain(.6); one = [p for p in HAD[B.name] if cmd(p) == '0A02']; fell += one

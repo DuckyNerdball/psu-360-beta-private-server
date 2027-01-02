@@ -2,7 +2,8 @@
  "sheet": "element_drops",
  "about": "Guns and line shields that drop with an element of their own, only in Phantasy Star Portable 2 Infinity's missions at Clad 6's counter (names ending in \"(Infinity)\"). The user, 2026-12-29: 'let's have it where when a gun ... when they drop theres a chance they drop with an element percentage just like pspi however for these kind of drops make them only occur in pspi missions at this time. The max percentage they can be is 50%. 50% is considered the rarest of them all 0.0000000001%', 'Make it where amorer can drop in a similar fasion but up to 100% in pspi', 'the weapons are going to have to be done with our own numbers', 'strict', 'it can be fully or half it depends on the elemental photon linked to the weapon. They can split elements and do both elements at the same timer', 'if you meant that the bullet's element should be halved in a split too, yes'. whose: infinity = read from the disc, ours = made here, user = the user's own number. Read by server/Data/ElementDrops.cs. on 0: nothing drops with one, a gun's own element counts nothing, and things that have one keep it.",
  "on": 1,
- "missions": {"counter": 360, "ending": "(Infinity)", "whose": "user"},
+ "missions": {"counter": 360, "ending": "(Infinity)", "whose": "user",
+  "guns_also": ["Plant Recovery"], "guns_also_is": "missions of any counter, by their whole name, where guns (never shields) drop with an element by the same odds. The user, 2026-12-30: 'for example plant recovery can drop a prototype correct?', asked whether it should: 'Yes, add it'"},
  "guns": {
   "kinds": [14, 15, 16, 18, 19, 20, 21, 23],
   "kinds_are": "the second byte of a gun's code: rifle, shotgun, longbow, laser cannon, twin handguns, handgun, crossbow, machinegun. Not grenade launchers (17), cards (22), R-Mags, T-Mags, a MAG's weapon",

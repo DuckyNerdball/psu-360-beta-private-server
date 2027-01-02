@@ -25,6 +25,7 @@ namespace PsuServer.Data
         public int Element, ElementPercent;      // a synthesized weapon's or line's own element (1-6, sheets/elements.json numbers) and %, 0 = its table's (synthesis.json element_rows)
         public int GrindLimit, CritAtp, CritElement;   // a critical success's mark (grind_rates.json critical_*): the weapon's own limit (0 = its row's), the extra attack and element % its criticals added
         public int Disc;      // a Mission Disc's PSP number + 1, 0 not drawn yet (InfinityDiscs.NumberIn, added 2026-12-25)
+        public string DiscCode = "";      // the code in a Mission Disc (DiscCode, added 2026-12-30); "" for everything else, and for a disc from before, which gets one when it is looked at
         public int ArtLevel;      // a disc a learned art went back into: the level it had, 0 for a disc as it is sold (Lobby.ReturnArt, added 2026-12-27)
         public string Name = "";
         internal KnownArt KitArt;      // a computer partner's weapon: the art Sega put on it (PartnerArts, added 2026-12-27); never saved
@@ -66,6 +67,7 @@ namespace PsuServer.Data
         public string MagText = "";      // the game's own 0xF8 bytes about the mag (1319), base64
         public List<int> StoryCards = new List<int>();      // story partner cards (by npc) not in the database's list: all of them without MongoDB, else ones still to be written there (added 2026-12-24)
         public List<int> CardNews = new List<int>();      // story cards earned (by npc) that the player hasn't been handed and told of yet: noted the moment the story ends, before MongoDB is asked (added 2026-12-27)
+        internal bool MagCardNew;        // their mag's card came just now and their game hasn't handed it over yet; not saved (added 2026-12-30)
         public bool MagCardHeld;         // the player holds their mag's partner card (its card in their list in PSU / mags / 'partner cards'); not saved here, read with the list
         public int MagSong = -1;         // the Jukebox song the room plays (130D kind 0x18), -1 none picked
         public int MagForm;              // the mag's form, 0 to 0x28 (1327 +0x930, S2C 1312)
@@ -82,6 +84,8 @@ namespace PsuServer.Data
         public SharedList<BagItem> Aside = new SharedList<BagItem>();      // things of the bag the server doesn't know at the moment, or that found no room: kept here, back in the bag when they are known (BagFile.Check, added 2026-12-26)
         [System.Web.Script.Serialization.ScriptIgnore] public int Gauge;      // the SUV gauge, 0 to 10000: never saved, a city empties it (Suv, added 2026-12-27)
         public int NanoType;            // a beast's nanoblast, 1 to 4; 0: never chosen, type 1 (Nanoblast, added 2026-12-27). A server from before drops it, and it is type 1 again
+        public SharedList<JobNote> Jobs = new SharedList<JobNote>();      // their weekly jobs (WeeklyJobs, added 2026-12-30). A server from before drops them with its next save
+        public bool QuestsHidden;      // the list of quests at the right of the screen is switched off ("/quests", QuestList; added 2026-12-30)
         [System.Web.Script.Serialization.ScriptIgnore] public bool View;      // a copy somebody else reads (Storage.MagView): nothing is written from it
         public bool MagDue;              // MongoDB missed a change of this mag: what this save has is newer than the mag document, and goes there before it is read again (Storage.MagCaughtUp; added 2026-12-25)
         public string[] RoomGoods = new string[RoomGoodSlots];     // Your Room's 32 goods slots (C2S 130B, Lobby.RoomGood): "<code hex> <name>" of the good placed there, null or "" empty (added 2026-12-22)
@@ -134,7 +138,10 @@ namespace PsuServer.Data
         public long VolCoins;            // the casino's coins, in bronze, shared by the account's characters (casino.json, added 2026-12-23)
         public string CoinsDay = "";      // the day the last free coins were handed out, yyyy-MM-dd on the server's PC
 
-        public List<int> DiscCodes = new List<int>();      // the Mission Discs handed in at Clad 6's Code counter, by their PSP numbers, for all the account's characters (added 2026-12-25)
+        public List<int> DiscCodes = new List<int>();      // the Mission Discs handed in at Clad 6's Code counter, by their PSP numbers, for all the account's characters (added 2026-12-25); each becomes a code as it is looked at (GameProtocolServer.DiscsOf)
+        public List<string> DiscMissions = new List<string>();      // the codes of the discs handed in since they hold random dungeons (DiscCode, added 2026-12-30)
+
+        public List<string> OnceTraded = new List<string>();      // what Gawik's shop gives an account only once and has given (arms_shop.json once, added 2026-12-30). A server from before drops it with its next save
 
         public Character InSlot(int slot) { return Characters.Find(c => c.Slot == slot); }
     }
@@ -651,6 +658,13 @@ namespace PsuServer.Data
             return copy;
         }
 
+        /// <summary>A saved mission's own drops at a rank, by its name; null: there is no such mission here (Dungeons, added 2026-12-30).</summary>
+        public Loot.Copy LootOf(string mission, string rank)
+        {
+            var m = Counters.Missions.FirstOrDefault(x => x.Group == mission && x.Rank == rank);
+            return m == null ? null : MissionLoot(m.City, m.Id);
+        }
+
         static Zones.Drop FromDropDocument(Dictionary<string, object> d, string group, int roll)
         {
             return new Zones.Drop {
@@ -698,7 +712,7 @@ namespace PsuServer.Data
         /// <summary>The missions of one city, top of the counter's list first: the database's, or the sheet's without one.</summary>
         public List<Counters.Mission> Missions(string city)
         {
-            var rows = Counters.Missions.Where(m => m.City == city).ToList();
+            var rows = Counters.Missions.Where(m => m.City == city && !Dungeons.IsRun(m.Quest)).ToList();      // a random dungeon under way is in no list (added 2026-12-30)
             lock (gate)
             {
                 if (mongo != null)
@@ -941,7 +955,7 @@ namespace PsuServer.Data
                 if (item == null) { Log.Warn("mag storage: " + c.Name + " has an item the server can't name, kept but not shown: " + (name != "" ? name : Str(d, "item"))); odd.Add(d); continue; }
                 if (list.Count >= Generated.MagActs.Capacity) { odd.Add(d); continue; }
                 list.Add(new BagItem { Code = item.Code, Name = item.Name, Type = (int)(item.Code >> 24), Count = Math.Max(1, (int)Number(d, "count")),
-                    Disc = (int)Number(d, "disc"), ArtLevel = (int)Number(d, "artLevel"), Grind = (int)Number(d, "grind"), GrindLimit = (int)Number(d, "grindLimit"), CritAtp = (int)Number(d, "critAtp"), CritElement = (int)Number(d, "critElement"), Element = (int)Number(d, "element"), ElementPercent = (int)Number(d, "elementPercent"), PpUsed = (int)Number(d, "ppUsed"),
+                    Disc = (int)Number(d, "disc"), DiscCode = Str(d, "discCode"), ArtLevel = (int)Number(d, "artLevel"), Grind = (int)Number(d, "grind"), GrindLimit = (int)Number(d, "grindLimit"), CritAtp = (int)Number(d, "critAtp"), CritElement = (int)Number(d, "critElement"), Element = (int)Number(d, "element"), ElementPercent = (int)Number(d, "elementPercent"), PpUsed = (int)Number(d, "ppUsed"),
                     Technics = TechnicsIn(d) });
             }
             c.MagOdd = odd;
@@ -1029,7 +1043,8 @@ namespace PsuServer.Data
         /// <summary>One partner card as the Partner Cards list shows it (sheets/mag_storage.json partner_cards).</summary>
         public sealed class PartnerCard { public string Id = "", Name = "", Kind = "", Comment = ""; public byte Race, Sex, Job; public int Form, Npc; }
 
-        public static bool MagIsPartner(Character c) => Generated.MagActs.Evolutions.Any(e => e.Partner && e.Form == c.MagForm);
+        public static bool MagIsPartner(Character c) => IsPartnerForm(c.MagForm);
+        public static bool IsPartnerForm(int form) => Generated.MagActs.Evolutions.Any(e => e.Partner && e.Form == form);
 
         /// <summary>The mag can join the party and fight: a partner form, or its card given once and kept (added 2026-12-05: 'when the mag gives you there partner
         /// card it saves that you have the partner card so that way you don't neeed to get it again').</summary>
@@ -1119,18 +1134,20 @@ namespace PsuServer.Data
         /// (added 2026-12-05: 'it saves that you have the partner card'; until 0.6.277 a form that wasn't a partner's took it out); a partner form refreshes its
         /// name, class and form. Cards a host added by hand stay.
         /// </summary>
-        public void SyncMagCard(Character c)
+        public void SyncMagCard(Character c, bool became = false)
         {
             lock (gate)
             {
-                if (mongo == null || c.Name.Length == 0) return;
+                if (mongo == null || c.Name.Length == 0) { c.MagCardNew |= became; return; }      // became: this very moment, from a form without a card (added 2026-12-30)
                 try
                 {
                     string key = MagHome(c, claim: MagCard(c) != null);      // a namesake's cards never go under the same key
                     var all = CardsIn(PartnerCardsDoc(), key);
                     var card = MagCard(c);
-                    c.MagCardHeld = card != null || all.Any(d => Str(d, "kind") == "mag");
+                    bool had = all.Any(d => Str(d, "kind") == "mag");
+                    c.MagCardHeld = card != null || had;
                     if (card == null) return;      // kept as it was given
+                    c.MagCardNew |= !had;      // the first time: the game may say so, once (added 2026-12-30)
                     var cards = all.Where(d => Str(d, "kind") != "mag").Select(d => (object)d).ToList();
                     if (card != null)
                         cards.Insert(0, new Dictionary<string, object> { { "name", card.Name }, { "kind", card.Kind }, { "form", card.Form },
@@ -1256,6 +1273,7 @@ namespace PsuServer.Data
             if (it.Element != 0) { f["element"] = it.Element; f["elementPercent"] = it.ElementPercent; }
             if (it.PpUsed != 0) f["ppUsed"] = it.PpUsed;
             if (it.Disc != 0) f["disc"] = it.Disc;
+            if (!string.IsNullOrEmpty(it.DiscCode)) f["discCode"] = it.DiscCode;
             if (it.ArtLevel != 0) f["artLevel"] = it.ArtLevel;
             if (it.Technics != null && it.Technics.Count > 0) f["technics"] = it.Technics.Select(x => (object)x).ToList();      // the mag's storage forgot them with MongoDB (2026-12-27)
             return f;
@@ -1852,6 +1870,7 @@ namespace PsuServer.Data
                 }
             }
             BagFile.Sells(rows);
+            rows.RemoveAll(i => WeaponNumbers.TooHigh(i.Code));      // added 2026-12-30: a number the game has no place for
             rows.RemoveAll(i => UnusedWeapons.OffSale(i.Code));      // added 2026-12-26: sheets/unused_weapons.json on 0
             rows.RemoveAll(i => UnitSources.OffSale(i.Code));      // added 2026-12-26: sheets/unit_sources.json on 0
             rows.RemoveAll(i => AotiWeapons.OffSale(i.Code));      // added 2026-12-26: sheets/aoti_weapons.json on 0
@@ -2053,9 +2072,24 @@ namespace PsuServer.Data
         }
 
         /// <summary>One item of a bag in the account's document, and back.</summary>
-        static Dictionary<string, object> ItemDoc(Character c, BagItem i) => new Dictionary<string, object> { { "id", i.Id }, { "code", i.Code }, { "count", i.Count }, { "type", i.Type }, { "equipped", i.Equipped }, { "ppUsed", i.PpUsed }, { "disc", i.Disc }, { "artLevel", i.ArtLevel }, { "grind", i.Grind }, { "grindLimit", i.GrindLimit }, { "critAtp", i.CritAtp }, { "critElement", i.CritElement }, { "element", i.Element }, { "elementPercent", i.ElementPercent }, { "offPalette", i.OffPalette }, { "name", i.Name }, { "technics", i.Technics.Select(v => (object)v).ToList() }, { "details", BagFile.Describe(i, c) } };
-        static BagItem ItemFrom(Dictionary<string, object> v) => new BagItem { Id = (long)Num(v, "id"), Code = (long)Num(v, "code"), Count = (int)Num(v, "count"), Type = (int)Num(v, "type"), Equipped = (int)Num(v, "equipped"), PpUsed = (int)Num(v, "ppUsed"), Disc = (int)Num(v, "disc"), ArtLevel = (int)Num(v, "artLevel"), Grind = (int)Num(v, "grind"), GrindLimit = (int)Num(v, "grindLimit"), CritAtp = (int)Num(v, "critAtp"), CritElement = (int)Num(v, "critElement"), Element = (int)Num(v, "element"), ElementPercent = (int)Num(v, "elementPercent"), OffPalette = (int)Num(v, "offPalette"), Name = Str(v, "name"),
+        static Dictionary<string, object> ItemDoc(Character c, BagItem i)
+        {
+            var d = PlainItemDoc(c, i);
+            if (!string.IsNullOrEmpty(i.DiscCode)) d["discCode"] = i.DiscCode;      // a Mission Disc's only (added 2026-12-30)
+            return d;
+        }
+        static Dictionary<string, object> PlainItemDoc(Character c, BagItem i) => new Dictionary<string, object> { { "id", i.Id }, { "code", i.Code }, { "count", i.Count }, { "type", i.Type }, { "equipped", i.Equipped }, { "ppUsed", i.PpUsed }, { "disc", i.Disc }, { "artLevel", i.ArtLevel }, { "grind", i.Grind }, { "grindLimit", i.GrindLimit }, { "critAtp", i.CritAtp }, { "critElement", i.CritElement }, { "element", i.Element }, { "elementPercent", i.ElementPercent }, { "offPalette", i.OffPalette }, { "name", i.Name }, { "technics", i.Technics.Select(v => (object)v).ToList() }, { "details", BagFile.Describe(i, c) } };
+        static BagItem ItemFrom(Dictionary<string, object> v) => new BagItem { Id = (long)Num(v, "id"), Code = (long)Num(v, "code"), Count = (int)Num(v, "count"), Type = (int)Num(v, "type"), Equipped = (int)Num(v, "equipped"), PpUsed = (int)Num(v, "ppUsed"), Disc = (int)Num(v, "disc"), DiscCode = Str(v, "discCode"), ArtLevel = (int)Num(v, "artLevel"), Grind = (int)Num(v, "grind"), GrindLimit = (int)Num(v, "grindLimit"), CritAtp = (int)Num(v, "critAtp"), CritElement = (int)Num(v, "critElement"), Element = (int)Num(v, "element"), ElementPercent = (int)Num(v, "elementPercent"), OffPalette = (int)Num(v, "offPalette"), Name = Str(v, "name"),
                                     Technics = v.TryGetValue("technics", out var tv) && tv is List<object> tl ? tl.Select(x => Convert.ToInt32(x)).ToList() : new List<int>() };
+
+        /// <summary>The weekly jobs in an account's document and back (added 2026-12-30).</summary>
+        static List<object> JobDocs(Character c) => c.Jobs.Now.Select(j => (object)new Dictionary<string, object> { { "job", j.Job }, { "week", j.Week }, { "broken", j.Broken }, { "owed", j.Owed }, { "met", j.Met }, { "metWeek", j.MetWeek } }).ToList();
+        static void TakeJobs(Character c, Dictionary<string, object> d)
+        {
+            if (!(d.TryGetValue("jobs", out var v) && v is List<object> list)) return;
+            foreach (var j in list.OfType<Dictionary<string, object>>().Where(j => Str(j, "job").Length > 0))
+                c.Jobs.Add(new JobNote { Job = Str(j, "job"), Week = (int)Num(j, "week"), Broken = (int)Num(j, "broken"), Owed = (int)Num(j, "owed"), Met = j.TryGetValue("met", out var m) && m is bool b && b, MetWeek = (int)Num(j, "metWeek") });
+        }
 
         static Dictionary<string, object> ToDocument(Account a)
         {
@@ -2067,7 +2101,7 @@ namespace PsuServer.Data
                     spots[s.Key] = new Dictionary<string, object> { { "x", s.Value.X }, { "y", s.Value.Y }, { "z", s.Value.Z }, { "dir", s.Value.Dir } };
                 chars.Add(new Dictionary<string, object> {
                     { "slot", c.Slot }, { "name", c.Name }, { "block", c.Block }, { "options", c.Options }, { "map", c.Map }, { "lastFieldMap", c.LastFieldMap }, { "roomId", c.RoomId }, { "magKey", c.MagKey }, { "roomAoti", c.RoomAoti }, { "roomShop", c.RoomShop }, { "shopInDb", c.ShopInDb }, { "roomLoads", c.RoomLoads }, { "shopGot", c.ShopGot.Select(v => (object)v).ToList() }, { "roomVisitors", VisitDocs(c.RoomVisitors) }, { "roomVisitorCount", c.RoomVisitorCount }, { "roomsVisited", VisitDocs(c.RoomsVisited) }, { "roomLock", c.RoomLock }, { "magLate", MagLate(c) }, { "magForm", c.MagForm }, { "magStats", c.MagStats.Select(v => (object)v).ToList() }, { "magName", c.MagName }, { "magText", c.MagText }, { "magSong", c.MagSong }, { "palette", c.Palette },
-                    { "x", c.X }, { "y", c.Y }, { "z", c.Z }, { "dir", c.Dir }, { "spots", spots }, { "meseta", c.Meseta }, { "level", c.Level }, { "exp", c.Exp }, { "nextItem", c.NextItem }, { "nanoType", c.NanoType }, { "created", c.Created },
+                    { "x", c.X }, { "y", c.Y }, { "z", c.Z }, { "dir", c.Dir }, { "spots", spots }, { "meseta", c.Meseta }, { "level", c.Level }, { "exp", c.Exp }, { "nextItem", c.NextItem }, { "nanoType", c.NanoType }, { "jobs", JobDocs(c) }, { "questsHidden", c.QuestsHidden }, { "created", c.Created },
                     { "classPoints", c.ClassPoints.Select(v => (object)v).ToList() }, { "restored", c.Restored.Select(v => (object)v).ToList() }, { "classPending", c.ClassPending },
                     { "typeBefore", c.TypeBefore }, { "heldBefore", (c.HeldBefore ?? new List<long>()).Select(v => (object)v).ToList() },      // Clad 6's own type (added 2026-12-26)
                     { "storyCards", c.StoryCards.Select(v => (object)v).ToList() }, { "cardNews", c.CardNews.Select(v => (object)v).ToList() },      // partner cards from the stories (added 2026-12-24)
@@ -2075,9 +2109,11 @@ namespace PsuServer.Data
                     { "items", c.Items.Select(i => (object)ItemDoc(c, i)).ToList() }, { "aside", c.Aside.Select(i => (object)ItemDoc(c, i)).ToList() },
                     { "arts", c.Arts.Select(x => (object)new Dictionary<string, object> { { "code", x.Code }, { "name", x.Name }, { "level", x.Level }, { "exp", x.Exp }, { "percent", BagFile.ArtPercent(c, x) } }).ToList() } });
             }
-            return new Dictionary<string, object> {
+            var doc = new Dictionary<string, object> {
                 { "_id", a.Xuid }, { "gamertag", a.Gamertag }, { "lastLogin", a.LastLogin }, { "saveNumber", a.SaveNumber },
-                { "volCoins", a.VolCoins }, { "coinsDay", a.CoinsDay ?? "" }, { "discCodes", (a.DiscCodes ?? new List<int>()).ToArray().Select(v => (object)v).ToList() }, { "characters", chars } };
+                { "volCoins", a.VolCoins }, { "coinsDay", a.CoinsDay ?? "" }, { "discCodes", (a.DiscCodes ?? new List<int>()).ToArray().Select(v => (object)v).ToList() }, { "onceTraded", (a.OnceTraded ?? new List<string>()).ToArray().Select(v => (object)v).ToList() }, { "characters", chars } };
+            if (a.DiscMissions?.Count > 0) lock (a.DiscMissions) doc["discMissions"] = a.DiscMissions.Select(v => (object)v).ToList();      // added 2026-12-30
+            return doc;
         }
 
         static Account FromDocument(Dictionary<string, object> d)
@@ -2088,6 +2124,8 @@ namespace PsuServer.Data
             if (d.TryGetValue("volCoins", out var vc) && vc != null) a.VolCoins = Convert.ToInt64(vc);      // the casino's coins (added 2026-12-23)
             a.CoinsDay = Str(d, "coinsDay") ?? "";
             if (d.TryGetValue("discCodes", out var dc) && dc is List<object> discs) a.DiscCodes = discs.Select(v => Convert.ToInt32(v)).ToList();
+            if (d.TryGetValue("discMissions", out var dm) && dm is List<object> codes) a.DiscMissions = codes.Select(v => Convert.ToString(v)).ToList();
+            if (d.TryGetValue("onceTraded", out var ot) && ot is List<object> once) a.OnceTraded = once.Select(v => Convert.ToString(v)).ToList();      // Gawik's shop (added 2026-12-30)
             if (d.TryGetValue("characters", out var cs) && cs is List<object> list)
             {
                 foreach (var o in list)
@@ -2100,6 +2138,8 @@ namespace PsuServer.Data
                         ClassPending = c.TryGetValue("classPending", out var cp0) && cp0 is bool pending && pending };
                     if (c.TryGetValue("typeBefore", out var tb) && tb != null) character.TypeBefore = Convert.ToInt32(tb);      // Clad 6's own type (added 2026-12-26)
                     if (c.TryGetValue("heldBefore", out var hb) && hb is List<object> heldThen && heldThen.Count > 0) character.HeldBefore = heldThen.Select(v => Convert.ToInt64(v)).ToList();
+                    TakeJobs(character, c);
+                    character.QuestsHidden = c.TryGetValue("questsHidden", out var qh) && qh is bool hidden && hidden;
                     TakeLateMag(character, c, Str(c, "magLate"));
                     if (c.TryGetValue("spots", out var sp) && sp is Dictionary<string, object> spots)
                         foreach (var e in spots)

@@ -208,6 +208,20 @@
   {"kind": "bullet", "code": "05160600", "name": "Insei-shiki", "status": "infection", "bit": "4", "levels": [1, 2, 3], "beta_levels": [1, 2, 3], "always": 0},
   {"kind": "weapon", "code": "01030003", "name": "Hand Spear", "status": "silence", "bit": "10", "levels": [1], "beta_levels": [1], "always": 0},
   {"kind": "weapon", "code": "01090103", "name": "Frying Pan", "status": "burn", "bit": "1", "levels": [2], "beta_levels": [2], "always": 0},
-  {"kind": "weapon", "code": "01010700", "name": "Jogiri", "status": "poison", "bit": "2", "levels": [2], "beta_levels": [2], "always": 0}
+  {"kind": "weapon", "code": "01010700", "name": "Jogiri", "status": "poison", "bit": "2", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "010c0002", "name": "Vi Dorre", "status": "poison", "bit": "2", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "010c0102", "name": "Vi Budd", "status": "poison", "bit": "2", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "010c0202", "name": "Vi Gudde", "status": "poison", "bit": "2", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "010c0302", "name": "Vi Irra", "status": "poison", "bit": "2", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "010c0402", "name": "Vi Orre", "status": "poison", "bit": "2", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "010c0403", "name": "Vi Buc", "status": "confusion", "bit": "100", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "010c0502", "name": "Vi Bapp", "status": "poison", "bit": "2", "levels": [1], "beta_levels": [1], "always": 0},
+  {"kind": "weapon", "code": "01010701", "name": "Haktora", "status": "poison", "bit": "2", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01010801", "name": "Shuzak", "status": "burn", "bit": "1", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01010901", "name": "Aoryu", "status": "freeze", "bit": "20", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01020a03", "name": "Sacred Dusters", "status": "freeze", "bit": "20", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01020b03", "name": "Rocket Punchers", "status": "burn", "bit": "1", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01040d03", "name": "Fraulein Rose", "status": "poison", "bit": "2", "levels": [2], "beta_levels": [2], "always": 0},
+  {"kind": "weapon", "code": "01050a03", "name": "Roasted Welldone", "status": "burn", "bit": "1", "levels": [2], "beta_levels": [2], "always": 0}
  ]
 }

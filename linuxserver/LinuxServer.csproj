@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The server for Linux (runs under Mono): the same server code without the Windows launcher window. Started by psu-server.sh. Added 2026-12-31. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>PSUServerLinux</AssemblyName>
+    <RootNamespace>PsuServer</RootNamespace>
+    <Product>PSU Private Server for Linux</Product>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <DefineConstants>$(DefineConstants);LINUX_SERVER</DefineConstants>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- the version is written once, in server/Program.cs -->
+    <InformationalVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../server/Program.cs')), '(?&lt;=PSU Private Server )[0-9.]+[0-9]'))</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- no System.Web.Extensions: Mono's JavaScriptSerializer can't read the saves, JavaScriptSerializer.cs here takes its place -->
+    <Compile Include="JavaScriptSerializer.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="..\server\**\*.cs" Exclude="..\server\Program.cs;..\server\Launcher\**;..\server\bin\**;..\server\obj\**" Link="Server\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\viewer\Archive.cs" Link="Shared\Archive.cs" />
+    <Compile Include="..\viewer\BlowfishTables.cs" Link="Shared\BlowfishTables.cs" />
+    <Compile Include="..\dlcimporter\PrsPack.cs" Link="Shared\PrsPack.cs" />
+    <EmbeddedResource Include="..\server\Data\StoryScripts.gz" LogicalName="StoryScripts.gz" />
+    <EmbeddedResource Include="..\server\Data\Dungeons.gz" LogicalName="Dungeons.gz" />
+  </ItemGroup>
+</Project>

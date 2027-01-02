@@ -19,9 +19,10 @@ it copies all four back. Whatever later tools added to those four packs is gone 
                (ad_actionpallet002.xvr and interface.yncp in both packs).
   8. levels     tools/aoti_levels.py write (added 2026-12-22): PlyLevelParamData.ynr in ga_PlyCommon.nbl and ga_tbl.nbl as
                sheets/levels.json level_rules says (AOTI's 200 levels and 30 class levels, or the beta's own file).
+  9. item tables  tools/item_tables.py go (added 2026-12-30): the item tables of ga_ItemParam.nbl into ga_tbl.nbl, where the game reads them.
 
 Every step adds only what is missing. Before anything is written, every file a step may write is copied to
-DATA/Roll reapply backup/<date-time>/. Then all eight steps run a second time and must change nothing (each one idempotent).
+DATA/Roll reapply backup/<date-time>/. Then all nine steps run a second time and must change nothing (each one idempotent).
 The scripts under ~/psu-work are scratch tools of this PC: the DLC Importer finds this file through dev.ini's sheets_dir and runs it
 after every roll that is not --dry (dlcimporter/AfterRoll.cs); without them it only warns.
 
@@ -53,6 +54,7 @@ STEPS = [
     ('mag icons', [WINDOW, WINDOW_W], [PY + [ITEMS + '/mags/icons/icons.py', 'write']]),
     ('palette icons', [WINDOW, WINDOW_W], [PY + [ITEMS + '/mags/icons/palette_icons.py', 'write']]),
     ('levels', [COMMON, TBL], [PY + [HERE + '/aoti_levels.py', 'write'], PY + [HERE + '/aoti_levels.py', 'check']]),      # added 2026-12-22
+    ('item tables', [TBL], [PY + [HERE + '/item_tables.py', 'go'], PY + [HERE + '/item_tables.py', 'check']]),      # added 2026-12-30: the game reads them from ga_tbl.nbl
 ]
 
 

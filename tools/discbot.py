@@ -1,5 +1,5 @@
-"""Two fake players and a Mission Disc (sheets/infinity_discs.json, "on": true for the test; added 2026-12-25). Dev tool, never shipped. A holds a disc (tools/ranksbot.py play with
-PSU_BOT_XUID=feedfacecafed15c and a chance of 100 in the sheet gives one); B is new. Both go to Clad 6 and party up; B's Infinity Missions are empty; A hands the disc in at the Code
+"""Two fake players and a Mission Disc (sheets/infinity_discs.json, "on": true for the test; added 2026-12-25). Dev tool, never shipped. A holds discs (tools/dungeonbot.py
+accounts writes both accounts); B has none. Both go to Clad 6 and party up; B's Infinity Missions are empty; A hands the disc in at the Code
 counter; it is gone from the bag, both are told, and both find its mission, C to the infinity sign, under Infinity Missions; A starts it and B is given it; alone B has nothing, A still
 has it; back together under B's lead both have it; after a new login A still has it. usage: python tools/discbot.py <account json> [host]"""
 import base64, json, os, socket, struct, sys, time
@@ -11,8 +11,8 @@ D = sheet('infinity_discs')
 PLACE = next(z for z in sheet('zones')['rows'] if z['id'] == D['door']['place'])
 MAIN = next(d for d in sheet('doors')['rows'] if d['counter'] == D['at_counter'])
 MENU = [r['id'] for r in sheet('counter_menu')['rows']].index(D['menu']) + 1
-A_NAME = 'LAYOUTBOT'      # as ranksbot.py makes them
-A_XUID, B_XUID = 'feedfacecafed15c', 'feedfacecafed15%d' % (int(time.time()) % 10)
+A_NAME = 'DUNGEONA'      # as dungeonbot.py makes them
+A_XUID, B_XUID = 'feedfacecafed0a1', 'feedfacecafed0b2'
 bad = []
 
 
@@ -146,7 +146,7 @@ def join(a, b):
     a.until('1005'); b.until('1005'); a.quiet(); b.quiet()
 
 
-a, b = Player(A_XUID, A_NAME, False), Player(B_XUID, 'DISCB', True)
+a, b = Player(A_XUID, A_NAME, False), Player(B_XUID, 'DUNGEONB', False)      # both at a level Clad 6 lets in
 zone = [p for c, p in a.seen if c == '020F'][-1]
 body = struct.pack('>HBBHBBBHB', D['counter'], 1, 1, 0, 0, 1, D['door']['entry'], 0, 0) + struct.pack('>4f', *D['door']['box'])
 check("the Code counter's door is in Clad 6, by button", struct.pack('>3f', *D['door']['pos']) in zone and body in zone)

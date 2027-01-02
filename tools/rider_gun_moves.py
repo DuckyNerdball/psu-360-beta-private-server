@@ -1,6 +1,6 @@
-"""Our aiming moves for the airboard, five for the handgun and five for the machinegun, into the game's files and out again (added 2026-12-28; sheets/rider_gun_moves.json holds them, tools/rider_gun_patch.py plays them). Dev tool, never shipped.
+"""Our aiming moves for the airboard, nine for the handgun and nine for the machinegun, into the game's files and out again (added 2026-12-28; sheets/rider_gun_moves.json holds them, tools/rider_gun_patch.py plays them). Dev tool, never shipped.
 usage: python -X utf8 tools/rider_gun_moves.py check | go | undo [--data <DATA folder>]      close the game first; go adds what is missing, also beside an earlier go; the files go to friends the usual way (sheets/content_share.json has all three)
-xf_PlyMotActDat.afs, entry 40 (the riding moves): files pm40C_l_nm_00_ride_ab_sh0 to sh4 and mg0 to mg4; ga_tbl.nbl and ga_PlyCommon.nbl, MotTbl_40_VEHICLE_C.ynr: the rows 45 to 49 and 26 to 30, which hold no move of Sega's. Everything else stays byte for byte.
+xf_PlyMotActDat.afs, entry 40 (the riding moves): files pm40C_l_nm_00_ride_ab_sh0 to sh4 and mg0 to mg4, and since 2026-12-30 sh5 to sh8 and mg5 to mg8 (120 and 90 to the right, 90 and 120 to the left); ga_tbl.nbl and ga_PlyCommon.nbl, MotTbl_40_VEHICLE_C.ynr: the rows 12 to 20 and 24 to 32, and 45 to 49 as before, which hold no move of Sega's. Everything else stays byte for byte.
 A row plays its move once (first byte of +14, as row 20 and 21 of the handgun's table), a move is laid out as the game's own .ynm with turns of 16 bits (type 3812). Without them the shot works the same, the arm only stays down."""
 import json, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -28,7 +28,7 @@ def main():
     a = sys.argv[1:]; data = os.path.abspath(a[a.index('--data') + 1]) if '--data' in a else P.DATA; what = a[0] if a else ''
     if what not in ('check', 'go', 'undo'): raise SystemExit(__doc__)
     if what != 'check' and P.game_running() and os.path.abspath(data) == os.path.abspath(P.DATA): raise SystemExit('the game is running: close it first')
-    s = sheet(); files = {m['name'] + '.ynm': ynm(m, s['bones'], s['frames']) for m in s['moves']}; rows = {m['row']: row(m) for m in s['moves']}; raw = {n: open(os.path.join(data, n), 'rb').read() for n in (MOVES,) + PACKS}
+    s = sheet(); files = {m['name'] + '.ynm': ynm(m, s['bones'], s['frames']) for m in s['moves']}; rows = {r: row(m) for m in s['moves'] for r in (m['row'], m.get('also_row')) if r}; raw = {n: open(os.path.join(data, n), 'rb').read() for n in (MOVES,) + PACKS}
     acts, names = C.afs_read(raw[MOVES]); e = [i for i, n in enumerate(names) if C.afs_name(n).startswith(ENTRY)]
     if len(e) != 1: raise SystemExit('no one entry %s; nothing changed' % ENTRY)
     e = e[0]; have, key = E.unpack(acts[e]); by = {f[1]: f for f in have}; there = {n: n in by and (by[n][2], by[n][3]) == (bytes(b), p) for n, (b, p) in files.items()}; tables, now = {}, {}

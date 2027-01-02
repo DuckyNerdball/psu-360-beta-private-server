@@ -16,14 +16,14 @@ namespace GameLauncher
     /// <summary>The launcher window: start the server alone, the game with a server on this PC, or the game joining a server. No countdown.</summary>
     public sealed class MainForm : Form
     {
-        public static readonly Color Back = Color.FromArgb(24, 28, 38), Panel = Color.FromArgb(36, 42, 56), Accent = Color.FromArgb(64, 150, 230), Text1 = Color.FromArgb(230, 234, 242), Text2 = Color.FromArgb(150, 160, 178);
+        public static readonly Color Back = Aero.Back, Panel = Aero.Metal, Text1 = Aero.Text1, Text2 = Aero.Text2;      // the Aero look since 2026-12-31 (Aero.cs)
 
         readonly Store store = Store.Load();
         readonly Button serverBtn, playBtn, joinBtn, stopBtn, gear, updateBtn;
         readonly TextBox address = new TextBox();
         readonly Label status = new Label();
         readonly TextBox log = new TextBox();
-        readonly CheckBox simBox = new CheckBox();
+        readonly CheckBox simBox = new AeroCheck();
         readonly NumericUpDown simCount = new NumericUpDown();
         readonly SimPlayers sims;
         readonly System.Windows.Forms.Timer tail = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -51,54 +51,65 @@ namespace GameLauncher
             Font = new Font("Segoe UI", 10f);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var title = new Label { Text = "Phantasy Star Universe", Font = new Font("Segoe UI", 20f, FontStyle.Bold), AutoSize = true, Location = new Point(22, 14) };
-            var sub = new Label { Text = "360 online beta · private server", ForeColor = Text2, AutoSize = true, Location = new Point(26, 56) };
-            gear = Flat("⚙", new Rectangle(620, 18, 42, 42), Panel);
-            gear.Font = new Font("Segoe UI Symbol", 18f);
+            Aero.DarkFrame(this);
+            var header = new AeroHeader { Bounds = new Rectangle(0, 0, 680, 64) };
+            var host = new AeroGroup("Host and play", new Rectangle(8, 70, 432, 126));
+            var fakes = new AeroGroup("Simulation", new Rectangle(444, 70, 230, 126));
+            var guest = new AeroGroup("Join a server", new Rectangle(8, 200, 666, 86));
+            var strip = new AeroStrip { Bounds = new Rectangle(0, 291, 680, 42) };
+            gear = Flat("⚙", new Rectangle(628, 15, 40, 34));
+            gear.Font = new Font("Segoe UI Symbol", 16f);
             new ToolTip().SetToolTip(gear, "Settings");
             // Update game files (sheets/launcher_update.json, creator 2026-11-27: 'an option to update game files ... and allows them to download the files')
-            updateBtn = Flat("Update game files", new Rectangle(452, 18, 158, 42), Panel);
+            updateBtn = Flat("Update game files", new Rectangle(474, 15, 148, 34));
             updateBtn.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             updateBtn.Visible = PsuServer.Generated.Systems.LuEnabled;
             new ToolTip().SetToolTip(updateBtn, "Downloads the newest game files from the update server");
             Updater.CleanOld();
 
-            serverBtn = Flat("Start server", new Rectangle(22, 96, 200, 64), Panel);
-            playBtn = Flat("Play", new Rectangle(240, 96, 200, 64), Accent);
-            var serverHint = Hint("Hosts for you and friends, no game window", 22, 164, 200);
-            var playHint = Hint("Hosts a server on this PC and starts the game", 240, 164, 200);
+            serverBtn = Flat("Start server", new Rectangle(12, 10, 200, 56), Tone.Plain, "server");
+            playBtn = Flat("Play", new Rectangle(220, 10, 200, 56), Tone.Main, "play");
+            var serverHint = Hint("Hosts for you and friends, no game window", 12, 70, 200);
+            var playHint = Hint("Hosts a server on this PC and starts the game", 220, 70, 200);
 
             // Simulate players (creator 2026-11-16): a box left empty by default, the number beside it; they join this PC's server 3 minutes after it starts
-            simBox.Text = "Simulate players"; simBox.AutoSize = true; simBox.Location = new Point(458, 100); simBox.ForeColor = Text1;
+            simBox.Text = "Simulate players"; simBox.AutoSize = true; simBox.Location = new Point(12, 10); simBox.ForeColor = Text1;
             simBox.Checked = store.SimulatePlayers;
-            simCount.SetBounds(462, 130, 64, 26);
+            simCount.SetBounds(14, 38, 64, 26);
             simCount.Minimum = 1; simCount.Maximum = Generated.SimPlan.MostPlayers; simCount.Increment = 1;
             simCount.Value = Math.Max(1, Math.Min(Generated.SimPlan.MostPlayers, store.SimulateCount));
-            simCount.BackColor = Panel; simCount.ForeColor = Text1;
-            var simLabel = new Label { Text = "fake players", ForeColor = Text2, AutoSize = true, Location = new Point(532, 133) };
-            var simHint = Hint("Xbox-style fake players join " + Generated.SimPlan.StartDelaySeconds / 60 + " min after the server starts", 458, 164, 204);
+            simCount.BackColor = Aero.Input; simCount.ForeColor = Text1;
+            var simLabel = new Label { Text = "fake players", ForeColor = Text2, AutoSize = true, Location = new Point(84, 41), BackColor = Color.Transparent };
+            var simHint = Hint("Xbox-style fake players join " + Generated.SimPlan.StartDelaySeconds / 60 + " min after the server starts", 12, 70, 208);
             simBox.CheckedChanged += (o, e) => { store.SimulatePlayers = simBox.Checked; store.Save(); };
             simCount.ValueChanged += (o, e) => { store.SimulateCount = (int)simCount.Value; store.Save(); };
             sims = new SimPlayers(line => { try { BeginInvoke((Action)(() => Say(line))); } catch { } });
 
-            var joinLabel = new Label { Text = "Join a server (IP address or name):", AutoSize = true, Location = new Point(22, 206) };
-            address.SetBounds(22, 232, 418, 30);
-            address.BackColor = Panel; address.ForeColor = Text1; address.BorderStyle = BorderStyle.FixedSingle;
+            var joinLabel = new Label { Text = "The host's IP address or name:", AutoSize = true, Location = new Point(10, 6), BackColor = Color.Transparent };
+            address.SetBounds(14, 30, 420, 30);
+            address.BackColor = Aero.Input; address.ForeColor = Text1; address.BorderStyle = BorderStyle.FixedSingle;
             address.Font = new Font("Segoe UI", 12f);
             address.Text = store.LastServer;
-            joinBtn = Flat("Join", new Rectangle(458, 228, 100, 36), Accent);
-            stopBtn = Flat("Stop", new Rectangle(570, 228, 92, 36), Color.FromArgb(150, 60, 60));
+            joinBtn = Flat("Join", new Rectangle(446, 27, 104, 34), Tone.Main, "join");
+            stopBtn = Flat("Stop", new Rectangle(556, 27, 98, 34), Tone.Stop, "stop");
             stopBtn.Enabled = false;
 
-            status.SetBounds(22, 276, 640, 44);
+            status.SetBounds(14, 1, 654, 40);
+            status.BackColor = Color.Transparent; status.TextAlign = ContentAlignment.MiddleLeft;
             status.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
             status.Text = "Ready.";
-            log.SetBounds(22, 324, 640, 180);
+            log.SetBounds(14, 340, 658, 172);
             log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical;
-            log.BackColor = Color.FromArgb(16, 18, 26); log.ForeColor = Text2; log.BorderStyle = BorderStyle.None;
+            log.BackColor = Aero.Input; log.ForeColor = Text2; log.BorderStyle = BorderStyle.None;
             log.Font = new Font("Consolas", 8.5f);
-            Controls.AddRange(new Control[] { title, sub, gear, updateBtn, serverBtn, playBtn, serverHint, playHint, simBox, simCount, simLabel, simHint, joinLabel, address, joinBtn, stopBtn, status, log });
-            patchPanel = new PatchPanel(Flat) { Bounds = new Rectangle(20, 88, 640, 208) };
+            Aero.DarkScroll(log);
+            header.Controls.AddRange(new Control[] { gear, updateBtn });
+            host.Controls.AddRange(new Control[] { serverBtn, playBtn, serverHint, playHint });
+            fakes.Controls.AddRange(new Control[] { simBox, simCount, simLabel, simHint });
+            guest.Controls.AddRange(new Control[] { joinLabel, address, joinBtn, stopBtn });
+            strip.Controls.Add(status);
+            Controls.AddRange(new Control[] { header, host, fakes, guest, strip, log });
+            patchPanel = new PatchPanel(Flat) { Bounds = new Rectangle(8, 70, 666, 216) };
             Controls.Add(patchPanel);
 
             serverBtn.Click += (o, e) => StartServerOnly();
@@ -139,15 +150,15 @@ namespace GameLauncher
             }) { IsBackground = true }.Start();
         }
 
-        static Button Flat(string text, Rectangle r, Color back)
+        static Button Flat(string text, Rectangle r, Tone tone = Tone.Plain, string icon = null)
         {
-            var b = new Button { Text = text, Bounds = r, FlatStyle = FlatStyle.Flat, BackColor = back, ForeColor = Text1, Cursor = Cursors.Hand };
-            b.FlatAppearance.BorderSize = 0;
+            var b = new Button { Text = text, Bounds = r, Cursor = Cursors.Hand };
+            Aero.Skin(b, tone, icon);
             b.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
             return b;
         }
 
-        static Label Hint(string text, int x, int y, int w) => new Label { Text = text, ForeColor = Text2, Font = new Font("Segoe UI", 8.5f), Bounds = new Rectangle(x, y, w, 34) };
+        static Label Hint(string text, int x, int y, int w) => new Label { Text = text, ForeColor = Text2, Font = new Font("Segoe UI", 8.5f), Bounds = new Rectangle(x, y, w, 34), BackColor = Color.Transparent };
 
         void Say(string line)
         {
@@ -176,11 +187,36 @@ namespace GameLauncher
             if (ServerAlreadyHere()) { status.Text = "A server is already running on this PC."; return; }
             try
             {
-                StartOwnServer();
                 Busy(true);
-                status.Text = "Server running. Friends join with: " + LocalAddresses();
+                status.Text = "Starting the server…";
+                StartOwnServer();
+                WhenServerIsUp(server, () => status.Text = "Server running. Friends join with: " + LocalAddresses());
             }
-            catch (Exception e) { status.Text = "Could not start the server: " + e.Message; }
+            catch (Exception e) { status.Text = "Could not start the server: " + e.Message; Busy(false); }
+        }
+
+        /// <summary>Waits as long as the server is at work and does ready once it answers. mine: the server this launcher started, null for one that was here. It waited 30 seconds before, and
+        /// closed a server that needed 43 (2026-12-31): now only one that has gone, or is not up after save_rules.json server-start-wait, is given up.</summary>
+        void WhenServerIsUp(Process mine, Action ready)
+        {
+            void Here(Action act) { try { BeginInvoke((Action)(() => { if (mine == null || (ownServer && server == mine)) act(); })); } catch { } }      // Stop was pressed or the server went: said already
+            new Thread(() =>
+            {
+                var began = Stopwatch.StartNew();
+                while (!ServerAlreadyHere())
+                {
+                    try { if (mine != null && (server != mine || mine.HasExited)) return; } catch { return; }
+                    int s = (int)began.Elapsed.TotalSeconds;
+                    if (s >= PsuServer.Generated.Systems.ServerStartSeconds)
+                    {
+                        Here(() => { StopAll(); status.Text = "The server was not ready after " + s / 60 + " minutes. See the log below."; });
+                        return;
+                    }
+                    if (s >= 3) Here(() => status.Text = "Starting the server… " + s + " seconds" + (s >= 30 ? ". It is still loading, please wait." : ""));
+                    Thread.Sleep(500);
+                }
+                Here(ready);
+            }) { IsBackground = true, Name = "server start" }.Start();
         }
 
         void StartOwnServer()
@@ -219,15 +255,7 @@ namespace GameLauncher
             bool already = ServerAlreadyHere();
             try { if (!already) StartOwnServer(); else { Say("Using the server already running on this PC."); StartSims(); } }
             catch (Exception e) { status.Text = "Could not start the server: " + e.Message; Busy(false); return; }
-            new Thread(() =>
-            {
-                for (int i = 0; i < 60 && !ServerAlreadyHere(); i++) Thread.Sleep(500);
-                BeginInvoke((Action)(() =>
-                {
-                    if (!ServerAlreadyHere()) { status.Text = "The server did not start. See the log below."; StopAll(); return; }
-                    LaunchGame("127.0.0.1", "Playing on this PC. Friends join with: " + LocalAddresses());
-                }));
-            }) { IsBackground = true }.Start();
+            WhenServerIsUp(already ? null : server, () => LaunchGame("127.0.0.1", "Playing on this PC. Friends join with: " + LocalAddresses()));
         }
 
         void Join()

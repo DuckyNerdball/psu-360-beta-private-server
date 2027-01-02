@@ -44,6 +44,7 @@
   {"id": "rogues-mazzu", "kind": 132, "parts": [1], "source": "PC row 124"},
   {"id": "rogues-wikko", "kind": 133, "parts": [2], "source": "PC row 125"},
   {"id": "magashi", "kind": 135, "parts": [1, 2], "source": "no original entry: the two parts our type has a model for"},
+  {"id": "vivienne", "kind": 137, "parts": [2, 3], "source": "10 of 10 entries of its own missions on the disc (part 1 is her SUV weapon: her script shows it)"},
   {"id": "chaos-sorcerer", "kind": 145, "parts": [1, 2], "source": "255 of 255 entries of its own missions on the disc"},
   {"id": "ill-gill", "kind": 146, "parts": [1], "source": "278 of 278 entries of its own missions on the disc"},
   {"id": "seed-ooze", "kind": 162, "parts": [1], "source": "101 of 166 entries of its own missions on the disc"},

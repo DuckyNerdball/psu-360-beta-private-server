@@ -7,6 +7,8 @@ namespace PsuServer.Generated
         public static readonly bool On = true, ArmorPast = true;
         public const int Counter = 360;
         public const string Ending = "(Infinity)";
+        /// <summary>Missions of any counter where guns, not shields, drop with an element too (added 2026-12-30).</summary>
+        public static readonly string[] GunsAlso = { "Plant Recovery" };
         public static readonly int[] Kinds = { 14, 15, 16, 18, 19, 20, 21, 23 };
         public const double GunChance = 20.0;
         public const int GunFrom = 5, GunTo = 49, GunHalf = 5, Rarest = 50;

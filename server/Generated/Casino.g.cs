@@ -20,25 +20,25 @@ namespace PsuServer.Generated
         public const int JackpotMost = 9999;
         /// <summary>Percent of every slot bet that goes into the jackpot.</summary>
         public const int JackpotShare = 3;
-        /// <summary>Seconds a round takes bets (the original 60, with a light to watch).</summary>
-        public const int RouletteOpen = 40;
-        /// <summary>Seconds from the last bet to the winning number (the original 20).</summary>
-        public const int RouletteSpin = 10;
+        /// <summary>Seconds bets are taken.</summary>
+        public const int RouletteOpen = 60;
+        /// <summary>Seconds the light runs.</summary>
+        public const int RouletteSpin = 15;
         /// <summary>Seconds the result stands before the next round (the original 4).</summary>
         public const int RouletteRest = 5;
-        /// <summary>The most coins in one roulette bet, in bronze.</summary>
-        public const int RouletteMostBet = 10000;
-        /// <summary>Bets a player may have in one round (the bet log has 6 rows).</summary>
-        public const int RouletteMostBets = 6;
-        /// <summary>How near a square's middle a player must stand to bet on it.</summary>
-        public const int SquareReach = 24;
+        /// <summary>Most bronze coins in one bet.</summary>
+        public const int RouletteMostBet = 99999999;
+        /// <summary>Most bets of one player in a round.</summary>
+        public const int RouletteMostBets = 42;
+        /// <summary>How far beside the painted fields a player still counts as standing on the nearest one (the gold frames between them are 2 to 5 wide).</summary>
+        public const int SquareReach = 6;
         /// <summary>How near a slot machine or an attendant a player must be for the server to take their game.</summary>
         public const int MachineReach = 90;
         /// <summary>The kind byte of 0D04 that means the display at the top right (coin_box.json).</summary>
         public const byte CounterKind = 197;
         public sealed class Symbol { public int Number, Pays, PaysFever, Chance, ChanceFever; public string Label; public bool Fever; }
         public sealed class Machine { public int Number, Coin, Area; public float X, Y, Z; public string CoinName; }
-        public sealed class Square { public int Number, Pays; public string Label; public int[] Wins; public float[][] Spots; }
+        public sealed class Square { public int Number, Pays; public string Label; public int[] Wins; public float[][] Spots; public float[] Ring, Arc; }        // Ring: from and to how far from the middle, Arc: from and to which angle, clockwise from -z
         public sealed class Prize { public int Number, Price; public uint Code; public string Group, Name, Label; }
         public sealed class Person { public string Object, Role; }
         public static readonly Symbol[] Symbols =
@@ -73,48 +73,48 @@ namespace PsuServer.Generated
         };
         public static readonly Square[] Squares =
         {
-            new Square { Number = 0, Label = "0", Pays = 36, Wins = new int[] { 0 }, Spots = new float[][] { new float[] { 0.0f, -16.2f, -205.0f } } },
-            new Square { Number = 1, Label = "1 Red", Pays = 36, Wins = new int[] { 1 }, Spots = new float[][] { new float[] { 35.0f, -16.2f, -200.0f } } },
-            new Square { Number = 2, Label = "2 Black", Pays = 36, Wins = new int[] { 2 }, Spots = new float[][] { new float[] { 67.0f, -16.2f, -193.0f } } },
-            new Square { Number = 3, Label = "3 Red", Pays = 36, Wins = new int[] { 3 }, Spots = new float[][] { new float[] { 101.0f, -16.2f, -180.0f } } },
-            new Square { Number = 4, Label = "4 Black", Pays = 36, Wins = new int[] { 4 }, Spots = new float[][] { new float[] { 129.0f, -16.2f, -160.0f } } },
-            new Square { Number = 5, Label = "5 Red", Pays = 36, Wins = new int[] { 5 }, Spots = new float[][] { new float[] { 155.0f, -16.2f, -135.0f } } },
-            new Square { Number = 6, Label = "6 Black", Pays = 36, Wins = new int[] { 6 }, Spots = new float[][] { new float[] { 177.0f, -16.2f, -108.0f } } },
-            new Square { Number = 7, Label = "7 Red", Pays = 36, Wins = new int[] { 7 }, Spots = new float[][] { new float[] { 192.0f, -16.2f, -77.0f } } },
-            new Square { Number = 8, Label = "8 Black", Pays = 36, Wins = new int[] { 8 }, Spots = new float[][] { new float[] { 203.0f, -16.2f, -44.0f } } },
-            new Square { Number = 9, Label = "9 Red", Pays = 36, Wins = new int[] { 9 }, Spots = new float[][] { new float[] { 208.0f, -16.2f, -10.0f } } },
-            new Square { Number = 10, Label = "10 Black", Pays = 36, Wins = new int[] { 10 }, Spots = new float[][] { new float[] { 207.0f, -16.2f, 26.0f } } },
-            new Square { Number = 11, Label = "11 Red", Pays = 36, Wins = new int[] { 11 }, Spots = new float[][] { new float[] { 200.0f, -16.2f, 60.0f } } },
-            new Square { Number = 12, Label = "12 Black", Pays = 36, Wins = new int[] { 12 }, Spots = new float[][] { new float[] { 186.0f, -16.2f, 94.0f } } },
-            new Square { Number = 13, Label = "13 Red", Pays = 36, Wins = new int[] { 13 }, Spots = new float[][] { new float[] { 168.0f, -16.2f, 124.0f } } },
-            new Square { Number = 14, Label = "14 Black", Pays = 36, Wins = new int[] { 14 }, Spots = new float[][] { new float[] { 145.0f, -16.2f, 151.0f } } },
-            new Square { Number = 15, Label = "15 Red", Pays = 36, Wins = new int[] { 15 }, Spots = new float[][] { new float[] { 117.0f, -16.2f, 174.0f } } },
-            new Square { Number = 16, Label = "16 Black", Pays = 36, Wins = new int[] { 16 }, Spots = new float[][] { new float[] { 86.0f, -16.2f, 190.0f } } },
-            new Square { Number = 17, Label = "17 Red", Pays = 36, Wins = new int[] { 17 }, Spots = new float[][] { new float[] { 52.0f, -16.2f, 201.0f } } },
-            new Square { Number = 18, Label = "18 Black", Pays = 36, Wins = new int[] { 18 }, Spots = new float[][] { new float[] { 17.0f, -16.2f, 207.0f } } },
-            new Square { Number = 19, Label = "19 Red", Pays = 36, Wins = new int[] { 19 }, Spots = new float[][] { new float[] { -18.0f, -16.2f, 208.0f } } },
-            new Square { Number = 20, Label = "20 Black", Pays = 36, Wins = new int[] { 20 }, Spots = new float[][] { new float[] { -52.0f, -16.2f, 202.0f } } },
-            new Square { Number = 21, Label = "21 Red", Pays = 36, Wins = new int[] { 21 }, Spots = new float[][] { new float[] { -85.0f, -16.2f, 190.0f } } },
-            new Square { Number = 22, Label = "22 Black", Pays = 36, Wins = new int[] { 22 }, Spots = new float[][] { new float[] { -116.0f, -16.2f, 173.0f } } },
-            new Square { Number = 23, Label = "23 Red", Pays = 36, Wins = new int[] { 23 }, Spots = new float[][] { new float[] { -144.0f, -16.2f, 150.0f } } },
-            new Square { Number = 24, Label = "24 Black", Pays = 36, Wins = new int[] { 24 }, Spots = new float[][] { new float[] { -169.0f, -16.2f, 125.0f } } },
-            new Square { Number = 25, Label = "25 Red", Pays = 36, Wins = new int[] { 25 }, Spots = new float[][] { new float[] { -187.0f, -16.2f, 95.0f } } },
-            new Square { Number = 26, Label = "26 Black", Pays = 36, Wins = new int[] { 26 }, Spots = new float[][] { new float[] { -201.0f, -16.2f, 62.0f } } },
-            new Square { Number = 27, Label = "27 Red", Pays = 36, Wins = new int[] { 27 }, Spots = new float[][] { new float[] { -209.0f, -16.2f, 27.0f } } },
-            new Square { Number = 28, Label = "28 Black", Pays = 36, Wins = new int[] { 28 }, Spots = new float[][] { new float[] { -211.0f, -16.2f, -9.0f } } },
-            new Square { Number = 29, Label = "29 Red", Pays = 36, Wins = new int[] { 29 }, Spots = new float[][] { new float[] { -206.0f, -16.2f, -45.0f } } },
-            new Square { Number = 30, Label = "30 Black", Pays = 36, Wins = new int[] { 30 }, Spots = new float[][] { new float[] { -196.0f, -16.2f, -79.0f } } },
-            new Square { Number = 31, Label = "31 Red", Pays = 36, Wins = new int[] { 31 }, Spots = new float[][] { new float[] { -178.0f, -16.2f, -110.0f } } },
-            new Square { Number = 32, Label = "32 Black", Pays = 36, Wins = new int[] { 32 }, Spots = new float[][] { new float[] { -158.0f, -16.2f, -139.0f } } },
-            new Square { Number = 33, Label = "33 Red", Pays = 36, Wins = new int[] { 33 }, Spots = new float[][] { new float[] { -133.0f, -16.2f, -164.0f } } },
-            new Square { Number = 34, Label = "34 Black", Pays = 36, Wins = new int[] { 34 }, Spots = new float[][] { new float[] { -103.0f, -16.2f, -185.0f } } },
-            new Square { Number = 35, Label = "35 Red", Pays = 36, Wins = new int[] { 35 }, Spots = new float[][] { new float[] { -70.0f, -16.2f, -200.0f } } },
-            new Square { Number = 36, Label = "36 Black", Pays = 36, Wins = new int[] { 36 }, Spots = new float[][] { new float[] { -36.0f, -16.2f, -206.0f } } },
-            new Square { Number = 37, Label = "1 to 12", Pays = 3, Wins = new int[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }, Spots = new float[][] { new float[] { 135.0f, -17.2f, -70.0f }, new float[] { 100.0f, -17.2f, -120.0f }, new float[] { 155.0f, -17.2f, -10.0f } } },
-            new Square { Number = 38, Label = "13 to 24", Pays = 3, Wins = new int[] { 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24 }, Spots = new float[][] { new float[] { 0.0f, -17.2f, 155.0f }, new float[] { 60.0f, -17.2f, 140.0f }, new float[] { -60.0f, -17.2f, 140.0f } } },
-            new Square { Number = 39, Label = "25 to 36", Pays = 3, Wins = new int[] { 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36 }, Spots = new float[][] { new float[] { -140.0f, -17.2f, -70.0f }, new float[] { -100.0f, -17.2f, -120.0f }, new float[] { -155.0f, -17.2f, -10.0f } } },
-            new Square { Number = 40, Label = "Red (odd)", Pays = 2, Wins = new int[] { 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35 }, Spots = new float[][] { new float[] { 90.0f, -18.2f, 35.0f }, new float[] { 85.0f, -18.2f, -45.0f }, new float[] { 90.0f, -18.2f, -5.0f } } },
-            new Square { Number = 41, Label = "Black (even)", Pays = 2, Wins = new int[] { 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36 }, Spots = new float[][] { new float[] { -90.0f, -18.2f, 40.0f }, new float[] { -85.0f, -18.2f, -50.0f }, new float[] { -95.0f, -18.2f, -5.0f } } },
+            new Square { Number = 0, Label = "0", Pays = 36, Wins = new int[] { 0 }, Spots = new float[][] { new float[] { 0.0f, -16.2f, -205.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 355.08f, 364.92f } },
+            new Square { Number = 1, Label = "1 Red", Pays = 36, Wins = new int[] { 1 }, Spots = new float[][] { new float[] { 35.0f, -16.2f, -200.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 4.81f, 14.65f } },
+            new Square { Number = 2, Label = "2 Black", Pays = 36, Wins = new int[] { 2 }, Spots = new float[][] { new float[] { 67.0f, -16.2f, -193.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 14.54f, 24.38f } },
+            new Square { Number = 3, Label = "3 Red", Pays = 36, Wins = new int[] { 3 }, Spots = new float[][] { new float[] { 101.0f, -16.2f, -180.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 24.27f, 34.11f } },
+            new Square { Number = 4, Label = "4 Black", Pays = 36, Wins = new int[] { 4 }, Spots = new float[][] { new float[] { 129.0f, -16.2f, -160.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 34.0f, 43.84f } },
+            new Square { Number = 5, Label = "5 Red", Pays = 36, Wins = new int[] { 5 }, Spots = new float[][] { new float[] { 155.0f, -16.2f, -135.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 43.73f, 53.57f } },
+            new Square { Number = 6, Label = "6 Black", Pays = 36, Wins = new int[] { 6 }, Spots = new float[][] { new float[] { 177.0f, -16.2f, -108.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 53.46f, 63.3f } },
+            new Square { Number = 7, Label = "7 Red", Pays = 36, Wins = new int[] { 7 }, Spots = new float[][] { new float[] { 192.0f, -16.2f, -77.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 63.19f, 73.03f } },
+            new Square { Number = 8, Label = "8 Black", Pays = 36, Wins = new int[] { 8 }, Spots = new float[][] { new float[] { 203.0f, -16.2f, -44.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 72.92f, 82.76f } },
+            new Square { Number = 9, Label = "9 Red", Pays = 36, Wins = new int[] { 9 }, Spots = new float[][] { new float[] { 208.0f, -16.2f, -10.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 82.65f, 92.49f } },
+            new Square { Number = 10, Label = "10 Black", Pays = 36, Wins = new int[] { 10 }, Spots = new float[][] { new float[] { 207.0f, -16.2f, 26.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 92.38f, 102.22f } },
+            new Square { Number = 11, Label = "11 Red", Pays = 36, Wins = new int[] { 11 }, Spots = new float[][] { new float[] { 200.0f, -16.2f, 60.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 102.1f, 111.95f } },
+            new Square { Number = 12, Label = "12 Black", Pays = 36, Wins = new int[] { 12 }, Spots = new float[][] { new float[] { 186.0f, -16.2f, 94.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 111.83f, 121.68f } },
+            new Square { Number = 13, Label = "13 Red", Pays = 36, Wins = new int[] { 13 }, Spots = new float[][] { new float[] { 168.0f, -16.2f, 124.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 121.56f, 131.41f } },
+            new Square { Number = 14, Label = "14 Black", Pays = 36, Wins = new int[] { 14 }, Spots = new float[][] { new float[] { 145.0f, -16.2f, 151.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 131.29f, 141.14f } },
+            new Square { Number = 15, Label = "15 Red", Pays = 36, Wins = new int[] { 15 }, Spots = new float[][] { new float[] { 117.0f, -16.2f, 174.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 141.02f, 150.87f } },
+            new Square { Number = 16, Label = "16 Black", Pays = 36, Wins = new int[] { 16 }, Spots = new float[][] { new float[] { 86.0f, -16.2f, 190.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 150.75f, 160.6f } },
+            new Square { Number = 17, Label = "17 Red", Pays = 36, Wins = new int[] { 17 }, Spots = new float[][] { new float[] { 52.0f, -16.2f, 201.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 160.48f, 170.33f } },
+            new Square { Number = 18, Label = "18 Black", Pays = 36, Wins = new int[] { 18 }, Spots = new float[][] { new float[] { 17.0f, -16.2f, 207.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 170.21f, 180.06f } },
+            new Square { Number = 19, Label = "19 Red", Pays = 36, Wins = new int[] { 19 }, Spots = new float[][] { new float[] { -18.0f, -16.2f, 208.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 179.94f, 189.79f } },
+            new Square { Number = 20, Label = "20 Black", Pays = 36, Wins = new int[] { 20 }, Spots = new float[][] { new float[] { -52.0f, -16.2f, 202.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 189.67f, 199.52f } },
+            new Square { Number = 21, Label = "21 Red", Pays = 36, Wins = new int[] { 21 }, Spots = new float[][] { new float[] { -85.0f, -16.2f, 190.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 199.4f, 209.25f } },
+            new Square { Number = 22, Label = "22 Black", Pays = 36, Wins = new int[] { 22 }, Spots = new float[][] { new float[] { -116.0f, -16.2f, 173.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 209.13f, 218.98f } },
+            new Square { Number = 23, Label = "23 Red", Pays = 36, Wins = new int[] { 23 }, Spots = new float[][] { new float[] { -144.0f, -16.2f, 150.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 218.86f, 228.71f } },
+            new Square { Number = 24, Label = "24 Black", Pays = 36, Wins = new int[] { 24 }, Spots = new float[][] { new float[] { -169.0f, -16.2f, 125.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 228.59f, 238.44f } },
+            new Square { Number = 25, Label = "25 Red", Pays = 36, Wins = new int[] { 25 }, Spots = new float[][] { new float[] { -187.0f, -16.2f, 95.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 238.32f, 248.17f } },
+            new Square { Number = 26, Label = "26 Black", Pays = 36, Wins = new int[] { 26 }, Spots = new float[][] { new float[] { -201.0f, -16.2f, 62.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 248.05f, 257.9f } },
+            new Square { Number = 27, Label = "27 Red", Pays = 36, Wins = new int[] { 27 }, Spots = new float[][] { new float[] { -209.0f, -16.2f, 27.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 257.78f, 267.62f } },
+            new Square { Number = 28, Label = "28 Black", Pays = 36, Wins = new int[] { 28 }, Spots = new float[][] { new float[] { -211.0f, -16.2f, -9.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 267.51f, 277.35f } },
+            new Square { Number = 29, Label = "29 Red", Pays = 36, Wins = new int[] { 29 }, Spots = new float[][] { new float[] { -206.0f, -16.2f, -45.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 277.24f, 287.08f } },
+            new Square { Number = 30, Label = "30 Black", Pays = 36, Wins = new int[] { 30 }, Spots = new float[][] { new float[] { -196.0f, -16.2f, -79.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 286.97f, 296.81f } },
+            new Square { Number = 31, Label = "31 Red", Pays = 36, Wins = new int[] { 31 }, Spots = new float[][] { new float[] { -178.0f, -16.2f, -110.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 296.7f, 306.54f } },
+            new Square { Number = 32, Label = "32 Black", Pays = 36, Wins = new int[] { 32 }, Spots = new float[][] { new float[] { -158.0f, -16.2f, -139.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 306.43f, 316.27f } },
+            new Square { Number = 33, Label = "33 Red", Pays = 36, Wins = new int[] { 33 }, Spots = new float[][] { new float[] { -133.0f, -16.2f, -164.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 316.16f, 326.0f } },
+            new Square { Number = 34, Label = "34 Black", Pays = 36, Wins = new int[] { 34 }, Spots = new float[][] { new float[] { -103.0f, -16.2f, -185.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 325.89f, 335.73f } },
+            new Square { Number = 35, Label = "35 Red", Pays = 36, Wins = new int[] { 35 }, Spots = new float[][] { new float[] { -70.0f, -16.2f, -200.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 335.62f, 345.46f } },
+            new Square { Number = 36, Label = "36 Black", Pays = 36, Wins = new int[] { 36 }, Spots = new float[][] { new float[] { -36.0f, -16.2f, -206.0f } }, Ring = new float[] { 180.0f, 235.0f }, Arc = new float[] { 345.35f, 355.19f } },
+            new Square { Number = 37, Label = "1 to 12", Pays = 3, Wins = new int[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }, Spots = new float[][] { new float[] { 135.0f, -17.2f, -70.0f }, new float[] { 100.0f, -17.2f, -120.0f }, new float[] { 155.0f, -17.2f, -10.0f } }, Ring = new float[] { 129.9f, 180.0f }, Arc = new float[] { 4.89f, 121.6f } },
+            new Square { Number = 38, Label = "13 to 24", Pays = 3, Wins = new int[] { 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24 }, Spots = new float[][] { new float[] { 0.0f, -17.2f, 155.0f }, new float[] { 60.0f, -17.2f, 140.0f }, new float[] { -60.0f, -17.2f, 140.0f } }, Ring = new float[] { 129.9f, 180.0f }, Arc = new float[] { 121.65f, 238.36f } },
+            new Square { Number = 39, Label = "25 to 36", Pays = 3, Wins = new int[] { 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36 }, Spots = new float[][] { new float[] { -140.0f, -17.2f, -70.0f }, new float[] { -100.0f, -17.2f, -120.0f }, new float[] { -155.0f, -17.2f, -10.0f } }, Ring = new float[] { 129.9f, 180.0f }, Arc = new float[] { 238.4f, 355.11f } },
+            new Square { Number = 40, Label = "Red (odd)", Pays = 2, Wins = new int[] { 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35 }, Spots = new float[][] { new float[] { 90.0f, -18.2f, 35.0f }, new float[] { 85.0f, -18.2f, -45.0f }, new float[] { 90.0f, -18.2f, -5.0f } }, Ring = new float[] { 70.7f, 121.8f }, Arc = new float[] { 45.2f, 129.93f } },
+            new Square { Number = 41, Label = "Black (even)", Pays = 2, Wins = new int[] { 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36 }, Spots = new float[][] { new float[] { -90.0f, -18.2f, 40.0f }, new float[] { -85.0f, -18.2f, -50.0f }, new float[] { -95.0f, -18.2f, -5.0f } }, Ring = new float[] { 70.7f, 121.8f }, Arc = new float[] { 230.07f, 314.8f } },
         };
         public static readonly Prize[] Prizes =
         {
